@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <path android:pathData="M0,0 L200,0 L200,200 L0,200 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="100"
+                android:centerY="100"
+                android:gradientRadius="120">
+                <item android:offset="0.0" android:color="#314B36" />
+                <item android:offset="1.0" android:color="#0C1719" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Double neon halo -->
+    <path
+        android:pathData="M100,20 A80,80 0 1,1 99.9,20 Z"
+        android:strokeColor="#2EC4B6"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="2.5" />
+    <path
+        android:pathData="M100,28 A72,72 0 1,1 99.9,28 Z"
+        android:strokeColor="#FFB703"
+        android:strokeAlpha="0.65"
+        android:strokeWidth="2" />
+
+    <!-- Beer tower base & column -->
+    <path
+        android:fillColor="#1C353A"
+        android:strokeColor="#FFB703"
+        android:strokeWidth="2.5"
+        android:pathData="M72,156 L128,156 L134,168 L66,168 Z" />
+    <path
+        android:fillColor="#FFB703"
+        android:strokeColor="#2EC4B6"
+        android:strokeWidth="2.5"
+        android:pathData="M84,56 L116,56 L112,156 L88,156 Z" />
+    <path
+        android:fillColor="#FFF8EB"
+        android:pathData="M81,56 C80,46 89,40 96,44 C101,37 110,38 114,45 C120,45 122,52 119,56 Z" />
+
+    <!-- Crew mugs left & right -->
+    <path
+        android:fillColor="#FB8500"
+        android:strokeColor="#FFD166"
+        android:strokeWidth="2"
+        android:pathData="M42,102 L72,102 L69,154 L45,154 Z" />
+    <path
+        android:fillColor="#FFF8EB"
+        android:pathData="M40,102 C40,94 48,91 54,94 C58,88 67,89 70,95 C75,95 76,100 73,102 Z" />
+
+    <path
+        android:fillColor="#FB8500"
+        android:strokeColor="#FFD166"
+        android:strokeWidth="2"
+        android:pathData="M128,102 L158,102 L155,154 L131,154 Z" />
+    <path
+        android:fillColor="#FFF8EB"
+        android:pathData="M126,102 C126,94 134,91 140,94 C144,88 153,89 156,95 C161,95 162,100 159,102 Z" />
+
+    <!-- Crown star -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M100,18 L104,26 L112,28 L104,31 L100,38 L96,31 L88,28 L96,26 Z" />
+</vector>

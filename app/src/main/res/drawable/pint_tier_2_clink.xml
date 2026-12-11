@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <path android:pathData="M0,0 L200,0 L200,200 L0,200 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="100"
+                android:centerY="100"
+                android:gradientRadius="115">
+                <item android:offset="0.0" android:color="#244449" />
+                <item android:offset="1.0" android:color="#0C1719" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Left tilted mug -->
+    <group android:pivotX="82" android:pivotY="140" android:rotation="-14">
+        <path
+            android:pathData="M44,92 C30,92 30,126 44,126"
+            android:strokeColor="#2EC4B6"
+            android:strokeWidth="6"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFB703"
+            android:strokeColor="#2EC4B6"
+            android:strokeWidth="2.5"
+            android:pathData="M46,78 L92,78 L88,148 L50,148 Z" />
+        <path
+            android:fillColor="#FFF8EB"
+            android:pathData="M43,78 C42,68 52,62 60,65 C65,57 78,57 83,65 C91,63 97,70 95,78 C91,85 83,82 78,86 C70,89 63,83 56,85 C49,86 44,82 43,78 Z" />
+    </group>
+
+    <!-- Right tilted mug -->
+    <group android:pivotX="118" android:pivotY="140" android:rotation="14">
+        <path
+            android:pathData="M156,92 C170,92 170,126 156,126"
+            android:strokeColor="#2EC4B6"
+            android:strokeWidth="6"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FB8500"
+            android:strokeColor="#2EC4B6"
+            android:strokeWidth="2.5"
+            android:pathData="M108,78 L154,78 L150,148 L112,148 Z" />
+        <path
+            android:fillColor="#FFF8EB"
+            android:pathData="M105,78 C104,68 114,62 122,65 C127,57 140,57 145,65 C153,63 159,70 157,78 C153,85 145,82 140,86 C132,89 125,83 118,85 C111,86 106,82 105,78 Z" />
+    </group>
+
+    <!-- Clink burst sparks above mugs -->
+    <path
+        android:pathData="M100,48 L100,32 M86,54 L76,42 M114,54 L124,42"
+        android:strokeColor="#FFD166"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M100,52 L103,59 L110,62 L103,65 L100,72 L97,65 L90,62 L97,59 Z" />
+</vector>

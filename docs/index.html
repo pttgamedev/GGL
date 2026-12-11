@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GGL: Go Get Love</title>
+  <style>
+    :root {
+      --bg1: #120b24;
+      --bg2: #1f0d1d;
+      --bg3: #0d1526;
+      --pink: #ff3e9d;
+      --blue: #6ec6ff;
+      --gold: #ffd166;
+      --eco: #6ee7b7;
+      --muted: #b8a9d4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, var(--bg1) 0%, var(--bg2) 55%, var(--bg3) 100%);
+      color: #fff6fc;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(29, 19, 56, 0.92);
+      border: 1.5px solid var(--pink);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .logo-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--blue), var(--pink));
+      color: #0a0a12;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--blue), #ff85c0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+    .preview {
+      margin: 16px 0;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(13, 21, 38, 0.78);
+      border: 1px solid rgba(110, 198, 255, 0.45);
+      text-align: left;
+    }
+    .preview-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .preview-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .preview-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .eco-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(110, 231, 183, 0.5);
+      color: var(--eco);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, var(--blue), var(--pink));
+      color: #0a0a12;
+      font-weight: 900;
+      font-size: 15px;
+      text-decoration: none;
+    }
+    .btn-secondary {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: transparent;
+      border: 1.5px solid var(--blue);
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .ios-notice {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 209, 102, 0.12);
+      border: 1px solid rgba(255, 209, 102, 0.45);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-pill">GGL • NEON SUNSET</div>
+    <h1>GGL: Go Get Love</h1>
+    <p id="introText">Avaa tämä keikka- tai digikukkalinkki GGL-sovelluksessa Androidilla. Linkin tietoja ei lähetetä tai tallenneta minnekään palvelimelle.</p>
+
+    <div id="previewCard" class="preview hidden">
+      <div id="previewTag" class="preview-tag"></div>
+      <div id="previewTitle" class="preview-title"></div>
+      <div id="previewDesc" class="preview-meta"></div>
+      <div id="ecoBadge" class="eco-badge hidden">🌿 0 oikeaa kukkaa vahingoitettu</div>
+      <a id="mapBtn" class="btn-secondary hidden" target="_blank" rel="noopener">Avaa sijainti kartalla</a>
+    </div>
+
+    <div id="androidActions">
+      <a class="btn hidden" id="openAppBtn" href="ggl://open">Avaa GGL-sovelluksessa</a>
+      <a class="btn-secondary" id="playStoreBtn" href="https://play.google.com/store/apps/details?id=com.ggl.girlguylove">Lataa Google Playsta</a>
+      <p id="installTip" class="hint hidden">Jos asennat sovelluksen nyt, napauta tekstiviestin linkkiä uudelleen asennuksen jälkeen.</p>
+    </div>
+
+    <div id="iosNotice" class="ios-notice hidden">
+      GGL-sovellus on tällä hetkellä Androidille — iOS-versio tulossa. Voit kuitenkin katsoa saamasi kortin yltä!
+    </div>
+    <p class="hint"><a href="./privacy.html" style="color: #6ec6ff;">Tietosuojaseloste / Privacy Policy</a></p>
+  </div>
+
+  <script>
+    (async function () {
+      var isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      var hash = window.location.hash || "";
+      var hasPayload = hash.indexOf("d=") !== -1;
+
+      if (isIos) {
+        document.getElementById("androidActions").classList.add("hidden");
+        document.getElementById("iosNotice").classList.remove("hidden");
+      } else if (hasPayload) {
+        var openBtn = document.getElementById("openAppBtn");
+        openBtn.href = "ggl://open" + hash;
+        openBtn.classList.remove("hidden");
+        document.getElementById("installTip").classList.remove("hidden");
+      }
+
+      if (!hasPayload || typeof DecompressionStream === "undefined") {
+        return;
+      }
+
+      try {
+        var token = hash.replace(/^#/, "").split("&").find(function (p) { return p.indexOf("d=") === 0; });
+        if (!token) return;
+        var b64 = token.slice(2).replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+
+        var ds = new DecompressionStream("deflate");
+        var writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        var text = await new Response(ds.readable).text();
+        var data = JSON.parse(text);
+
+        var card = document.getElementById("previewCard");
+        var tag = document.getElementById("previewTag");
+        var title = document.getElementById("previewTitle");
+        var desc = document.getElementById("previewDesc");
+        var eco = document.getElementById("ecoBadge");
+        var mapBtn = document.getElementById("mapBtn");
+
+        if (data.k === "mo") {
+          tag.textContent = "UUSI KEIKKA • +1 ❤️ • Lähettäjä: " + (data.from || "Kaveri");
+          title.textContent = data.title || "GGL-keikka";
+          desc.textContent = data.desc || "";
+          if (typeof data.lat === "number" && typeof data.lng === "number") {
+            var label = encodeURIComponent(data.loc || data.title || "GGL Kohde");
+            mapBtn.href = isIos
+              ? "https://maps.apple.com/?ll=" + data.lat + "," + data.lng + "&q=" + label
+              : "https://maps.google.com/?q=" + data.lat + "," + data.lng;
+            mapBtn.textContent = isIos ? "Avaa kohde Apple Mapsissa" : "Näytä kohde kartalla";
+            mapBtn.classList.remove("hidden");
+          }
+          card.classList.remove("hidden");
+        } else if (data.k === "ma") {
+          tag.textContent = "MISSION PASSED • KUITTAUS";
+          title.textContent = data.title || "Keikka suoritettu";
+          desc.textContent = (data.by || "Kaveri") + " suoritti tämän keikan!";
+          card.classList.remove("hidden");
+        } else if (data.k === "fr") {
+          var isPintReq = data.kind === "pint";
+          tag.textContent = isPintReq ? "DIGITUOPPIPYYNTÖ" : "DIGIKUKKAPYYNTÖ";
+          title.textContent = (data.qty || 1) + (isPintReq ? " digituoppia (" : " digikukkaa (") + (data.qty || 1) + " €)";
+          desc.textContent = "Toivoja: " + (data.from || "Kaveri") + (data.note ? " — \"" + data.note + "\"" : "");
+          eco.textContent = isPintReq ? "🍻 0 krapulaa aiheutettu" : "🌿 0 oikeaa kukkaa vahingoitettu";
+          eco.classList.remove("hidden");
+          card.classList.remove("hidden");
+        } else if (data.k === "fg") {
+          var isPintGift = data.kind === "pint";
+          tag.textContent = (isPintGift ? "DIGITUOPPILAHJA • KIPPIS! • +" : "DIGIKUKKALAHJA • +") + (data.qty || 1) + " ❤️";
+          title.textContent = (data.qty || 1) + (isPintGift ? " digituoppia pelaajalta " : " digikukkaa pelaajalta ") + (data.from || "Kaveri");
+          desc.textContent = data.note ? "\"" + data.note + "\"" : (isPintGift ? "Kippis ilman krapulaa!" : "Ekologinen digikimppu!");
+          eco.textContent = isPintGift ? "🍻 0 krapulaa aiheutettu" : "🌿 0 oikeaa kukkaa vahingoitettu";
+          eco.classList.remove("hidden");
+          card.classList.remove("hidden");
+        }
+      } catch (_) {
+        // Ignore malformed links gracefully
+      }
+    })();
+  </script>
+</body>
+</html>

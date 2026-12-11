@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Go Get Love</string>
+    <string name="app_short_name">GGL</string>
+    <string name="app_tagline">Neon Sunset Vice Missions &amp; Eco Digital Flowers</string>
+
+    <!-- Roles -->
+    <string name="role_girl">Girl</string>
+    <string name="role_girl_desc">Vice Pink • Give missions &amp; request bouquets</string>
+    <string name="role_guy">Guy</string>
+    <string name="role_guy_desc">Vice Sky Blue • Complete missions &amp; buy bouquets</string>
+    <string name="role_gay">Gay</string>
+    <string name="role_gay_desc">Vice Duo • Either role + switchable theme</string>
+    <string name="role_single">Single</string>
+    <string name="role_single_desc">Neon Sunset • Self-improvement solo missions</string>
+    <string name="role_bromance">Bromance</string>
+    <string name="role_bromance_desc">Vice Amber • Workout challenges &amp; digital pints</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">CHOOSE YOUR VIBE</string>
+    <string name="onboarding_subtitle">Every mode has its own Google Play Leaderboard. All modes can run Solo self-improvement missions!</string>
+    <string name="onboarding_name_label">Your Vice Alias</string>
+    <string name="onboarding_name_hint">e.g. Alex_V</string>
+    <string name="onboarding_start_btn">ENTER THE CITY</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_intro">Intro</string>
+    <string name="nav_missions">Missions</string>
+    <string name="nav_flowers">Flowers</string>
+    <string name="nav_pints">Pints</string>
+    <string name="nav_radio">Radio</string>
+    <string name="nav_leaderboard">League</string>
+    <string name="nav_settings">Profile</string>
+
+    <!-- Top HUD -->
+    <string name="hud_daily_missions">%1$d/3 today</string>
+    <string name="hud_hearts">%1$d</string>
+    <string name="flower_unlock_locked_completed">%1$d/5 completed missions → Unlock Digital Flowers</string>
+    <string name="flower_unlock_locked_given">%1$d/5 confirmed given missions → Unlock Digital Flowers</string>
+    <string name="flower_unlock_ready">Digital Flowers Unlocked!</string>
+    <string name="pint_unlock_locked">%1$d/5 completed challenges → Unlock Digital Pints</string>
+    <string name="pint_unlock_ready">Digital Pints Unlocked!</string>
+
+    <!-- Missions Screen -->
+    <string name="section_partner_missions">PARTNER MISSIONS</string>
+    <string name="section_solo_missions">SOLO SELF-IMPROVEMENT</string>
+    <string name="section_history_missions">MISSION LOG</string>
+    <string name="btn_new_partner_mission">Give Partner Mission</string>
+    <string name="btn_new_custom_solo">Custom Solo Mission</string>
+    <string name="btn_shuffle_solo">New Ideas</string>
+    <string name="btn_accept_solo">Take Mission (+1 ❤️)</string>
+    <string name="btn_accept_solo_timed">Start Lock (⏱ %1$s • +1 ❤️)</string>
+    <string name="btn_navigate">Navigate</string>
+    <string name="btn_check_gps">Verify GPS</string>
+    <string name="btn_complete_mission">Mission Passed (+1 ❤️)</string>
+    <string name="btn_resend_sms">Share Link (WhatsApp / SMS)</string>
+    <string name="btn_send_ack_sms">Send Receipt (WhatsApp / SMS)</string>
+    <string name="share_chooser_title">Send via WhatsApp, SMS…</string>
+    <string name="empty_partner_missions">No active partner missions yet. Open an SMS mission link from a friend or create one!</string>
+    <string name="daily_limit_reached_banner">Daily limit reached (3/3 missions today). Come back tomorrow!</string>
+    <string name="daily_limit_banner_mode">Daily limit reached (3/3) in %1$s mode! Switch mode to keep playing.</string>
+    <string name="daily_limit_dialog_title">DAILY LIMIT REACHED (3/3)</string>
+    <string name="daily_limit_dialog_body">You have completed the maximum of 3 missions today in %1$s mode! Switch to another mode below to keep playing and climb its Leaderboard:</string>
+    <string name="daily_limit_all_modes_done">Amazing! You hit 3/3 in every enabled game mode today. Come back tomorrow for fresh missions!</string>
+    <string name="daily_limit_only_one_mode">Daily limit (3/3) reached in your active mode! Come back tomorrow — or activate more modes in Profile settings to keep playing.</string>
+    <string name="btn_switch_mode_now">Switch Game Mode →</string>
+    <string name="mode_daily_quota_tag">%1$d/3 today</string>
+    <string name="gps_required_radius">Target within %1$d m</string>
+    <string name="gps_distance_now">Distance: %1$d m</string>
+    <string name="gps_in_range">In target zone! Ready to complete.</string>
+    <string name="gps_out_of_range">Too far (%1$d m away). Get within %2$d m.</string>
+    <string name="gps_mock_detected">Mock GPS detected. Disable mock location to verify.</string>
+    <string name="gps_permission_needed">Location permission is needed only to verify GPS-tagged missions.</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_sent">Sent via SMS</string>
+    <string name="status_completed">Passed</string>
+    <string name="status_confirmed">Confirmed</string>
+    <string name="mission_from">From: %1$s</string>
+
+    <!-- Create Mission Screen -->
+    <string name="create_mission_partner_title">CREATE PARTNER MISSION</string>
+    <string name="create_mission_solo_title">CREATE SOLO MISSION</string>
+    <string name="create_mission_reward_note">Fixed reward: +1 ❤️ upon completion</string>
+    <string name="field_mission_title">Mission Title</string>
+    <string name="field_mission_title_hint">e.g. Pick up package from post office</string>
+    <string name="field_mission_desc">Briefing / Details</string>
+    <string name="field_mission_desc_hint">e.g. K-Market parcel locker #4</string>
+    <string name="toggle_gps_tag">Tag GPS Target Location (Optional)</string>
+    <string name="field_location_name">Location Label</string>
+    <string name="field_location_hint">e.g. Central Post Office</string>
+    <string name="slider_radius">Check-in Radius: %1$d m</string>
+    <string name="btn_use_my_location">Pin My Location</string>
+    <string name="btn_send_mission_sms">Send Mission (WhatsApp / SMS)</string>
+    <string name="btn_save_solo_mission">Lock App &amp; Start Solo Mission</string>
+    <string name="create_solo_duration_label">Challenge Lock Duration</string>
+    <string name="map_tap_hint">Tap map to place target pin</string>
+
+    <!-- Flowers Screen -->
+    <string name="flowers_title">DIGITAL FLOWERS</string>
+    <string name="flowers_eco_badge">0 real flowers harmed</string>
+    <string name="flowers_locked_title">FLOWER SHOP LOCKED</string>
+    <string name="flowers_locked_desc_completed">Complete %1$d more mission(s) (%2$d/5) to unlock buying digital bouquets.</string>
+    <string name="flowers_locked_desc_given">Have %1$d more given mission(s) confirmed (%2$d/5) to unlock buying digital bouquets.</string>
+    <string name="flowers_price_rule">1 flower = 1 € • Both receive +N ❤️ • Max 3 purchases/day</string>
+    <string name="flowers_daily_counter">Flower purchases today: %1$d/3</string>
+    <string name="flowers_quantity_label">Number of Flowers (1 € each)</string>
+    <string name="flowers_note_label">Short Message (Optional)</string>
+    <string name="flowers_note_hint">You earned these!</string>
+    <string name="flowers_buy_gift_btn">Buy %1$d Flower(s) (%1$d €) &amp; Share</string>
+    <string name="flowers_buy_self_btn">Buy %1$d Flower(s) (%1$d €) for Yourself</string>
+    <string name="flowers_request_btn">Request %1$d Flower(s) (WhatsApp / SMS)</string>
+    <string name="flowers_history_title">BOUQUET VAULT</string>
+    <string name="flowers_history_empty">No bouquets yet. Unlock at 5 missions!</string>
+    <string name="flowers_demo_tag">Demo Billing Mode (Play Console SKU not yet linked)</string>
+    <string name="tier_single">Single Neon Rose</string>
+    <string name="tier_mini">Mini Sunset Trio (2–3)</string>
+    <string name="tier_classic">Classic Vice Bouquet (4–6)</string>
+    <string name="tier_luxury">Luxury Neon Bouquet (7–12)</string>
+    <string name="tier_grand">Grand Gesture VIP Bouquet (13+)</string>
+
+    <!-- Leaderboard Screen -->
+    <string name="leaderboard_title">GGL LEAGUES</string>
+    <string name="leaderboard_subtitle">Each mode competes on its own Google Play Leaderboard</string>
+    <string name="leaderboard_open_play">Open Google Play Leaderboard</string>
+    <string name="leaderboard_sync_cloud">Sync Play Saved Games</string>
+    <string name="leaderboard_your_score">Your %1$s Score</string>
+    <string name="leaderboard_hearts">Total Hearts</string>
+    <string name="leaderboard_missions_done">Missions Passed</string>
+    <string name="leaderboard_missions_given">Confirmed Given</string>
+    <string name="leaderboard_no_server_note">Zero custom servers: scores &amp; cloud saves use free Google Play Games Services only.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">PROFILE &amp; THEME</string>
+    <string name="settings_role_section">Active Mode (Leaderboard)</string>
+    <string name="settings_theme_section">UI Color Theme</string>
+    <string name="theme_auto">Auto (Match Role)</string>
+    <string name="theme_sky_blue">Vice Sky Blue</string>
+    <string name="theme_pink">Vice Pink</string>
+    <string name="theme_duo">Vice Duo</string>
+    <string name="theme_sunset">Neon Sunset</string>
+    <string name="theme_amber">Vice Amber (Bromance)</string>
+    <string name="settings_sound_toggle">Intro Music &amp; Sound Effects</string>
+    <string name="intro_skip_hint">Tap anywhere to skip</string>
+    <string name="intro_first_title">HOW TO START</string>
+    <string name="intro_first_steps">1. Open Missions to grab a Solo mission or send an SMS mission to a friend.\n2. Complete 5 missions (Girl: 5 confirmed given) to unlock Digital Flowers / Pints.\n3. Every 10 Solo missions earns +1 💰 to buy bouquets or pints!</string>
+    <string name="intro_tip_title">VICE TIP</string>
+    <string name="intro_next_tip">Next tip</string>
+    <string name="intro_cta_start">START MISSIONS →</string>
+    <string name="intro_cta_continue">GO TO MISSIONS →</string>
+    <string name="intro_tip_1">Complete 10 Solo missions to earn +1 💰—spend coins on Digital Flowers or Pints instead of euros.</string>
+    <string name="intro_tip_2">Tag a GPS spot and radius (50–300 m) on partner or custom missions so they unlock on arrival.</string>
+    <string name="intro_tip_3">Always send the "MISSION PASSED" SMS receipt back so your friend gets their League point!</string>
+    <string name="intro_tip_4">All 5 modes (Girl, Guy, Gay, Single, Bromance) compete on their own Google Play Leaderboard.</string>
+    <string name="intro_tip_5">Up to 3 missions and 3 bouquet/pint purchases per day keep every League fair.</string>
+    <string name="intro_tip_6">Try Bromance mode for workout challenges, a built-in stopwatch timer, and Digital Pints!</string>
+    <string name="intro_tip_7">Zero custom servers, zero real flowers harmed, and zero hangovers caused!</string>
+    <string name="settings_save_btn">Save Changes</string>
+    <string name="invite_friend_title">INVITE A FRIEND</string>
+    <string name="invite_friend_desc">Share the GGL download link via WhatsApp or SMS so you can send missions &amp; digital flowers together.</string>
+    <string name="btn_invite_friend">Invite a Friend (WhatsApp / SMS)</string>
+    <string name="sms_invite_friend_body">Join me on GGL: Go Get Love! Complete missions, earn hearts &amp; send eco digital flowers: %1$s</string>
+
+    <!-- Dialogs -->
+    <string name="mission_passed_banner">MISSION PASSED</string>
+    <string name="mission_passed_reward">+1 ❤️ Earned</string>
+    <string name="mission_passed_ack_hint">Send the confirmation receipt back by SMS so your partner gets their League point!</string>
+    <string name="bouquet_reveal_title">%1$d DIGITAL FLOWERS</string>
+    <string name="bouquet_reveal_hearts">+%1$d ❤️ to both!</string>
+    <string name="bouquet_reveal_self_hearts">+%1$d ❤️ for you!</string>
+    <string name="incoming_mission_title">NEW MISSION OFFER</string>
+    <string name="incoming_ack_title">MISSION RECEIPT</string>
+    <string name="incoming_ack_body">%1$s completed "%2$s"! Your confirmed given missions &amp; League score increased.</string>
+    <string name="incoming_flower_req_title">FLOWER REQUEST</string>
+    <string name="incoming_flower_req_body">%1$s is wishing for %2$d digital flower(s) (%2$d €).</string>
+    <string name="incoming_flower_gift_title">DIGITAL BOUQUET GIFT</string>
+    <string name="incoming_flower_gift_body">%1$s sent you %2$d digital flower(s)! Accept to claim +%2$d ❤️.</string>
+    <string name="btn_accept">Accept</string>
+    <string name="btn_decline">Dismiss</string>
+    <string name="btn_close">Continue</string>
+    <string name="btn_open_shop_with_request">Open Flower Shop (%1$d)</string>
+
+    <!-- SMS Templates -->
+    <string name="sms_mission_body">GGL Mission from %1$s: "%2$s" (+1 ❤️). Open in GGL: %3$s</string>
+    <string name="sms_ack_body">MISSION PASSED! I completed "%1$s" in GGL. Claim your League point: %2$s</string>
+    <string name="sms_flower_req_body">GGL Flower Wish from %1$s: %2$d digital flower(s) (%2$d €). Open in GGL: %3$s</string>
+    <string name="sms_flower_gift_body">GGL Digital Bouquet (%1$d flowers, +%1$d ❤️ for you, 0 real flowers harmed!): %2$s</string>
+
+    <!-- Errors & Toasts -->
+    <string name="msg_already_redeemed">This link was already claimed.</string>
+    <string name="msg_invalid_link">Could not read GGL link.</string>
+    <string name="msg_cloud_synced">Synced with Google Play Saved Games.</string>
+    <string name="msg_cloud_demo">Play Games Services not yet configured in Play Console — saved locally.</string>
+    <string name="msg_billing_cancelled">Purchase cancelled.</string>
+    <string name="msg_billing_error">Billing unavailable: %1$s</string>
+
+    <!-- Solo Library (16 Missions) -->
+    <string name="cat_cardio">Street Cardio</string>
+    <string name="cat_zen">Vice Zen</string>
+    <string name="cat_safehouse">Safehouse Upgrade</string>
+    <string name="cat_vibes">Good Vibes</string>
+
+    <string name="solo_1_title">Street Patrol</string>
+    <string name="solo_1_desc">Go outside for a brisk 20-minute walk.</string>
+    <string name="solo_2_title">Morning Pump</string>
+    <string name="solo_2_desc">Do 25 squats or push-ups (or a 1-minute plank).</string>
+    <string name="solo_3_title">Loosen Up</string>
+    <string name="solo_3_desc">Stretch neck, shoulders, and back for 10 minutes.</string>
+    <string name="solo_4_title">Stairway Run</string>
+    <string name="solo_4_desc">Take the stairs instead of the elevator all day.</string>
+
+    <string name="solo_5_title">Off-Grid</string>
+    <string name="solo_5_desc">Stay 30 minutes away from social media and mindless scrolling.</string>
+    <string name="solo_6_title">Brain Boost</string>
+    <string name="solo_6_desc">Read a book or thoughtful article for 15 minutes.</string>
+    <string name="solo_7_title">Kill Procrastination</string>
+    <string name="solo_7_desc">Finish one annoying task you have been putting off.</string>
+    <string name="solo_8_title">Sunset Reset</string>
+    <string name="solo_8_desc">Sit screen-free for 5 minutes and note 3 good things today.</string>
+
+    <string name="solo_9_title">Safehouse Clean</string>
+    <string name="solo_9_desc">Tidy one clear zone (desk, kitchen counter, or hallway) in 10 min.</string>
+    <string name="solo_10_title">Fuel Tank</string>
+    <string name="solo_10_desc">Drink 1.5–2 liters of water across the day.</string>
+    <string name="solo_11_title">Chef Mission</string>
+    <string name="solo_11_desc">Cook one proper healthy meal instead of fast food.</string>
+    <string name="solo_12_title">Night Ops Prep</string>
+    <string name="solo_12_desc">Reset kitchen and lay out tomorrow’s essentials before sleep.</string>
+
+    <string name="solo_13_title">Surprise Ping</string>
+    <string name="solo_13_desc">Send a genuine check-in or thank-you text to a friend.</string>
+    <string name="solo_14_title">Daily Compliment</string>
+    <string name="solo_14_desc">Give someone a sincere compliment today.</string>
+    <string name="solo_15_title">Change of Scenery</string>
+    <string name="solo_15_desc">Visit a café, library, or park and enjoy a calm moment.</string>
+    <string name="solo_16_title">Screen Curfew</string>
+    <string name="solo_16_desc">Put your phone away 30 minutes before going to sleep.</string>
+
+    <!-- Bromance Workouts & Timer -->
+    <string name="section_bromance_workouts">BROMANCE WORKOUT CHALLENGES</string>
+    <string name="btn_challenge_bro_sms">Challenge Bro (SMS)</string>
+    <string name="timer_title">Workout Stopwatch</string>
+    <string name="timer_start">Start</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_reset">Reset</string>
+    <string name="timer_done">TIME! Crush the finish!</string>
+
+    <string name="workout_1_title">Push-Up Raid</string>
+    <string name="workout_1_desc">Knock out 30 crisp push-ups (split into sets if needed).</string>
+    <string name="workout_2_title">Squat Squad</string>
+    <string name="workout_2_desc">Complete 40 bodyweight squats with solid depth.</string>
+    <string name="workout_3_title">Plank Boss</string>
+    <string name="workout_3_desc">Hold a 90-second plank without dropping your knees.</string>
+    <string name="workout_4_title">Burpee Sprint</string>
+    <string name="workout_4_desc">Power through 15 full burpees as fast as you can.</string>
+    <string name="workout_5_title">Stair Climber</string>
+    <string name="workout_5_desc">Climb 5 flights of stairs at a brisk pace.</string>
+    <string name="workout_6_title">Street Run</string>
+    <string name="workout_6_desc">Go for a 25-minute run or brisk power walk outdoors.</string>
+    <string name="workout_7_title">Core Burner</string>
+    <string name="workout_7_desc">60 seconds of bicycle crunches or mountain climbers.</string>
+    <string name="workout_8_title">Iron Mobility</string>
+    <string name="workout_8_desc">10 minutes of deep hip, shoulder, and hamstring stretching.</string>
+
+    <!-- Digital Pints (Bromance) -->
+    <string name="pints_title">DIGITAL PINTS</string>
+    <string name="pints_eco_badge">0 hangovers caused</string>
+    <string name="pints_locked_title">TAPROOM LOCKED</string>
+    <string name="pints_locked_desc">Complete %1$d more workout/mission(s) (%2$d/5) to unlock digital pints.</string>
+    <string name="pints_price_rule">1 pint = 1 € • Both receive +N ❤️ • Max 3 purchases/day</string>
+    <string name="pints_daily_counter">Pint rounds today: %1$d/3</string>
+    <string name="pints_quantity_label">Number of Pints (1 € each)</string>
+    <string name="pints_buy_gift_btn">Buy %1$d Pint(s) (%1$d €) &amp; Share Clink</string>
+    <string name="pints_request_btn">Request %1$d Pint(s) (WhatsApp / SMS)</string>
+    <string name="pints_history_title">CHEERS VAULT</string>
+    <string name="pints_history_empty">No rounds yet. Unlock after 5 missions!</string>
+    <string name="pint_reveal_title">CHEERS! %1$d DIGITAL PINTS</string>
+    <string name="incoming_pint_req_title">PINT ROUND REQUEST</string>
+    <string name="incoming_pint_req_body">%1$s is calling a round of %2$d digital pint(s) (%2$d €).</string>
+    <string name="incoming_pint_gift_title">DIGITAL PINT ROUND</string>
+    <string name="incoming_pint_gift_body">%1$s sent you %2$d digital pint(s)! Accept to clink &amp; claim +%2$d ❤️.</string>
+    <string name="sms_pint_req_body">GGL Bromance Round from %1$s: %2$d digital pint(s) (%2$d €). Open in GGL: %3$s</string>
+    <string name="sms_pint_gift_body">GGL Cheers! %1$d digital pint(s) (+%1$d ❤️ for you, 0 hangovers caused!): %2$s</string>
+    <string name="pint_tier_1">Solo Cold Pint</string>
+    <string name="pint_tier_2">Clinking Pints (2–3)</string>
+    <string name="pint_tier_3">Table Round (4–6)</string>
+    <string name="pint_tier_4">Crew Tower (7–12)</string>
+    <string name="pint_tier_5">Grand Cheers VIP Keg (13+)</string>
+
+    <!-- Solo Coins Currency -->
+    <string name="solo_coin_progress">Solo bonus: %1$d/10 → +1 💰 (Balance: %2$d 💰)</string>
+    <string name="mission_passed_coin_bonus">+1 💰 Earned (10 Solo missions)!</string>
+    <string name="shop_coin_balance">Earned balance: %1$d 💰 • Solo: %2$d/10 → +1 💰</string>
+    <string name="flowers_buy_coins_btn">Buy %1$d Flower(s) with %1$d 💰 &amp; Send SMS</string>
+    <string name="flowers_buy_self_coins_btn">Buy %1$d Flower(s) for Yourself (%1$d 💰)</string>
+    <string name="pints_buy_coins_btn">Buy %1$d Pint(s) with %1$d 💰 &amp; Clink SMS</string>
+    <string name="msg_not_enough_coins">Need %1$d 💰 (complete Solo missions: 10 = 1 💰).</string>
+
+    <!-- Vice Radio -->
+    <string name="radio_title">VICE RADIO</string>
+    <string name="radio_subtitle">Continuous background stations across the app — or turn Radio OFF anytime.</string>
+    <string name="radio_now_playing">NOW PLAYING</string>
+    <string name="radio_channel_count">%1$d FM Stations</string>
+    <string name="radio_prev_station">Previous station</string>
+    <string name="radio_next_station">Next station</string>
+    <string name="radio_station_vice_name">88.6 • VICE SUNSET FM</string>
+    <string name="radio_station_vice_desc">80s Miami Synthwave &amp; Neon Highway Cruising</string>
+    <string name="radio_station_neon_disco_name">89.5 • NEON DISCO 84</string>
+    <string name="radio_station_neon_disco_desc">Funky 80s Nu-Disco, Slap Bass &amp; Nightclub Glamour</string>
+    <string name="radio_station_palm_house_name">90.8 • PALM BEACH HOUSE</string>
+    <string name="radio_station_palm_house_desc">Balearic Tropical Deep House &amp; Sunset Chords</string>
+    <string name="radio_station_starlight_pop_name">92.1 • STARLIGHT POP FM</string>
+    <string name="radio_station_starlight_pop_desc">Dreamy 80s Synth-Pop &amp; Shimmering Streetlight Keys</string>
+    <string name="radio_station_tropic_dub_name">93.3 • TROPIC DUB FM</string>
+    <string name="radio_station_tropic_dub_desc">Laid-Back Coastal Reggae Dub &amp; Deep Sub-Bass</string>
+    <string name="radio_station_velvet_name">94.2 • VELVET LOUNGE FM</string>
+    <string name="radio_station_velvet_desc">Smooth Sunset Neo-Soul &amp; Late-Night Chill</string>
+    <string name="radio_station_midnight_sax_name">95.6 • MIDNIGHT SAX FM</string>
+    <string name="radio_station_midnight_sax_desc">Smoky Nu-Jazz, Velvet Saxophone &amp; Skyline Views</string>
+    <string name="radio_station_boulevard_beats_name">96.9 • BOULEVARD BEATS</string>
+    <string name="radio_station_boulevard_beats_desc">90s West Coast &amp; Boom-Bap Instrumental Hip-Hop</string>
+    <string name="radio_station_cyber_drift_name">98.1 • CYBER DRIFT FM</string>
+    <string name="radio_station_cyber_drift_desc">Dark Midnight Phonk &amp; Cyberpunk Night Drive</string>
+    <string name="radio_station_leonida_heat_name">99.4 • LEONIDA HEAT FM</string>
+    <string name="radio_station_leonida_heat_desc">Miami Latin Percussion, Salsa Piano &amp; Brass</string>
+    <string name="radio_station_ocean_waves_name">100.7 • OCEAN WAVES FM</string>
+    <string name="radio_station_ocean_waves_desc">Ambient Coastal Chillwave &amp; Dreamy Guitar</string>
+    <string name="radio_station_arcade_88_name">101.9 • ARCADE 88 FM</string>
+    <string name="radio_station_arcade_88_desc">High-Speed Outrun Chiptune &amp; 16-Bit Synth</string>
+    <string name="radio_station_golden_acoustic_name">103.2 • GOLDEN HOUR ACOUSTIC</string>
+    <string name="radio_station_golden_acoustic_desc">Warm Romantic Sunset Acoustic Guitar Sessions</string>
+    <string name="radio_station_iron_name">104.8 • IRON PUMP FM</string>
+    <string name="radio_station_iron_desc">High-Energy Workout Synth &amp; Retro Rock</string>
+    <string name="radio_station_afterhours_club_name">105.7 • AFTERHOURS CLUB</string>
+    <string name="radio_station_afterhours_club_desc">Hypnotic Melodic Club Techno &amp; Neon Pulse</string>
+    <string name="radio_station_funk_avenue_name">106.5 • FUNK AVENUE FM</string>
+    <string name="radio_station_funk_avenue_desc">Classic Electro-Funk, Clavinet &amp; Boulevard Groove</string>
+    <string name="radio_station_flashback_rock_name">107.3 • FLASHBACK ROCK FM</string>
+    <string name="radio_station_flashback_rock_desc">80s Stadium Guitar Anthems &amp; Open-Highway Rock</string>
+    <string name="radio_station_liquid_sky_name">108.0 • LIQUID SKY DNB</string>
+    <string name="radio_station_liquid_sky_desc">Atmospheric Liquid Drum &amp; Bass Night Cruise</string>
+    <string name="radio_station_off_name">Radio OFF</string>
+    <string name="radio_station_off_desc">Silence background music (sound effects remain optional)</string>
+    <string name="radio_volume_label">Radio Volume: %1$d%%</string>
+
+    <!-- Opt-in Extra Modes & Single Cleanup -->
+    <string name="onboarding_more_modes">More modes (Single, Gay, Bromance) →</string>
+    <string name="onboarding_hide_more_modes">Show only Girl &amp; Guy</string>
+    <string name="settings_extra_modes_title">EXTRA GAME MODES</string>
+    <string name="settings_extra_modes_subtitle">Enable extra leagues &amp; modes here to show them in Leagues and quick mode-switching.</string>
+    <string name="leaderboard_extra_modes_hint">Tip: You can activate additional modes in Profile settings.</string>
+    <string name="section_active_solo_missions">ACTIVE SOLO CHALLENGE</string>
+
+    <!-- Solo Mission App Lock -->
+    <string name="solo_lock_badge_active">🔒 APP LOCKED • SOLO MISSION IN PROGRESS</string>
+    <string name="solo_lock_badge_ready">✅ TIME COMPLETE! CLAIM YOUR HEART</string>
+    <string name="solo_lock_challenge_header">🎯 YOUR ACTIVE CHALLENGE</string>
+    <string name="solo_lock_remaining">Time remaining</string>
+    <string name="solo_lock_ready_desc">Time is up! Tap below to complete the challenge and claim +1 ❤️.</string>
+    <string name="solo_lock_locked_btn">🔒 Locked until timer hits 00:00 (%1$s)</string>
+    <string name="solo_lock_complete_btn">✅ CHALLENGE PASSED (+1 ❤️)</string>
+    <string name="solo_lock_abandon_btn">Give up &amp; unlock early (no ❤️)</string>
+    <string name="solo_lock_abandon_confirm_title">GIVE UP SOLO MISSION?</string>
+    <string name="solo_lock_abandon_confirm_body">If you unlock early now, this Solo mission will be cancelled and you earn 0 ❤️.</string>
+    <string name="solo_lock_abandon_confirm_yes">Yes, unlock (0 ❤️)</string>
+    <string name="solo_lock_stay_btn">Keep going</string>
+    <string name="solo_lock_keep_awake_hint">📱 Screen stays awake • 📻 Vice Radio keeps playing</string>
+
+    <!-- Achievements & Player Ranks -->
+    <string name="rank_rookie">Street Rookie</string>
+    <string name="rank_next_progress">%1$d / %2$d ❤️ → %3$s %4$s</string>
+    <string name="rank_max_reached">🏆 Max Rank Unlocked: Leonida Legend!</string>
+    <string name="achievements_section_title">TROPHY VAULT</string>
+    <string name="achievements_open_play">Open Google Play Achievements</string>
+    <string name="achievements_unlocked_count">%1$d / %2$d Unlocked</string>
+    <string name="achievement_secret_title">Secret Achievement</string>
+    <string name="achievement_secret_desc">Play and explore GGL to reveal this hidden trophy.</string>
+    <string name="achievement_unlocked_toast">🏆 Achievement Unlocked: %1$s %2$s!</string>
+
+    <string name="ach_neon_spark_title">Neon Spark</string>
+    <string name="ach_neon_spark_desc">Earn 5 total Hearts.</string>
+    <string name="ach_vice_charmer_title">Vice Charmer</string>
+    <string name="ach_vice_charmer_desc">Earn 15 total Hearts.</string>
+    <string name="ach_date_night_pro_title">Date Night Pro</string>
+    <string name="ach_date_night_pro_desc">Earn 30 total Hearts.</string>
+    <string name="ach_neon_romantic_title">Neon Romantic</string>
+    <string name="ach_neon_romantic_desc">Earn 50 total Hearts.</string>
+    <string name="ach_super_lover_title">Super Lover</string>
+    <string name="ach_super_lover_desc">Earn 100 total Hearts — true love legend!</string>
+    <string name="ach_leonida_legend_title">Leonida Legend</string>
+    <string name="ach_leonida_legend_desc">Earn 250 total Hearts — top city icon!</string>
+
+    <string name="ach_mission_passed_title">Mission Passed</string>
+    <string name="ach_mission_passed_desc">Complete your very first mission.</string>
+    <string name="ach_hat_trick_title">Hat Trick</string>
+    <string name="ach_hat_trick_desc">Hit the 3/3 daily mission limit in any mode.</string>
+    <string name="ach_gps_sniper_title">GPS Sniper</string>
+    <string name="ach_gps_sniper_desc">Complete a GPS-tagged mission on location.</string>
+    <string name="ach_vice_boss_title">Vice Boss</string>
+    <string name="ach_vice_boss_desc">Have 5 partner missions confirmed by friends.</string>
+    <string name="ach_street_veteran_title">Street Veteran</string>
+    <string name="ach_street_veteran_desc">Complete 25 missions total.</string>
+
+    <string name="ach_vip_access_title">VIP Access</string>
+    <string name="ach_vip_access_desc">Unlock Digital Flowers or Digital Pints (5 missions).</string>
+    <string name="ach_eco_florist_title">Eco Florist</string>
+    <string name="ach_eco_florist_desc">Send or receive your first Digital Bouquet (0 real flowers harmed).</string>
+    <string name="ach_big_spender_title">Big Spender</string>
+    <string name="ach_big_spender_desc">Gift a Grand Gesture VIP Bouquet (13+ flowers).</string>
+    <string name="ach_self_made_title">Self-Made</string>
+    <string name="ach_self_made_desc">Complete 10 Solo missions to earn your first 💰 coin.</string>
+    <string name="ach_zero_hangover_title">Zero Hangover</string>
+    <string name="ach_zero_hangover_desc">Send or receive your first Bromance Digital Pint round.</string>
+    <string name="ach_iron_bro_title">Iron Bro</string>
+    <string name="ach_iron_bro_desc">Complete 10 missions or workouts in Bromance mode.</string>
+
+    <string name="ach_night_owl_title">Night Owl</string>
+    <string name="ach_night_owl_desc">Complete a mission late at night (23:00–05:00).</string>
+    <string name="ach_radio_dj_title">Radio DJ</string>
+    <string name="ach_radio_dj_desc">Tune into at least 5 different Vice Radio stations.</string>
+    <string name="ach_double_life_title">Double Life</string>
+    <string name="ach_double_life_desc">Complete missions in at least 2 different game modes on the same day.</string>
+</resources>

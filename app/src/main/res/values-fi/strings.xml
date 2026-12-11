@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Go Get Love</string>
+    <string name="app_short_name">GGL</string>
+    <string name="app_tagline">Neon Sunset Vice -keikat &amp; ekodigikukat</string>
+
+    <!-- Roles -->
+    <string name="role_girl">Girl</string>
+    <string name="role_girl_desc">Vice Pink • Antaa keikkoja &amp; voi pyytää kukkia</string>
+    <string name="role_guy">Guy</string>
+    <string name="role_guy_desc">Vice Sky Blue • Suorittaa keikkoja &amp; ostaa kukkia</string>
+    <string name="role_gay">Gay</string>
+    <string name="role_gay_desc">Vice Duo • Kumpi tahansa rooli + valittava teema</string>
+    <string name="role_single">Single</string>
+    <string name="role_single_desc">Neon Sunset • Itsensä kehittämisen Solo-keikat</string>
+    <string name="role_bromance">Bromance</string>
+    <string name="role_bromance_desc">Vice Amber • Jumppahaasteet &amp; digituopit</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">VALITSE ROOLISI</string>
+    <string name="onboarding_subtitle">Jokaisella moodilla on oma Google Play Leaderboard. Kaikki saavat tehdä myös Solo-keikkoja!</string>
+    <string name="onboarding_name_label">Pelaajanimi</string>
+    <string name="onboarding_name_hint">esim. Mikko_V</string>
+    <string name="onboarding_start_btn">ASTU KAUPUNKIIN</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_intro">Intro</string>
+    <string name="nav_missions">Keikat</string>
+    <string name="nav_flowers">Kukat</string>
+    <string name="nav_pints">Tuopit</string>
+    <string name="nav_radio">Radio</string>
+    <string name="nav_leaderboard">Liiga</string>
+    <string name="nav_settings">Profiili</string>
+
+    <!-- Top HUD -->
+    <string name="hud_daily_missions">%1$d/3 tänään</string>
+    <string name="hud_hearts">%1$d</string>
+    <string name="flower_unlock_locked_completed">%1$d/5 suoritettua keikkaa → Digikukat avautuvat</string>
+    <string name="flower_unlock_locked_given">%1$d/5 vahvistettua annettua keikkaa → Digikukat avautuvat</string>
+    <string name="flower_unlock_ready">Digikukat avattu!</string>
+    <string name="pint_unlock_locked">%1$d/5 suoritettua haastetta → Digituopit avautuvat</string>
+    <string name="pint_unlock_ready">Digituopit avattu!</string>
+
+    <!-- Missions Screen -->
+    <string name="section_partner_missions">KAVERIN KEIKAT</string>
+    <string name="section_solo_missions">SOLO – KEHITÄ ITSEÄSI</string>
+    <string name="section_history_missions">KEIKKAHISTORIA</string>
+    <string name="btn_new_partner_mission">Anna keikka kaverille</string>
+    <string name="btn_new_custom_solo">Oma Solo-keikka</string>
+    <string name="btn_shuffle_solo">Uusia ehdotuksia</string>
+    <string name="btn_accept_solo">Ota keikka (+1 ❤️)</string>
+    <string name="btn_accept_solo_timed">Lukitse &amp; aloita (⏱ %1$s • +1 ❤️)</string>
+    <string name="btn_navigate">Navigoi</string>
+    <string name="btn_check_gps">Tarkista GPS</string>
+    <string name="btn_complete_mission">Keikka suoritettu (+1 ❤️)</string>
+    <string name="btn_resend_sms">Jaa linkki (WhatsApp / SMS)</string>
+    <string name="btn_send_ack_sms">Lähetä kuittaus (WhatsApp / SMS)</string>
+    <string name="share_chooser_title">Lähetä WhatsAppilla, SMS:llä…</string>
+    <string name="empty_partner_missions">Ei aktiivisia kaverikeikkoja. Avaa kaverin lähettämä SMS-linkki tai luo uusi keikka!</string>
+    <string name="daily_limit_reached_banner">Päiväraja täynnä (3/3 suoritettua keikkaa tänään). Jatka huomenna!</string>
+    <string name="daily_limit_banner_mode">Maksimimäärä (3/3) suoritettu tänään %1$s-moodissa! Vaihda moodia jatkaaksesi.</string>
+    <string name="daily_limit_dialog_title">PÄIVÄN RAJA TÄYNNÄ (3/3)</string>
+    <string name="daily_limit_dialog_body">Olet suorittanut päivän maksimimäärän (3/3) tehtäviä %1$s-moodissa! Vaihda alta toiseen pelimoodiin jatkaaksesi pelaamista ja kerryttääksesi sen Leaderboardia:</string>
+    <string name="daily_limit_all_modes_done">Huikeaa! Olet suorittanut 3/3 tehtävää kaikissa aktiivisissa moodeissa tänään. Palaa huomenna uusien keikkojen pariin!</string>
+    <string name="daily_limit_only_one_mode">Päivän raja (3/3) täynnä aktiivisessa moodissasi! Palaa huomenna — tai aktivoi lisäpelimoodeja Profiili-välilehdeltä jatkaaksesi toisessa liigassa.</string>
+    <string name="btn_switch_mode_now">Vaihda pelimoodia →</string>
+    <string name="mode_daily_quota_tag">%1$d/3 tänään</string>
+    <string name="gps_required_radius">Kohde %1$d m säteellä</string>
+    <string name="gps_distance_now">Etäisyys: %1$d m</string>
+    <string name="gps_in_range">Olet kohteessa! Voit kuitata keikan.</string>
+    <string name="gps_out_of_range">Liian kaukana (%1$d m). Mene %2$d m säteelle.</string>
+    <string name="gps_mock_detected">Valesijainti (Mock GPS) havaittu. Poista se käytöstä.</string>
+    <string name="gps_permission_needed">Sijaintilupa tarvitaan vain GPS-tägättyjen keikkojen tarkistukseen.</string>
+    <string name="status_pending">Odottaa</string>
+    <string name="status_sent">Lähetetty SMS:llä</string>
+    <string name="status_completed">Suoritettu</string>
+    <string name="status_confirmed">Vahvistettu</string>
+    <string name="mission_from">Antaja: %1$s</string>
+
+    <!-- Create Mission Screen -->
+    <string name="create_mission_partner_title">LUO KEIKKA KAVERILLE</string>
+    <string name="create_mission_solo_title">LUO OMA SOLO-KEIKKA</string>
+    <string name="create_mission_reward_note">Kiinteä palkinto: +1 ❤️ suorituksesta</string>
+    <string name="field_mission_title">Keikan nimi</string>
+    <string name="field_mission_title_hint">esim. Hae paketti postista</string>
+    <string name="field_mission_desc">Lisätiedot / Briefing</string>
+    <string name="field_mission_desc_hint">esim. K-Marketin pakettiautomaatti #4</string>
+    <string name="toggle_gps_tag">Tägää GPS-sijainti (valinnainen)</string>
+    <string name="field_location_name">Paikan nimi</string>
+    <string name="field_location_hint">esim. Pääposti</string>
+    <string name="slider_radius">Hyväksymissäde: %1$d m</string>
+    <string name="btn_use_my_location">Oma sijainti</string>
+    <string name="btn_send_mission_sms">Lähetä keikka (WhatsApp / SMS)</string>
+    <string name="btn_save_solo_mission">Lukitse sovellus &amp; aloita Solo-keikka</string>
+    <string name="create_solo_duration_label">Lukituksen kesto suoritukselle</string>
+    <string name="map_tap_hint">Napauta karttaa asettaaksesi kohteen</string>
+
+    <!-- Flowers Screen -->
+    <string name="flowers_title">DIGIKUKAT</string>
+    <string name="flowers_eco_badge">0 oikeaa kukkaa vahingoitettu</string>
+    <string name="flowers_locked_title">KUKKAKAUPPA LUKITTU</string>
+    <string name="flowers_locked_desc_completed">Suorita vielä %1$d keikka(a) (%2$d/5) avataksesi digikukkien oston.</string>
+    <string name="flowers_locked_desc_given">Tarvitset vielä %1$d vahvistettua annettua keikkaa (%2$d/5) avataksesi oston.</string>
+    <string name="flowers_price_rule">1 kukka = 1 € • Molemmat saavat +N ❤️ • Max 3 ostoa/pv</string>
+    <string name="flowers_daily_counter">Kukkaostot tänään: %1$d/3</string>
+    <string name="flowers_quantity_label">Kukkien määrä (1 € / kpl)</string>
+    <string name="flowers_note_label">Tervehdys (valinnainen)</string>
+    <string name="flowers_note_hint">Kiitos tästä päivästä!</string>
+    <string name="flowers_buy_gift_btn">Osta %1$d kukka(a) (%1$d €) &amp; jaa</string>
+    <string name="flowers_buy_self_btn">Osta %1$d kukka(a) (%1$d €) itsellesi</string>
+    <string name="flowers_request_btn">Pyydä %1$d kukka(a) (WhatsApp / SMS)</string>
+    <string name="flowers_history_title">KIMPPUGALLERIA</string>
+    <string name="flowers_history_empty">Ei kukkakimppuja vielä. Avautuu 5 keikan jälkeen!</string>
+    <string name="flowers_demo_tag">Demo-ostotila (Play Console -tuotetta ei vielä linkitetty)</string>
+    <string name="tier_single">Yksittäinen Neon-ruusu</string>
+    <string name="tier_mini">Pieni Sunset-kimppu (2–3)</string>
+    <string name="tier_classic">Klassinen Vice-kimppu (4–6)</string>
+    <string name="tier_luxury">Luksus Neon-kimppu (7–12)</string>
+    <string name="tier_grand">Grand Gesture VIP-kimppu (13+)</string>
+
+    <!-- Leaderboard Screen -->
+    <string name="leaderboard_title">GGL LIIGAT</string>
+    <string name="leaderboard_subtitle">Jokaisella moodilla on oma Google Play Leaderboard</string>
+    <string name="leaderboard_open_play">Avaa Google Play Leaderboard</string>
+    <string name="leaderboard_sync_cloud">Synkronoi Play-pilveen</string>
+    <string name="leaderboard_your_score">Oma %1$s -tuloksesi</string>
+    <string name="leaderboard_hearts">Sydämet yhteensä</string>
+    <string name="leaderboard_missions_done">Suoritetut keikat</string>
+    <string name="leaderboard_missions_given">Vahvistetut annetut</string>
+    <string name="leaderboard_no_server_note">Ei omia palvelimia: tulokset ja pilvitallennus käyttävät vain ilmaista Google Play Games -palvelua.</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">PROFIILI &amp; TEEMA</string>
+    <string name="settings_role_section">Aktiivinen moodi (Leaderboard)</string>
+    <string name="settings_theme_section">Käyttöliittymän väriteema</string>
+    <string name="theme_auto">Automaattinen (roolin mukaan)</string>
+    <string name="theme_sky_blue">Vice Sky Blue (vaaleansininen)</string>
+    <string name="theme_pink">Vice Pink (pinkki)</string>
+    <string name="theme_duo">Vice Duo</string>
+    <string name="theme_sunset">Neon Sunset</string>
+    <string name="theme_amber">Vice Amber (Bromance)</string>
+    <string name="settings_sound_toggle">Intromusiikki &amp; ääniefektit</string>
+    <string name="intro_skip_hint">Napauta ohittaaksesi</string>
+    <string name="intro_first_title">NÄIN PÄÄSET ALKUUN</string>
+    <string name="intro_first_steps">1. Avaa Keikat-välilehti, ota Solo-keikka tai lähetä kaverille SMS-keikka.\n2. Suorita 5 keikkaa (Girl: 5 vahvistettua annettua) avataksesi Digikukat / Digituopit.\n3. Joka 10. Solo-keikka tuo +1 💰 kukkien ja tuoppien ostoon!</string>
+    <string name="intro_tip_title">PÄIVÄN VINKKI</string>
+    <string name="intro_next_tip">Seuraava vinkki</string>
+    <string name="intro_cta_start">ALOITA KEIKAT →</string>
+    <string name="intro_cta_continue">SIIRRY KEIKKOIHIN →</string>
+    <string name="intro_tip_1">Suorita 10 Solo-keikkaa ansaitaksesi +1 💰 — voit ostaa sillä digikukkia tai digituoppeja!</string>
+    <string name="intro_tip_2">Tägää tehtävään GPS-sijainti ja säde (50–300 m), niin kuittaus aukeaa vasta kohteessa.</string>
+    <string name="intro_tip_3">Lähetä "MISSION PASSED" -kuittaus SMS:llä takaisin, jotta keikan antaja saa liigapisteensä.</string>
+    <string name="intro_tip_4">Kaikilla 5 moodilla (Girl, Guy, Gay, Single, Bromance) on oma Google Play Leaderboard.</string>
+    <string name="intro_tip_5">Enintään 3 suoritettua keikkaa ja 3 kukka-/tuoppiostoa päivässä pitää liigat reiluina.</string>
+    <string name="intro_tip_6">Kokeile Bromance-moodia: jumppahaasteita, treenikello ja Digituopit!</string>
+    <string name="intro_tip_7">Ei omia palvelimia, 0 oikeaa kukkaa vahingoitettu ja 0 krapulaa aiheutettu!</string>
+    <string name="settings_save_btn">Tallenna muutokset</string>
+    <string name="invite_friend_title">KUTSU KAVERI</string>
+    <string name="invite_friend_desc">Jaa kaverille GGL-latauslinkki WhatsAppilla tai tekstiviestillä, jotta voitte lähettää toisillenne keikkoja ja digikukkia.</string>
+    <string name="btn_invite_friend">Kutsu kaveri (WhatsApp / SMS)</string>
+    <string name="sms_invite_friend_body">Tule mukaan GGL: Go Get Love -sovellukseen! Tehdään keikkoja, kerätään sydämiä ja lähetetään ekodigikukkia: %1$s</string>
+
+    <!-- Dialogs -->
+    <string name="mission_passed_banner">MISSION PASSED</string>
+    <string name="mission_passed_reward">+1 ❤️ ansaittu</string>
+    <string name="mission_passed_ack_hint">Lähetä kuittaus takaisin tekstiviestillä, jotta keikan antaja saa liigapisteensä!</string>
+    <string name="bouquet_reveal_title">%1$d DIGIKUKKAA</string>
+    <string name="bouquet_reveal_hearts">+%1$d ❤️ molemmille!</string>
+    <string name="bouquet_reveal_self_hearts">+%1$d ❤️ sinulle!</string>
+    <string name="incoming_mission_title">UUSI KEIKKA</string>
+    <string name="incoming_ack_title">KEIKKAKUITTAUS</string>
+    <string name="incoming_ack_body">%1$s suoritti keikan "%2$s"! Vahvistetut annetut keikat ja liigapisteesi kasvoivat.</string>
+    <string name="incoming_flower_req_title">KUKKAPYYNTÖ</string>
+    <string name="incoming_flower_req_body">%1$s toivoo %2$d digikukkaa (%2$d €).</string>
+    <string name="incoming_flower_gift_title">DIGIKUKKALAHJA</string>
+    <string name="incoming_flower_gift_body">%1$s lähetti sinulle %2$d digikukkaa! Lunasta +%2$d ❤️.</string>
+    <string name="btn_accept">Ota vastaan</string>
+    <string name="btn_decline">Ohita</string>
+    <string name="btn_close">Jatka</string>
+    <string name="btn_open_shop_with_request">Avaa kukkakauppa (%1$d)</string>
+
+    <!-- SMS Templates -->
+    <string name="sms_mission_body">GGL-keikka pelaajalta %1$s: "%2$s" (+1 ❤️). Avaa GGL-apissa: %3$s</string>
+    <string name="sms_ack_body">MISSION PASSED! Suoritin keikan "%1$s" GGL:ssä. Lunasta liigapisteesi: %2$s</string>
+    <string name="sms_flower_req_body">GGL-kukkatoive pelaajalta %1$s: %2$d digikukkaa (%2$d €). Avaa GGL-apissa: %3$s</string>
+    <string name="sms_flower_gift_body">GGL-digikukkakimppu (%1$d kukkaa, +%1$d ❤️ sinulle, 0 oikeaa kukkaa vahingoitettu!): %2$s</string>
+
+    <!-- Errors & Toasts -->
+    <string name="msg_already_redeemed">Tämä linkki on jo lunastettu.</string>
+    <string name="msg_invalid_link">GGL-linkin lukeminen epäonnistui.</string>
+    <string name="msg_cloud_synced">Synkronoitu Google Play Saved Games -pilveen.</string>
+    <string name="msg_cloud_demo">Play Games Services ei ole vielä kytketty Play Consoleen — tallennettu paikallisesti.</string>
+    <string name="msg_billing_cancelled">Osto peruutettu.</string>
+    <string name="msg_billing_error">Maksu ei käytettävissä: %1$s</string>
+
+    <!-- Solo Library (16 Missions) -->
+    <string name="cat_cardio">Street Cardio</string>
+    <string name="cat_zen">Vice Zen</string>
+    <string name="cat_safehouse">Tukikohta</string>
+    <string name="cat_vibes">Good Vibes</string>
+
+    <string name="solo_1_title">Katukierros</string>
+    <string name="solo_1_desc">Käy vähintään 20 minuutin reippaalla kävelyllä ulkona.</string>
+    <string name="solo_2_title">Aamupumppi</string>
+    <string name="solo_2_desc">Tee 25 kyykkyä tai punnerrusta (tai 1 min lankku).</string>
+    <string name="solo_3_title">Kroppa auki</string>
+    <string name="solo_3_desc">Venyttele 10 minuuttia niska, hartiat ja selkä.</string>
+    <string name="solo_4_title">Porrashaaste</string>
+    <string name="solo_4_desc">Valitse tänään portaat hissin tai liukuportaiden sijaan.</string>
+
+    <string name="solo_5_title">Off-Grid</string>
+    <string name="solo_5_desc">Ole 30 minuuttia ilman somea ja turhaa puhelimen selailua.</string>
+    <string name="solo_6_title">Aivobuusti</string>
+    <string name="solo_6_desc">Lue 15 minuuttia kirjaa tai artikkelia jostain uudesta aiheesta.</string>
+    <string name="solo_7_title">Lykkäyksen loppu</string>
+    <string name="solo_7_desc">Hoida alta pois yksi ärsyttävä asia, jota olet siirtänyt eteenpäin.</string>
+    <string name="solo_8_title">Ilta-resetti</string>
+    <string name="solo_8_desc">Istu 5 min ilman ruutuja ja kirjaa 3 hyvää asiaa tästä päivästä.</string>
+
+    <string name="solo_9_title">Tukikohta kuntoon</string>
+    <string name="solo_9_desc">Siivoa yksi selkeä alue (työpöytä, taso tai eteinen) 10 minuutissa.</string>
+    <string name="solo_10_title">Polttoainetankkaus</string>
+    <string name="solo_10_desc">Juo päivän aikana 1,5–2 litraa vettä.</string>
+    <string name="solo_11_title">Kokin keikka</string>
+    <string name="solo_11_desc">Valmista kunnollinen, terveellinen ateria pikaruoan sijaan.</string>
+    <string name="solo_12_title">Huomisen valmistelu</string>
+    <string name="solo_12_desc">Laita keittiö ja seuraavan päivän tavarat valmiiksi ennen nukkumaanmenoa.</string>
+
+    <string name="solo_13_title">Yllätysviesti</string>
+    <string name="solo_13_desc">Laita kaverille tai läheiselle aito "Mitä kuuluu?"- tai kiitosviesti.</string>
+    <string name="solo_14_title">Päivän kehu</string>
+    <string name="solo_14_desc">Anna jollekin tänään vilpitön kehu kasvotusten tai viestillä.</string>
+    <string name="solo_15_title">Maisemanvaihto</string>
+    <string name="solo_15_desc">Käy kahvilassa, kirjastossa tai puistossa nauttimassa hetki kiireettä.</string>
+    <string name="solo_16_title">Ruuduton ilta</string>
+    <string name="solo_16_desc">Laita puhelin pois 30 minuuttia ennen nukkumaanmenoa.</string>
+
+    <!-- Bromance Workouts & Timer -->
+    <string name="section_bromance_workouts">BROMANCE – JUMPPAA KAVERIN KANSSA</string>
+    <string name="btn_challenge_bro_sms">Haasta kaveri (SMS)</string>
+    <string name="timer_title">Treenikello</string>
+    <string name="timer_start">Aloita</string>
+    <string name="timer_pause">Tauko</string>
+    <string name="timer_reset">Nollaa</string>
+    <string name="timer_done">AIKA! Maaliin!</string>
+
+    <string name="workout_1_title">Punnerruskeikka</string>
+    <string name="workout_1_desc">Tee 30 puhdasta punnerrusta (tarvittaessa sarjoissa).</string>
+    <string name="workout_2_title">Kyykkyhaaste</string>
+    <string name="workout_2_desc">Tee 40 syvää kehonpainokyykkyä.</string>
+    <string name="workout_3_title">Lankku-boss</string>
+    <string name="workout_3_desc">Pidä lankku 90 sekuntia laskematta polvia maahan.</string>
+    <string name="workout_4_title">Burpee-sprintti</string>
+    <string name="workout_4_desc">Vedä 15 täyttä burpeeta niin rivakasti kuin pystyt.</string>
+    <string name="workout_5_title">Porrasveto</string>
+    <string name="workout_5_desc">Nouse 5 kerrosta portaita reippaaseen tahtiin.</string>
+    <string name="workout_6_title">Katulenkki</string>
+    <string name="workout_6_desc">Käy 25 minuutin juoksu- tai reippaalla kävelylenkillä.</string>
+    <string name="workout_7_title">Keskivartalopolte</string>
+    <string name="workout_7_desc">60 sekuntia vuorikiipeilijää tai pyöräilijävatsaa.</string>
+    <string name="workout_8_title">Rauta-huolto</string>
+    <string name="workout_8_desc">10 minuuttia lonkkien, hartioiden ja takareisien venyttelyä.</string>
+
+    <!-- Digital Pints (Bromance) -->
+    <string name="pints_title">DIGITUOPIT</string>
+    <string name="pints_eco_badge">0 krapulaa aiheutettu</string>
+    <string name="pints_locked_title">HANAT LUKITTU</string>
+    <string name="pints_locked_desc">Suorita vielä %1$d keikka(a)/jumppaa (%2$d/5) avataksesi digituopit.</string>
+    <string name="pints_price_rule">1 tuoppi = 1 € • Molemmat saavat +N ❤️ • Max 3 ostoa/pv</string>
+    <string name="pints_daily_counter">Tuoppitilaukset tänään: %1$d/3</string>
+    <string name="pints_quantity_label">Tuoppien määrä (1 € / kpl)</string>
+    <string name="pints_buy_gift_btn">Osta %1$d tuoppi(a) (%1$d €) &amp; kilistä</string>
+    <string name="pints_request_btn">Pyydä %1$d tuoppi(a) (WhatsApp / SMS)</string>
+    <string name="pints_history_title">KIPPIS-ARKISTO</string>
+    <string name="pints_history_empty">Ei tuoppeja vielä. Avautuu 5 keikan jälkeen!</string>
+    <string name="pint_reveal_title">KIPPIS! %1$d DIGITUOPPIA</string>
+    <string name="incoming_pint_req_title">TUOPPIKUTSU</string>
+    <string name="incoming_pint_req_body">%1$s toivoo %2$d digituopin kierrosta (%2$d €).</string>
+    <string name="incoming_pint_gift_title">DIGITUOPPILAHJA</string>
+    <string name="incoming_pint_gift_body">%1$s lähetti sinulle %2$d digituoppia! Kilistä ja lunasta +%2$d ❤️.</string>
+    <string name="sms_pint_req_body">GGL Bromance -kierros pelaajalta %1$s: %2$d digituoppia (%2$d €). Avaa GGL:ssä: %3$s</string>
+    <string name="sms_pint_gift_body">GGL Kippis! %1$d digituoppia (+%1$d ❤️ sinulle, 0 krapulaa aiheutettu!): %2$s</string>
+    <string name="pint_tier_1">Yksittäinen kylmä tuoppi</string>
+    <string name="pint_tier_2">Kilistävät tuopit (2–3)</string>
+    <string name="pint_tier_3">Pöytäkierros (4–6)</string>
+    <string name="pint_tier_4">Porukan tuoppitorni (7–12)</string>
+    <string name="pint_tier_5">Grand Cheers VIP-tynnyri (13+)</string>
+
+    <!-- Solo Coins Currency -->
+    <string name="solo_coin_progress">Solo-rahat: %1$d/10 → +1 💰 (Saldo: %2$d 💰)</string>
+    <string name="mission_passed_coin_bonus">+1 💰 ansaittu (10 solo-keikkaa)!</string>
+    <string name="shop_coin_balance">Tienattu saldo: %1$d 💰 • Solo: %2$d/10 → +1 💰</string>
+    <string name="flowers_buy_coins_btn">Osta %1$d kukka(a) rahoilla (%1$d 💰) &amp; SMS</string>
+    <string name="flowers_buy_self_coins_btn">Osta %1$d kukka(a) itsellesi (%1$d 💰)</string>
+    <string name="pints_buy_coins_btn">Osta %1$d tuoppi(a) rahoilla (%1$d 💰) &amp; SMS</string>
+    <string name="msg_not_enough_coins">Tarvitset %1$d 💰 (suorita solo-keikkoja: 10 = 1 💰).</string>
+
+    <!-- Vice Radio -->
+    <string name="radio_title">VICE RADIO</string>
+    <string name="radio_subtitle">Taustamusiikki soi jatkuvasti koko sovelluksessa — tai voit sammuttaa radion alta.</string>
+    <string name="radio_now_playing">SOI NYT</string>
+    <string name="radio_channel_count">%1$d FM-kanavaa</string>
+    <string name="radio_prev_station">Edellinen kanava</string>
+    <string name="radio_next_station">Seuraava kanava</string>
+    <string name="radio_station_vice_name">88.6 • VICE SUNSET FM</string>
+    <string name="radio_station_vice_desc">80-luvun Miami Synthwave &amp; Neon-iltakruisailu</string>
+    <string name="radio_station_neon_disco_name">89.5 • NEON DISCO 84</string>
+    <string name="radio_station_neon_disco_desc">Funkkaava 80-luvun Nu-Disco &amp; yökerhon loiste</string>
+    <string name="radio_station_palm_house_name">90.8 • PALM BEACH HOUSE</string>
+    <string name="radio_station_palm_house_desc">Trooppinen auringonlaskun Deep House &amp; marimba</string>
+    <string name="radio_station_starlight_pop_name">92.1 • STARLIGHT POP FM</string>
+    <string name="radio_station_starlight_pop_desc">Unelmoiva 80-luvun Synth-Pop &amp; katuvalojen taika</string>
+    <string name="radio_station_tropic_dub_name">93.3 • TROPIC DUB FM</string>
+    <string name="radio_station_tropic_dub_desc">Rento rannikon Reggae Dub &amp; lämmin bassolinja</string>
+    <string name="radio_station_velvet_name">94.2 • VELVET LOUNGE FM</string>
+    <string name="radio_station_velvet_desc">Pehmeä auringonlaskun Neo-Soul &amp; myöhäisillan chill</string>
+    <string name="radio_station_midnight_sax_name">95.6 • MIDNIGHT SAX FM</string>
+    <string name="radio_station_midnight_sax_desc">Savuinen myöhäisillan Nu-Jazz &amp; samettisaksofoni</string>
+    <string name="radio_station_boulevard_beats_name">96.9 • BOULEVARD BEATS</string>
+    <string name="radio_station_boulevard_beats_desc">90-luvun West Coast &amp; Boom-Bap instrumentaalibiitit</string>
+    <string name="radio_station_cyber_drift_name">98.1 • CYBER DRIFT FM</string>
+    <string name="radio_station_cyber_drift_desc">Tumma keskiyön Phonk &amp; kyberpunk-yöajo</string>
+    <string name="radio_station_leonida_heat_name">99.4 • LEONIDA HEAT FM</string>
+    <string name="radio_station_leonida_heat_desc">Miamin kuumat lattarirytmit, salsa-piano &amp; perkussiot</string>
+    <string name="radio_station_ocean_waves_name">100.7 • OCEAN WAVES FM</string>
+    <string name="radio_station_ocean_waves_desc">Rauhoittava rannikon Chillwave &amp; kaiutettu kitara</string>
+    <string name="radio_station_arcade_88_name">101.9 • ARCADE 88 FM</string>
+    <string name="radio_station_arcade_88_desc">Vauhdikas retro-Outrun Chiptune &amp; pelisyntikka</string>
+    <string name="radio_station_golden_acoustic_name">103.2 • GOLDEN HOUR ACOUSTIC</string>
+    <string name="radio_station_golden_acoustic_desc">Lämmin romanttinen auringonlaskun akustinen kitara</string>
+    <string name="radio_station_iron_name">104.8 • IRON PUMP FM</string>
+    <string name="radio_station_iron_desc">Energinen treenisyntikka &amp; retrorock jumppiin</string>
+    <string name="radio_station_afterhours_club_name">105.7 • AFTERHOURS CLUB</string>
+    <string name="radio_station_afterhours_club_desc">Hypnoottinen melodinen klubitekno &amp; neonsyke</string>
+    <string name="radio_station_funk_avenue_name">106.5 • FUNK AVENUE FM</string>
+    <string name="radio_station_funk_avenue_desc">Klassinen 80-luvun Electro-Funk &amp; groovaava clavinet</string>
+    <string name="radio_station_flashback_rock_name">107.3 • FLASHBACK ROCK FM</string>
+    <string name="radio_station_flashback_rock_desc">80-luvun stadioni-rock &amp; valtateiden kitarasoolot</string>
+    <string name="radio_station_liquid_sky_name">108.0 • LIQUID SKY DNB</string>
+    <string name="radio_station_liquid_sky_desc">Ilmava Liquid Drum &amp; Bass -yöcruisailu</string>
+    <string name="radio_station_off_name">Radio pois päältä</string>
+    <string name="radio_station_off_desc">Hiljentää taustamusiikin (ääniefektit toimivat erikseen)</string>
+    <string name="radio_volume_label">Radion voimakkuus: %1$d%%</string>
+
+    <!-- Opt-in Extra Modes & Single Cleanup -->
+    <string name="onboarding_more_modes">Lisää moodeja (Single, Gay, Bromance) →</string>
+    <string name="onboarding_hide_more_modes">Näytä vain Girl &amp; Guy</string>
+    <string name="settings_extra_modes_title">LISÄPELIMOODIT</string>
+    <string name="settings_extra_modes_subtitle">Ota halutessasi lisäliigoja ja -moodeja näkyviin Liigaan sekä nopeaan moodinvaihtoon.</string>
+    <string name="leaderboard_extra_modes_hint">Vinkki: Voit aktivoida lisää pelimoodeja Profiili-välilehdeltä.</string>
+    <string name="section_active_solo_missions">AKTIIVINEN SOLO-HAASTE</string>
+
+    <!-- Solo Mission App Lock -->
+    <string name="solo_lock_badge_active">🔒 SOVELLUS LUKITTU • SOLO-KEIKKA KÄYNNISSÄ</string>
+    <string name="solo_lock_badge_ready">✅ AIKA TÄYNNÄ! LUNASTA SYDÄN</string>
+    <string name="solo_lock_challenge_header">🎯 SUORITETTAVA HAASTE</string>
+    <string name="solo_lock_remaining">Aikaa jäljellä</string>
+    <string name="solo_lock_ready_desc">Aika on täynnä! Kuittaa haaste alta tehdyksi ja lunasta +1 ❤️.</string>
+    <string name="solo_lock_locked_btn">🔒 Lukittu kunnes kello on 00:00 (%1$s)</string>
+    <string name="solo_lock_complete_btn">✅ KEIKKA SUORITETTU (+1 ❤️)</string>
+    <string name="solo_lock_abandon_btn">Luovuta &amp; poista lukitus kesken (ei ❤️)</string>
+    <string name="solo_lock_abandon_confirm_title">LUOVUTETAANKO KEIKKA?</string>
+    <string name="solo_lock_abandon_confirm_body">Jos poistat lukituksen ennen ajan loppumista, tämä Solo-keikka perutaan etkä saa +1 ❤️.</string>
+    <string name="solo_lock_abandon_confirm_yes">Kyllä, avaa lukitus (0 ❤️)</string>
+    <string name="solo_lock_stay_btn">Jatka haastetta</string>
+    <string name="solo_lock_keep_awake_hint">📱 Näyttö pysyy päällä • 📻 Vice Radio soi taustalla</string>
+
+    <!-- Achievements & Player Ranks -->
+    <string name="rank_rookie">Katutulokas</string>
+    <string name="rank_next_progress">%1$d / %2$d ❤️ → %3$s %4$s</string>
+    <string name="rank_max_reached">🏆 Korkein arvonimi avattu: Leonida Legend!</string>
+    <string name="achievements_section_title">POKAALIKAAPPI</string>
+    <string name="achievements_open_play">Avaa Google Play -saavutukset</string>
+    <string name="achievements_unlocked_count">%1$d / %2$d avattu</string>
+    <string name="achievement_secret_title">Salainen saavutus</string>
+    <string name="achievement_secret_desc">Pelaa ja tutki GGL:ää paljastaaksesi tämän pokaalin.</string>
+    <string name="achievement_unlocked_toast">🏆 Saavutus avattu: %1$s %2$s!</string>
+
+    <string name="ach_neon_spark_title">Neon Spark</string>
+    <string name="ach_neon_spark_desc">Ansaitse yhteensä 5 sydäntä.</string>
+    <string name="ach_vice_charmer_title">Vice Charmer</string>
+    <string name="ach_vice_charmer_desc">Ansaitse yhteensä 15 sydäntä.</string>
+    <string name="ach_date_night_pro_title">Date Night Pro</string>
+    <string name="ach_date_night_pro_desc">Ansaitse yhteensä 30 sydäntä.</string>
+    <string name="ach_neon_romantic_title">Neon Romantic</string>
+    <string name="ach_neon_romantic_desc">Ansaitse yhteensä 50 sydäntä.</string>
+    <string name="ach_super_lover_title">Super Lover</string>
+    <string name="ach_super_lover_desc">Ansaitse 100 sydäntä — todellinen rakkauden mestari!</string>
+    <string name="ach_leonida_legend_title">Leonida Legend</string>
+    <string name="ach_leonida_legend_desc">Ansaitse 250 sydäntä — kaupungin ikoni!</string>
+
+    <string name="ach_mission_passed_title">Mission Passed</string>
+    <string name="ach_mission_passed_desc">Suorita ensimmäinen keikkasi.</string>
+    <string name="ach_hat_trick_title">Hat Trick</string>
+    <string name="ach_hat_trick_desc">Täytä päivän 3/3 maksimikeikat yhdessä moodissa.</string>
+    <string name="ach_gps_sniper_title">GPS Sniper</string>
+    <string name="ach_gps_sniper_desc">Suorita GPS-tägätty keikka suoraan kohteessa.</string>
+    <string name="ach_vice_boss_title">Vice Boss</string>
+    <string name="ach_vice_boss_desc">Kaveri on vahvistanut 5 antamaasi keikkaa.</string>
+    <string name="ach_street_veteran_title">Street Veteran</string>
+    <string name="ach_street_veteran_desc">Suorita yhteensä 25 keikkaa.</string>
+
+    <string name="ach_vip_access_title">VIP Access</string>
+    <string name="ach_vip_access_desc">Avaa Digikukat tai Digituopit (5 keikkaa).</string>
+    <string name="ach_eco_florist_title">Eco Florist</string>
+    <string name="ach_eco_florist_desc">Osta tai vastaanota 1. ekokimppu (0 kukkaa vahingoitettu).</string>
+    <string name="ach_big_spender_title">Big Spender</string>
+    <string name="ach_big_spender_desc">Lahjoita Grand Gesture VIP -kimppu (13+ kukkaa).</string>
+    <string name="ach_self_made_title">Self-Made</string>
+    <string name="ach_self_made_desc">Suorita 10 Solo-keikkaa ansaitaksesi ensimmäisen 💰-rahan.</string>
+    <string name="ach_zero_hangover_title">Zero Hangover</string>
+    <string name="ach_zero_hangover_desc">Kilistä ensimmäinen Bromance-digituoppikierros.</string>
+    <string name="ach_iron_bro_title">Iron Bro</string>
+    <string name="ach_iron_bro_desc">Suorita 10 jumppaa tai keikkaa Bromance-moodissa.</string>
+
+    <string name="ach_night_owl_title">Night Owl</string>
+    <string name="ach_night_owl_desc">Suorita keikka yöaikaan (klo 23:00–05:00).</string>
+    <string name="ach_radio_dj_title">Radio DJ</string>
+    <string name="ach_radio_dj_desc">Kuuntele vähintään 5 eri Vice Radio -kanavaa.</string>
+    <string name="ach_double_life_title">Double Life</string>
+    <string name="ach_double_life_desc">Suorita samana päivänä keikkoja vähintään 2 eri moodissa.</string>
+</resources>

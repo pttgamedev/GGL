@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <path android:pathData="M0,0 L200,0 L200,200 L0,200 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="100"
+                android:centerY="100"
+                android:gradientRadius="115">
+                <item android:offset="0.0" android:color="#284A4F" />
+                <item android:offset="1.0" android:color="#0C1719" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Neon ring frame -->
+    <path
+        android:pathData="M100,24 A76,76 0 1,1 99.9,24 Z"
+        android:strokeColor="#FFB703"
+        android:strokeAlpha="0.45"
+        android:strokeWidth="2.5" />
+
+    <!-- Left mug -->
+    <path
+        android:fillColor="#FB8500"
+        android:strokeColor="#2EC4B6"
+        android:strokeWidth="2"
+        android:pathData="M36,92 L72,92 L69,150 L39,150 Z" />
+    <path
+        android:fillColor="#FFF8EB"
+        android:pathData="M34,92 C33,83 41,79 48,82 C52,75 63,75 67,82 C73,82 76,88 74,92 Z" />
+
+    <!-- Right mug -->
+    <path
+        android:fillColor="#FB8500"
+        android:strokeColor="#2EC4B6"
+        android:strokeWidth="2"
+        android:pathData="M128,92 L164,92 L161,150 L131,150 Z" />
+    <path
+        android:fillColor="#FFF8EB"
+        android:pathData="M126,92 C125,83 133,79 140,82 C144,75 155,75 159,82 C165,82 168,88 166,92 Z" />
+
+    <!-- Center hero mug -->
+    <path
+        android:fillColor="#FFB703"
+        android:strokeColor="#FFF8EB"
+        android:strokeWidth="2.5"
+        android:pathData="M78,76 L122,76 L118,156 L82,156 Z" />
+    <path
+        android:fillColor="#FFF8EB"
+        android:pathData="M75,76 C74,64 84,58 92,62 C97,52 108,52 113,62 C121,60 127,67 125,76 C121,84 111,83 105,88 C98,90 91,84 84,85 C78,86 75,81 75,76 Z" />
+
+    <!-- Star bursts -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M100,32 L103,40 L111,43 L103,46 L100,54 L97,46 L89,43 L97,40 Z" />
+    <path
+        android:fillColor="#2EC4B6"
+        android:pathData="M54,54 L56,59 L61,61 L56,63 L54,68 L52,63 L47,61 L52,59 Z" />
+    <path
+        android:fillColor="#2EC4B6"
+        android:pathData="M146,54 L148,59 L153,61 L148,63 L146,68 L144,63 L139,61 L144,59 Z" />
+</vector>

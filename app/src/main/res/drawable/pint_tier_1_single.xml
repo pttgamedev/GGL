@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Deep midnight graphite-teal backdrop -->
+    <path android:pathData="M0,0 L200,0 L200,200 L0,200 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="100"
+                android:centerY="100"
+                android:gradientRadius="110">
+                <item android:offset="0.0" android:color="#1E3F44" />
+                <item android:offset="1.0" android:color="#0C1719" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Neon teal halo ring -->
+    <path
+        android:pathData="M100,32 A68,68 0 1,1 99.9,32 Z"
+        android:strokeColor="#2EC4B6"
+        android:strokeAlpha="0.45"
+        android:strokeWidth="2.5" />
+
+    <!-- Mug handle -->
+    <path
+        android:pathData="M132,86 C152,86 154,132 132,132"
+        android:strokeColor="#2EC4B6"
+        android:strokeWidth="8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M132,86 C149,86 150,132 132,132"
+        android:strokeColor="#FFB703"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+
+    <!-- Mug glass body -->
+    <path
+        android:fillColor="#FFB703"
+        android:strokeColor="#2EC4B6"
+        android:strokeWidth="3"
+        android:pathData="M68,68 L132,68 L127,156 C126.5,161 122,164 117,164 L83,164 C78,164 73.5,161 73,156 Z" />
+
+    <!-- Amber liquid shading -->
+    <path
+        android:fillColor="#FB8500"
+        android:fillAlpha="0.6"
+        android:pathData="M75,90 L125,90 L121,154 L79,154 Z" />
+
+    <!-- Vertical glass highlights -->
+    <path
+        android:pathData="M86,88 L88,148 M100,88 L100,148 M114,88 L112,148"
+        android:strokeColor="#FFE599"
+        android:strokeAlpha="0.55"
+        android:strokeWidth="4"
+        android:strokeLineCap="round" />
+
+    <!-- Creamy foam head -->
+    <path
+        android:fillColor="#FFF8EB"
+        android:strokeColor="#FFD166"
+        android:strokeWidth="2"
+        android:pathData="M64,68 C62,56 72,48 82,52 C86,42 104,40 112,50 C123,46 138,54 136,68 C136,75 129,77 123,74 C118,82 108,80 104,74 C98,84 86,84 82,74 C76,78 65,75 64,68 Z" />
+
+    <!-- Golden sparkles -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M48,54 L51,61 L58,64 L51,67 L48,74 L45,67 L38,64 L45,61 Z" />
+    <path
+        android:fillColor="#2EC4B6"
+        android:pathData="M156,58 L158,63 L163,65 L158,67 L156,72 L154,67 L149,65 L154,63 Z" />
+</vector>

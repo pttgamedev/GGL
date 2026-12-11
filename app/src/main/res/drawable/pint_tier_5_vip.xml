@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <path android:pathData="M0,0 L200,0 L200,200 L0,200 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="100"
+                android:centerY="100"
+                android:gradientRadius="120">
+                <item android:offset="0.0" android:color="#483615" />
+                <item android:offset="1.0" android:color="#0C1719" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- VIP golden keg -->
+    <path
+        android:fillColor="#FB8500"
+        android:strokeColor="#FFD166"
+        android:strokeWidth="3"
+        android:pathData="M62,72 C52,96 52,130 62,154 L138,154 C148,130 148,96 138,72 Z" />
+    <!-- Keg bands -->
+    <path
+        android:pathData="M56,94 L144,94 M56,132 L144,132"
+        android:strokeColor="#2EC4B6"
+        android:strokeWidth="5" />
+    <path
+        android:pathData="M56,94 L144,94 M56,132 L144,132"
+        android:strokeColor="#FFD166"
+        android:strokeWidth="2" />
+
+    <!-- Overflowing VIP foam crown on top -->
+    <path
+        android:fillColor="#FFF8EB"
+        android:strokeColor="#FFD166"
+        android:strokeWidth="2"
+        android:pathData="M58,72 C56,56 70,48 82,53 C89,39 111,39 118,53 C130,48 144,56 142,72 C140,82 128,82 122,76 C115,86 105,86 100,76 C94,86 84,86 78,76 C72,82 60,82 58,72 Z" />
+
+    <!-- Front clinking VIP mugs -->
+    <path
+        android:fillColor="#FFB703"
+        android:strokeColor="#FFF8EB"
+        android:strokeWidth="2"
+        android:pathData="M34,116 L66,116 L63,164 L37,164 Z" />
+    <path
+        android:fillColor="#FFF8EB"
+        android:pathData="M32,116 C32,108 40,105 47,108 C52,102 61,103 64,109 C68,109 69,114 67,116 Z" />
+
+    <path
+        android:fillColor="#FFB703"
+        android:strokeColor="#FFF8EB"
+        android:strokeWidth="2"
+        android:pathData="M134,116 L166,116 L163,164 L137,164 Z" />
+    <path
+        android:fillColor="#FFF8EB"
+        android:pathData="M132,116 C132,108 140,105 147,108 C152,102 161,103 164,109 C168,109 169,114 167,116 Z" />
+
+    <!-- Stardust bursts -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M100,18 L104,27 L113,30 L104,33 L100,42 L96,33 L87,30 L96,27 Z" />
+    <path
+        android:fillColor="#2EC4B6"
+        android:pathData="M42,46 L44,52 L50,54 L44,56 L42,62 L40,56 L34,54 L40,52 Z" />
+    <path
+        android:fillColor="#2EC4B6"
+        android:pathData="M158,46 L160,52 L166,54 L160,56 L158,62 L156,56 L150,54 L156,52 Z" />
+</vector>
