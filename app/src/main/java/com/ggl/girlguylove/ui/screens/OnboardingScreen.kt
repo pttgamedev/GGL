@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Female
 import androidx.compose.material.icons.filled.Male
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -46,6 +47,7 @@ import com.ggl.girlguylove.R
 import com.ggl.girlguylove.domain.ThemeChoice
 import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.ui.components.TropicalTwilightBackdrop
+import com.ggl.girlguylove.ui.components.ViceInfoIconButton
 import com.ggl.girlguylove.ui.components.VicePopButton
 import com.ggl.girlguylove.ui.components.VicePopCard
 import com.ggl.girlguylove.ui.theme.GglPalettes
@@ -87,17 +89,20 @@ fun OnboardingScreen(
                     style = MaterialTheme.typography.headlineLarge,
                     color = previewPalette.textPrimary
                 )
-                Text(
-                    text = stringResource(R.string.onboarding_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = previewPalette.goldAccent
-                )
-                Text(
-                    text = stringResource(R.string.onboarding_vibe_clean),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = previewPalette.textMuted,
-                    textAlign = TextAlign.Center
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.onboarding_title),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = previewPalette.goldAccent
+                    )
+                    ViceInfoIconButton(
+                        title = stringResource(R.string.onboarding_title),
+                        message = stringResource(R.string.onboarding_vibe_clean)
+                    )
+                }
 
                 VicePopCard {
                     OutlinedTextField(
@@ -136,6 +141,7 @@ fun OnboardingScreen(
                     } else {
                         stringResource(R.string.onboarding_choose_role_prompt)
                     },
+                    leadingIcon = Icons.Default.PlayArrow,
                     onClick = { selectedRole?.let { onComplete(displayName, it, emptySet()) } },
                     enabled = selectedRole != null,
                     modifier = Modifier.fillMaxWidth()

@@ -24,9 +24,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -42,6 +49,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.ggl.girlguylove.domain.RelationshipKind
 import com.ggl.girlguylove.ui.theme.LocalGglPalette
 import kotlin.math.cos
@@ -178,6 +187,7 @@ fun VicePopCard(
     accentColor: Color? = null,
     cornerRadius: Dp = 18.dp,
     contentPadding: PaddingValues = PaddingValues(16.dp),
+    headerTrailing: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalGglPalette.current
@@ -239,6 +249,10 @@ fun VicePopCard(
                             )
                         }
                     }
+                    if (headerTrailing != null) {
+                        Spacer(Modifier.width(6.dp))
+                        headerTrailing()
+                    }
                 }
                 Box(
                     modifier = Modifier
@@ -268,7 +282,8 @@ fun VicePopProgressBanner(
     text: String,
     progress: Float,
     gradientBrush: Brush,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    trailingAction: (@Composable RowScope.() -> Unit)? = null
 ) {
     val palette = LocalGglPalette.current
     val shape = RoundedCornerShape(16.dp)
@@ -292,13 +307,24 @@ fun VicePopProgressBanner(
             .padding(horizontal = 14.dp, vertical = 11.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text(
-                text = text,
-                color = palette.inkOutline,
-                fontWeight = FontWeight.Black,
-                fontSize = 13.sp,
-                lineHeight = 17.sp
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = text,
+                    color = palette.inkOutline,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    modifier = Modifier.weight(1f)
+                )
+                if (trailingAction != null) {
+                    Spacer(Modifier.width(6.dp))
+                    trailingAction()
+                }
+            }
 
             // Dark-framed progress bar with glowing gradient fill and tip dot
             Box(
@@ -337,6 +363,7 @@ fun VicePopButton(
     enabled: Boolean = true,
     brush: Brush? = null,
     contentColor: Color = Color(0xFF090412),
+    leadingIcon: ImageVector? = null,
     leadingContent: (@Composable RowScope.() -> Unit)? = null
 ) {
     val palette = LocalGglPalette.current
@@ -367,7 +394,15 @@ fun VicePopButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            if (leadingContent != null) {
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(24.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+            } else if (leadingContent != null) {
                 leadingContent()
                 Spacer(Modifier.width(6.dp))
             }
@@ -396,6 +431,7 @@ fun VicePopOutlinedButton(
     enabled: Boolean = true,
     borderColor: Color? = null,
     textColor: Color? = null,
+    leadingIcon: ImageVector? = null,
     leadingContent: (@Composable RowScope.() -> Unit)? = null
 ) {
     val palette = LocalGglPalette.current
@@ -418,7 +454,15 @@ fun VicePopOutlinedButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            if (leadingContent != null) {
+            if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    tint = fg,
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+            } else if (leadingContent != null) {
                 leadingContent()
                 Spacer(Modifier.width(6.dp))
             }
@@ -555,6 +599,62 @@ fun RelationshipAvatar(
                 Text(
                     text = "📷",
                     fontSize = 10.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun ViceInfoIconButton(
+    title: String,
+    message: String,
+    onDarkHeader: Boolean = false
+) {
+    val palette = LocalGglPalette.current
+    var showPopup by remember { mutableStateOf(false) }
+
+    Box(
+        modifier = Modifier
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(
+                if (onDarkHeader) palette.inkOutline.copy(alpha = 0.85f)
+                else palette.surfaceElevated.copy(alpha = 0.9f)
+            )
+            .border(
+                width = 1.5.dp,
+                color = if (onDarkHeader) palette.goldAccent else palette.secondary,
+                shape = CircleShape
+            )
+            .clickable { showPopup = true },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Info,
+            contentDescription = title,
+            tint = if (onDarkHeader) palette.goldAccent else palette.secondary,
+            modifier = Modifier.size(16.dp)
+        )
+    }
+
+    if (showPopup) {
+        Dialog(onDismissRequest = { showPopup = false }) {
+            VicePopCard(
+                headerTitle = title,
+                headerBrush = palette.progressBannerBrush,
+                accentColor = palette.secondary,
+                cornerRadius = 20.dp
+            ) {
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.textPrimary
+                )
+                VicePopButton(
+                    text = "OK",
+                    onClick = { showPopup = false },
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }

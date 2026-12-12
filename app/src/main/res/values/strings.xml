@@ -142,7 +142,7 @@
     <string name="settings_sound_toggle">Intro Music &amp; Sound Effects</string>
     <string name="intro_skip_hint">Tap anywhere to skip</string>
     <string name="intro_first_title">HOW TO START</string>
-    <string name="intro_first_steps">1. Open Missions to grab a Solo mission or send an SMS mission to a friend.\n2. Complete 5 missions (Girl: 5 confirmed given) to unlock Digital Flowers / Pints.\n3. Every 10 Solo missions earns +1 💰 to buy bouquets or pints!</string>
+    <string name="intro_first_steps">1. Open Missions to grab a Solo mission (+1 💰) or send an SMS mission (+1 ❤️).\n2. Complete 5 missions (Girl: 5 confirmed given) to unlock Digital Flowers / Pints.\n3. Every Solo mission earns +1 💰 — 10 💰 buys a digital flower or pint (+1 ❤️)!</string>
     <string name="intro_tip_title">VICE TIP</string>
     <string name="intro_next_tip">Next tip</string>
     <string name="intro_cta_start">START MISSIONS →</string>
@@ -470,7 +470,7 @@
     <string name="rel_none_banner">No relationship paired yet — create one to collect ❤️ &amp; streaks!</string>
     <string name="rel_active_banner">💑 %1$s • 🔥 %2$d d streak</string>
     <string name="rel_new_btn">+ New Relationship</string>
-    <string name="rel_create_title">START A RELATIONSHIP</string>
+    <string name="rel_create_title">CHOOSE RELATIONSHIP TYPE</string>
     <string name="rel_create_subtitle">No phone contacts permission needed! Send an invite link via WhatsApp or SMS — your hearts stay strictly separate for this couple.</string>
     <string name="rel_partner_name_label">Partner / Bro Name</string>
     <string name="rel_partner_name_hint">e.g. Emma</string>
@@ -529,31 +529,31 @@
     <string name="ach_currency_tycoon_title">Vice Tycoon</string>
     <string name="ach_currency_tycoon_desc">Earn 100 💰 total currency from Solo missions.</string>
 
-    <!-- Family Mode: Adult Kids & Stepdad/Stepmom -->
+    <!-- Family Mode: Parent-Teen 13+ & Stepdad/Stepmom -->
     <string name="mission_passed_loyalty_bonus">Loyalty Bonus! (+1 extra ❤️)</string>
-    <string name="role_family">Family (Adult Kids &amp; Stepdad/Mom)</string>
-    <string name="role_family_desc">Family favors, errands &amp; appreciation missions for Adult Kids, Parents, or Stepdad/Mom.</string>
+    <string name="role_family">Family (Parent–Teen 13+ &amp; Stepdad/Mom)</string>
+    <string name="role_family_desc">Household chores, errands &amp; appreciation for Parent–Teen (13+) or Stepdad/Mom.</string>
     <string name="family_hub_title">FAMILY BONDS &amp; GIFTS</string>
-    <string name="family_streak_note">🏡 Family Bond active — share appreciation, favors &amp; streaks.</string>
+    <string name="family_streak_note">🏡 Family Bond active — share chores, support &amp; streaks.</string>
     <string name="flowers_locked_desc_family">Complete or confirm %1$d more family missions (%2$d/5) to unlock digital thank-you flowers.</string>
     <string name="rel_kind_section_label">Relationship Type</string>
-    <string name="rel_kind_parent_child">👨‍👧 Parent–Adult Kid</string>
+    <string name="rel_kind_parent_child">👨‍👧 Parent–Teen (13+)</string>
     <string name="rel_kind_stepparent">🏡 Stepdad/Mom</string>
     <string name="family_role_section_label">Your Role</string>
     <string name="family_role_parent">Parent</string>
-    <string name="family_role_child">Adult Kid</string>
+    <string name="family_role_child">Teen (13+)</string>
     <string name="family_role_stepdad">Stepdad</string>
     <string name="family_role_stepmom">Stepmom</string>
     <string name="family_role_you_tag">You: %1$s</string>
     <string name="section_family_ideas">🏡 FAMILY MISSION IDEAS (1-TAP SEND)</string>
-    <string name="family_idea_1_title">Drop by for coffee &amp; catch-up</string>
-    <string name="family_idea_1_desc">Visit your parents or stepparent for a relaxed coffee and chat.</string>
+    <string name="family_idea_1_title">Tidy up your room</string>
+    <string name="family_idea_1_desc">Make the bed, clear the desk and put clothes away.</string>
     <string name="family_idea_2_title">Take out trash &amp; recycling</string>
     <string name="family_idea_2_desc">Empty the kitchen bins and take recycling out.</string>
-    <string name="family_idea_3_title">Help with tech or phone setup</string>
-    <string name="family_idea_3_desc">Sort out an app, Wi-Fi, or phone update without sighing.</string>
-    <string name="family_idea_4_title">Help with home or yard task</string>
-    <string name="family_idea_4_desc">Lend a hand with a household fix, dishes, or yard chore.</string>
+    <string name="family_idea_3_title">Finish homework / study</string>
+    <string name="family_idea_3_desc">Complete today’s schoolwork or study session before screen time.</string>
+    <string name="family_idea_4_title">Empty the dishwasher</string>
+    <string name="family_idea_4_desc">Unload clean dishes and wipe the kitchen table.</string>
     <string name="family_idea_5_title">Help cook dinner together</string>
     <string name="family_idea_5_desc">Join in chopping veggies or setting the dinner table.</string>
     <string name="family_idea_6_title">20-min outdoor walk</string>
@@ -563,17 +563,38 @@
     <string name="family_idea_8_title">Read 20 minutes</string>
     <string name="family_idea_8_desc">Spend 20 quiet minutes reading a book of your choice.</string>
     <string name="ach_family_bond_title">Family Team</string>
-    <string name="ach_family_bond_desc">Pair your first Parent–Adult Kid or Stepdad/Mom relationship.</string>
+    <string name="ach_family_bond_desc">Pair your first Parent–Teen (13+) or Stepdad/Mom relationship.</string>
     <string name="ach_bonus_hero_title">Bonus Hero</string>
     <string name="ach_bonus_hero_desc">Complete or confirm 5 missions in Family mode.</string>
     <string name="onboarding_choose_role_prompt">Choose Female (♀) or Male (♂) first</string>
     <string name="rel_hero_cta_title">START A NEW RELATIONSHIP</string>
     <string name="rel_hero_cta_body">Pair with your partner, bro, or family member via WhatsApp/SMS — private ❤️, 48h streak &amp; Loyalty Bonus!</string>
-    <string name="rel_hero_cta_btn">💑 + Start New Relationship</string>
+    <string name="rel_hero_cta_btn">Start Relationship</string>
     <string name="rel_new_or_manage_btn">+ New Relationship / Switch</string>
     <string name="btn_custom_solo_subtle">+ Create custom solo task (optional)</string>
     <string name="rel_add_avatar_btn">📷 Add Profile Photo</string>
     <string name="rel_change_avatar_btn">📷 Change Profile Photo</string>
     <string name="msg_avatar_updated">Relationship photo updated!</string>
     <string name="msg_avatar_failed">Could not load that image.</string>
+
+    <!-- Language Switcher, Compact Badges & Pop-up Info Strings -->
+    <string name="settings_language_section">Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_fi">Suomi</string>
+    <string name="lang_en">English</string>
+    <string name="info_currency_title">Currency (💰)</string>
+    <string name="info_currency_body">Earn +1 💰 from every Solo mission. Spend 10 💰 to send 1 digital flower or pint (+1 ❤️).</string>
+    <string name="info_unlock_title">Digital Gifts</string>
+    <string name="info_relationship_title">Relationships</string>
+    <string name="info_loyalty_title">Loyalty Bonus</string>
+    <string name="info_prices_title">Gift Pricing</string>
+    <string name="currency_compact_label">%1$d 💰</string>
+    <string name="price_compact_rule">10 💰 / 1 € • +1 ❤️ each</string>
+    <string name="rel_loyalty_short_on">💎 Loyalty Bonus</string>
+    <string name="rel_loyalty_short_off">Multiple bonds</string>
+    <string name="family_badge_short">🏡 Family Bond</string>
+    <string name="rel_kind_couple">💑 Girl / Guy</string>
+    <string name="rel_kind_gay">🌈 Gay</string>
+    <string name="rel_kind_bromance">🍻 Bromance</string>
+    <string name="btn_ok">OK</string>
 </resources>

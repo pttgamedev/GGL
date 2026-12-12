@@ -23,6 +23,13 @@ enum class UserRole {
 }
 
 @Serializable
+enum class AppLanguage(val tag: String) {
+    SYSTEM(""),
+    FI("fi"),
+    EN("en")
+}
+
+@Serializable
 enum class ThemeChoice {
     AUTO,
     SKY_BLUE,
@@ -223,6 +230,7 @@ data class PlayerProgress(
     val role: UserRole = UserRole.GUY,
     val primaryGenderRole: UserRole = UserRole.GUY,
     val themeChoice: ThemeChoice = ThemeChoice.AUTO,
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val soundEnabled: Boolean = true,
     val radioStation: RadioStation = RadioStation.VICE_SUNSET,
     val radioVolume: Float = 0.75f,

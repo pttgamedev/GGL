@@ -16,6 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CloudSync
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.MilitaryTech
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +42,7 @@ import com.ggl.girlguylove.domain.AchievementStatus
 import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.ui.GglUiState
 import com.ggl.girlguylove.ui.components.TropicalTwilightBackdrop
+import com.ggl.girlguylove.ui.components.ViceInfoIconButton
 import com.ggl.girlguylove.ui.components.VicePopButton
 import com.ggl.girlguylove.ui.components.VicePopCard
 import com.ggl.girlguylove.ui.components.VicePopOutlinedButton
@@ -88,16 +93,19 @@ fun LeaderboardScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text = stringResource(R.string.leaderboard_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = palette.primary
                     )
-                    Text(
-                        text = stringResource(R.string.leaderboard_subtitle),
-                        color = palette.textMuted,
-                        style = MaterialTheme.typography.bodyMedium
+                    ViceInfoIconButton(
+                        title = stringResource(R.string.leaderboard_title),
+                        message = stringResource(R.string.leaderboard_subtitle)
                     )
                 }
             }
@@ -189,6 +197,7 @@ fun LeaderboardScreen(
 
                     VicePopButton(
                         text = stringResource(R.string.leaderboard_open_play),
+                        leadingIcon = Icons.Default.EmojiEvents,
                         onClick = { onOpenPlayLeaderboard(selectedTab) },
                         brush = modePalette.bannerBrush,
                         modifier = Modifier.fillMaxWidth()
@@ -196,6 +205,7 @@ fun LeaderboardScreen(
 
                     VicePopOutlinedButton(
                         text = stringResource(R.string.leaderboard_sync_cloud),
+                        leadingIcon = Icons.Default.CloudSync,
                         onClick = onSyncCloud,
                         borderColor = palette.secondary,
                         modifier = Modifier.fillMaxWidth()
@@ -242,7 +252,8 @@ fun LeaderboardScreen(
                     }
 
                     VicePopOutlinedButton(
-                        text = "🏆 " + stringResource(R.string.achievements_open_play),
+                        text = stringResource(R.string.achievements_open_play),
+                        leadingIcon = Icons.Default.MilitaryTech,
                         onClick = onOpenPlayAchievements,
                         borderColor = palette.goldAccent,
                         textColor = palette.goldAccent,

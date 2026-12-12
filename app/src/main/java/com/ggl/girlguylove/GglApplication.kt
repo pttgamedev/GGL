@@ -1,7 +1,9 @@
 package com.ggl.girlguylove
 
 import android.app.Application
+import android.content.Context
 import com.ggl.girlguylove.audio.GglSoundManager
+import com.ggl.girlguylove.config.LocaleHelper
 import com.ggl.girlguylove.data.local.GglDatabase
 import com.ggl.girlguylove.data.local.PreferencesRepository
 import com.ggl.girlguylove.location.LocationHelper
@@ -22,6 +24,10 @@ class GglApplication : Application() {
         private set
     lateinit var soundManager: GglSoundManager
         private set
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(LocaleHelper.wrapContext(base))
+    }
 
     override fun onCreate() {
         super.onCreate()

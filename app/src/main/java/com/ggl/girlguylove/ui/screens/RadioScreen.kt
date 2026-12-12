@@ -48,6 +48,7 @@ import com.ggl.girlguylove.R
 import com.ggl.girlguylove.domain.RadioStation
 import com.ggl.girlguylove.ui.GglUiState
 import com.ggl.girlguylove.ui.components.TropicalTwilightBackdrop
+import com.ggl.girlguylove.ui.components.ViceInfoIconButton
 import com.ggl.girlguylove.ui.components.VicePopCard
 import com.ggl.girlguylove.ui.components.VicePopOutlinedButton
 import com.ggl.girlguylove.ui.components.ViceSectionHeader
@@ -73,16 +74,19 @@ fun RadioScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         text = stringResource(R.string.radio_title),
                         style = MaterialTheme.typography.headlineMedium,
                         color = palette.primary
                     )
-                    Text(
-                        text = stringResource(R.string.radio_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.textMuted
+                    ViceInfoIconButton(
+                        title = stringResource(R.string.radio_title),
+                        message = stringResource(R.string.radio_subtitle)
                     )
                 }
             }

@@ -20,7 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -212,16 +215,15 @@ fun CreateMissionScreen(
 
                     VicePopButton(
                         text = stringResource(R.string.btn_open_fullscreen_map),
+                        leadingIcon = Icons.Default.Map,
                         onClick = { showFullScreenMap = true },
                         brush = palette.progressBannerBrush,
-                        leadingContent = {
-                            Icon(Icons.Default.Fullscreen, contentDescription = null, tint = palette.inkOutline)
-                        },
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     VicePopOutlinedButton(
                         text = stringResource(R.string.btn_use_my_location),
+                        leadingIcon = Icons.Default.MyLocation,
                         onClick = {
                             onRequestMyLocation { lat, lng ->
                                 targetLat = lat
@@ -240,6 +242,7 @@ fun CreateMissionScreen(
                 } else {
                     stringResource(R.string.btn_send_mission_sms)
                 },
+                leadingIcon = if (isSoloMode) Icons.Default.PlayArrow else Icons.Default.Send,
                 onClick = {
                     onSubmit(
                         title,

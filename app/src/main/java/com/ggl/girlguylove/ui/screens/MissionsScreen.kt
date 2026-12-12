@@ -10,9 +10,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Navigation
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,6 +60,7 @@ import com.ggl.girlguylove.ui.GglUiState
 import com.ggl.girlguylove.ui.GpsVerificationFeedback
 import com.ggl.girlguylove.ui.components.RelationshipAvatar
 import com.ggl.girlguylove.ui.components.TropicalTwilightBackdrop
+import com.ggl.girlguylove.ui.components.ViceInfoIconButton
 import com.ggl.girlguylove.ui.components.VicePopButton
 import com.ggl.girlguylove.ui.components.VicePopCard
 import com.ggl.girlguylove.ui.components.VicePopOutlinedButton
@@ -132,15 +144,18 @@ fun MissionsScreen(
                         VicePopCard(
                             headerTitle = "💑 " + stringResource(R.string.rel_hero_cta_title),
                             headerBrush = palette.bannerBrush,
-                            accentColor = palette.primary
+                            accentColor = palette.primary,
+                            headerTrailing = {
+                                ViceInfoIconButton(
+                                    title = stringResource(R.string.info_relationship_title),
+                                    message = stringResource(R.string.rel_hero_cta_body),
+                                    onDarkHeader = true
+                                )
+                            }
                         ) {
-                            Text(
-                                text = stringResource(R.string.rel_hero_cta_body),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = palette.textPrimary
-                            )
                             VicePopButton(
                                 text = stringResource(R.string.rel_hero_cta_btn),
+                                leadingIcon = Icons.Default.PersonAdd,
                                 onClick = onOpenRelationshipTab,
                                 brush = palette.bannerBrush,
                                 modifier = Modifier.fillMaxWidth()
@@ -181,6 +196,7 @@ fun MissionsScreen(
                             }
                             VicePopOutlinedButton(
                                 text = stringResource(R.string.rel_new_or_manage_btn),
+                                leadingIcon = Icons.Default.Groups,
                                 onClick = onOpenRelationshipTab,
                                 borderColor = palette.primary,
                                 modifier = Modifier.fillMaxWidth()
@@ -222,6 +238,7 @@ fun MissionsScreen(
                         )
                         VicePopButton(
                             text = stringResource(R.string.btn_switch_mode_now),
+                            leadingIcon = Icons.Default.SwapHoriz,
                             onClick = onOpenDailyLimitDialog,
                             brush = palette.coinBannerBrush,
                             modifier = Modifier.fillMaxWidth()
@@ -234,11 +251,9 @@ fun MissionsScreen(
                 item {
                     VicePopButton(
                         text = stringResource(R.string.btn_new_partner_mission),
+                        leadingIcon = Icons.Default.Flag,
                         onClick = onCreatePartnerMission,
                         brush = palette.bannerBrush,
-                        leadingContent = {
-                            Icon(Icons.Default.Add, contentDescription = null, tint = palette.inkOutline)
-                        },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -490,12 +505,14 @@ private fun PartnerIdeaCard(
         ) {
             VicePopOutlinedButton(
                 text = stringResource(R.string.btn_customize_gps),
+                leadingIcon = Icons.Default.LocationOn,
                 onClick = onCustomize,
                 borderColor = palette.secondary,
                 modifier = Modifier.weight(1f)
             )
             VicePopButton(
                 text = stringResource(R.string.btn_send_now),
+                leadingIcon = Icons.Default.Send,
                 onClick = onSendNow,
                 modifier = Modifier.weight(1f)
             )
@@ -555,6 +572,7 @@ private fun WorkoutTimerCard() {
         ) {
             VicePopButton(
                 text = if (running) stringResource(R.string.timer_pause) else stringResource(R.string.timer_start),
+                leadingIcon = if (running) Icons.Default.Pause else Icons.Default.PlayArrow,
                 onClick = {
                     if (remainingSeconds == 0) remainingSeconds = presetSeconds
                     running = !running
@@ -563,6 +581,7 @@ private fun WorkoutTimerCard() {
             )
             VicePopOutlinedButton(
                 text = stringResource(R.string.timer_reset),
+                leadingIcon = Icons.Default.Refresh,
                 onClick = {
                     running = false
                     remainingSeconds = presetSeconds
@@ -599,11 +618,13 @@ private fun WorkoutChallengeCard(
         ) {
             VicePopOutlinedButton(
                 text = stringResource(R.string.btn_accept_solo_timed_currency, durationLabel),
+                leadingIcon = Icons.Default.PlayArrow,
                 onClick = onAcceptSolo,
                 modifier = Modifier.weight(1f)
             )
             VicePopButton(
                 text = stringResource(R.string.btn_challenge_bro_sms),
+                leadingIcon = Icons.Default.FitnessCenter,
                 onClick = onChallengeBro,
                 modifier = Modifier.weight(1f)
             )
@@ -694,11 +715,18 @@ private fun SoloCurrencyBannerCard(currencyBalance: Int) {
     val progressToNextGift = (currencyBalance % GameRules.CURRENCY_PER_GIFT_UNIT).toFloat() /
         GameRules.CURRENCY_PER_GIFT_UNIT.toFloat()
     VicePopProgressBanner(
-        text = "💰 " + stringResource(R.string.solo_currency_banner, currencyBalance),
+        text = "💰 " + stringResource(R.string.currency_compact_label, currencyBalance),
         progress = if (currencyBalance >= GameRules.CURRENCY_PER_GIFT_UNIT &&
             currencyBalance % GameRules.CURRENCY_PER_GIFT_UNIT == 0
         ) 1f else progressToNextGift,
-        gradientBrush = palette.coinBannerBrush
+        gradientBrush = palette.coinBannerBrush,
+        trailingAction = {
+            ViceInfoIconButton(
+                title = stringResource(R.string.info_currency_title),
+                message = stringResource(R.string.info_currency_body),
+                onDarkHeader = true
+            )
+        }
     )
 }
 
@@ -710,10 +738,12 @@ private fun FlowerUnlockCard(
     isUnlocked: Boolean
 ) {
     val palette = LocalGglPalette.current
-    val label = when {
-        role == UserRole.BROMANCE && isUnlocked -> "🍻 " + stringResource(R.string.pint_unlock_ready)
+    val emoji = if (role == UserRole.BROMANCE) "🍻" else "💐"
+    val label = if (isUnlocked) "$emoji $current/$target ✓" else "$emoji $current/$target"
+    val fullInfo = when {
+        role == UserRole.BROMANCE && isUnlocked -> stringResource(R.string.pint_unlock_ready)
         role == UserRole.BROMANCE -> stringResource(R.string.pint_unlock_locked, current, target)
-        isUnlocked -> "💐 " + stringResource(R.string.flower_unlock_ready)
+        isUnlocked -> stringResource(R.string.flower_unlock_ready)
         role == UserRole.GIRL -> stringResource(R.string.flower_unlock_locked_given, current, target)
         else -> stringResource(R.string.flower_unlock_locked_completed, current, target)
     }
@@ -725,7 +755,14 @@ private fun FlowerUnlockCard(
     VicePopProgressBanner(
         text = label,
         progress = current.toFloat() / target.toFloat(),
-        gradientBrush = brush
+        gradientBrush = brush,
+        trailingAction = {
+            ViceInfoIconButton(
+                title = stringResource(R.string.info_unlock_title),
+                message = fullInfo,
+                onDarkHeader = true
+            )
+        }
     )
 }
 
@@ -805,6 +842,7 @@ private fun ActiveMissionCard(
                 )
                 VicePopOutlinedButton(
                     text = stringResource(R.string.btn_resend_sms),
+                    leadingIcon = Icons.Default.Share,
                     onClick = onResendSms,
                     borderColor = palette.primary,
                     textColor = palette.primary
@@ -818,11 +856,13 @@ private fun ActiveMissionCard(
                 ) {
                     VicePopOutlinedButton(
                         text = stringResource(R.string.btn_navigate),
+                        leadingIcon = Icons.Default.Navigation,
                         onClick = onNavigate,
                         modifier = Modifier.weight(1f)
                     )
                     VicePopOutlinedButton(
                         text = stringResource(R.string.btn_check_gps),
+                        leadingIcon = Icons.Default.MyLocation,
                         onClick = onVerifyGps,
                         borderColor = palette.primary,
                         textColor = palette.primary,
@@ -836,6 +876,7 @@ private fun ActiveMissionCard(
                 } else {
                     "⛔ " + stringResource(R.string.daily_limit_dialog_title)
                 },
+                leadingIcon = Icons.Default.CheckCircle,
                 onClick = onComplete,
                 enabled = !hasGps || gpsFeedback?.isInRange != false || !canCompleteToday,
                 brush = if (canCompleteToday) palette.ctaBrush else palette.coinBannerBrush,
@@ -870,6 +911,7 @@ private fun SoloSuggestionCard(
         )
         VicePopOutlinedButton(
             text = stringResource(R.string.btn_accept_solo_timed_currency, durationLabel),
+            leadingIcon = Icons.Default.PlayArrow,
             onClick = onAccept,
             borderColor = palette.secondary,
             modifier = Modifier.fillMaxWidth()

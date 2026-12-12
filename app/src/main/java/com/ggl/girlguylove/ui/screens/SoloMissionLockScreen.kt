@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -202,11 +206,13 @@ fun SoloMissionLockScreen(
                     ) {
                         VicePopOutlinedButton(
                             text = stringResource(R.string.btn_navigate),
+                            leadingIcon = Icons.Default.Navigation,
                             onClick = onNavigateGps,
                             modifier = Modifier.weight(1f)
                         )
                         VicePopOutlinedButton(
                             text = stringResource(R.string.btn_check_gps),
+                            leadingIcon = Icons.Default.MyLocation,
                             onClick = onVerifyGps,
                             borderColor = palette.primary,
                             textColor = palette.primary,
@@ -223,6 +229,7 @@ fun SoloMissionLockScreen(
                 } else {
                     stringResource(R.string.solo_lock_locked_btn, formattedClock)
                 },
+                leadingIcon = Icons.Default.CheckCircle,
                 onClick = onCompleteLockedSolo,
                 enabled = isFinished && !gpsBlocked,
                 brush = if (isFinished) {

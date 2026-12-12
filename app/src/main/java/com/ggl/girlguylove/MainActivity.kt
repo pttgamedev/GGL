@@ -1,6 +1,7 @@
 package com.ggl.girlguylove
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
@@ -57,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ggl.girlguylove.config.LocaleHelper
 import com.ggl.girlguylove.data.local.MissionEntity
 import com.ggl.girlguylove.domain.PartnerMissionTemplate
 import com.ggl.girlguylove.domain.RadioStation
@@ -99,6 +101,10 @@ private enum class CreateMissionMode {
 class MainActivity : ComponentActivity() {
     private val viewModel: GglViewModel by viewModels()
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.wrapContext(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Keep the screen awake so the screensaver never activates while GGL is open
@@ -133,6 +139,10 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntentDeepLink(intent: Intent?) {
         val dataString = intent?.dataString ?: return
+        if (BuildConfig.DEBUG && dataString.contains("seed_demo=1")) {
+            viewModel.seedDemoRelationshipForDebug()
+            return
+        }
         viewModel.handleIncomingUri(dataString)
     }
 }
@@ -148,6 +158,7 @@ private fun GglRootApp(
 
     var currentTab by rememberSaveable { mutableStateOf(GglTab.INTRO) }
     var createMode by remember { mutableStateOf(CreateMissionMode.NONE) }
+    var openCreateRelOnFlowers by remember { mutableStateOf(false) }
     var prefillPartnerIdea by remember { mutableStateOf<PartnerMissionTemplate?>(null) }
     var pendingLocationAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     var pendingAvatarRelId by remember { mutableStateOf<String?>(null) }
@@ -370,13 +381,18 @@ private fun GglRootApp(
                             onResendSms = { viewModel.shareExistingMissionSms(it) },
                             onResendAckSms = { viewModel.shareExistingAckSms(it) },
                             onOpenDailyLimitDialog = { viewModel.openDailyLimitDialog() },
-                            onOpenRelationshipTab = { currentTab = GglTab.FLOWERS }
+                            onOpenRelationshipTab = {
+                                if (uiState.progress.activeRelationship() == null) {
+                                    openCreateRelOnFlowers = true
+                                }
+                                currentTab = GglTab.FLOWERS
+                            }
                         )
 
                         GglTab.FLOWERS -> FlowersScreen(
                             uiState = uiState,
-                            onCreateRelationship = { partnerName, kind, famRole ->
-                                viewModel.createRelationshipAndInvite(partnerName, kind, famRole)
+                            onCreateRelationship = { partnerName, kind, famRole, targetMode ->
+                                viewModel.createRelationshipAndInvite(partnerName, kind, famRole, targetMode)
                             },
                             onSelectRelationship = { viewModel.selectActiveRelationship(it) },
                             onPickRelationshipAvatar = { relId ->
@@ -397,7 +413,9 @@ private fun GglRootApp(
                             onRequestGift = { qty, note, kind ->
                                 viewModel.requestDigitalGiftBySms(qty, note, kind)
                             },
-                            onBuyOptionalCurrencyPack = { viewModel.buyCurrencyPack10() }
+                            onBuyOptionalCurrencyPack = { viewModel.buyCurrencyPack10() },
+                            autoOpenCreateDialog = openCreateRelOnFlowers,
+                            onConsumedAutoOpenCreate = { openCreateRelOnFlowers = false }
                         )
 
                         GglTab.RADIO -> RadioScreen(
@@ -415,9 +433,15 @@ private fun GglRootApp(
 
                         GglTab.SETTINGS -> SettingsScreen(
                             uiState = uiState,
-                            onSaveSettings = { name, role, theme, sound, extraModes ->
-                                viewModel.updateProfileSettings(name, role, theme, sound, extraModes)
-                                currentTab = GglTab.MISSIONS
+                            onSaveSettings = { name, role, theme, appLanguage, sound, extraModes ->
+                                val prevLang = LocaleHelper.getSavedLanguage(activity)
+                                LocaleHelper.saveLanguage(activity, appLanguage)
+                                viewModel.updateProfileSettings(name, role, theme, appLanguage, sound, extraModes)
+                                if (appLanguage != prevLang) {
+                                    activity.recreate()
+                                } else {
+                                    currentTab = GglTab.MISSIONS
+                                }
                             },
                             onInviteFriend = { viewModel.inviteFriendBySms() }
                         )

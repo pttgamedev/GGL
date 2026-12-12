@@ -247,7 +247,7 @@
           card.classList.remove("hidden");
         } else if (data.k === "pi") {
           var kindLabel = data.relKind === "STEPPARENT" ? "🏡 Stepdad/Mom (Varaisä/Varaäiti)"
-            : (data.relKind === "PARENT_CHILD" ? "👨‍👧 Vanhempi–Adult Kid"
+            : (data.relKind === "PARENT_CHILD" ? "👨‍👧 Vanhempi–Nuori (13+)"
             : (data.relKind === "BROMANCE" ? "🍻 Bromance" : "💑 Parisuhdekutsu"));
           tag.textContent = "SUHDEKUTSU • " + kindLabel;
           title.textContent = (data.from || "Pelaaja") + " kutsuu sinut GGL-suhteeseen!";

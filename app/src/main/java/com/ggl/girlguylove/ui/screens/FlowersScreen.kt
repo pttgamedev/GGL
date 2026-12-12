@@ -19,6 +19,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddAPhoto
+import androidx.compose.material.icons.filled.CardGiftcard
+import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.LocalFlorist
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.filled.SportsBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -54,6 +63,7 @@ import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.ui.GglUiState
 import com.ggl.girlguylove.ui.components.RelationshipAvatar
 import com.ggl.girlguylove.ui.components.TropicalTwilightBackdrop
+import com.ggl.girlguylove.ui.components.ViceInfoIconButton
 import com.ggl.girlguylove.ui.components.VicePopButton
 import com.ggl.girlguylove.ui.components.VicePopCard
 import com.ggl.girlguylove.ui.components.VicePopOutlinedButton
@@ -65,7 +75,7 @@ import com.ggl.girlguylove.ui.theme.LocalGglPalette
 @Composable
 fun FlowersScreen(
     uiState: GglUiState,
-    onCreateRelationship: (partnerName: String, kind: RelationshipKind, myFamilyRole: FamilyMemberRole) -> Unit,
+    onCreateRelationship: (partnerName: String, kind: RelationshipKind, myFamilyRole: FamilyMemberRole, targetMode: UserRole) -> Unit,
     onSelectRelationship: (relId: String) -> Unit,
     onPickRelationshipAvatar: (relId: String) -> Unit,
     onRestoreStreakCoins: (relId: String) -> Unit,
@@ -74,7 +84,9 @@ fun FlowersScreen(
     onBuyGift: (quantity: Int, note: String, giftKind: GiftKind, isSelfGift: Boolean) -> Unit,
     onBuyGiftWithCoins: (quantity: Int, note: String, giftKind: GiftKind, isSelfGift: Boolean) -> Unit,
     onRequestGift: (quantity: Int, note: String, giftKind: GiftKind) -> Unit,
-    onBuyOptionalCurrencyPack: () -> Unit
+    onBuyOptionalCurrencyPack: () -> Unit,
+    autoOpenCreateDialog: Boolean = false,
+    onConsumedAutoOpenCreate: () -> Unit = {}
 ) {
     val palette = LocalGglPalette.current
     val progress = uiState.progress
@@ -83,8 +95,8 @@ fun FlowersScreen(
     val isFamily = progress.role == UserRole.FAMILY
     val giftKind = if (isBromance) GiftKind.PINT else GiftKind.FLOWER
 
-    val modeRelationships = progress.relationshipsForMode()
-    val activeRel = progress.activeRelationship()
+    val modeRelationships = progress.relationships
+    val activeRel = progress.activeRelationship() ?: modeRelationships.firstOrNull()
     val loyaltyBonusActive = GameRules.hasLoyaltyBonus(progress)
 
     val isUnlocked = GameRules.isFlowersUnlocked(
@@ -104,6 +116,13 @@ fun FlowersScreen(
     var quantity by remember { mutableIntStateOf(uiState.prefillFlowerQty ?: if (isBromance) 2 else 3) }
     var note by remember { mutableStateOf("") }
     var showCreateRelDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(autoOpenCreateDialog) {
+        if (autoOpenCreateDialog) {
+            showCreateRelDialog = true
+            onConsumedAutoOpenCreate()
+        }
+    }
 
     LaunchedEffect(uiState.prefillFlowerQty) {
         uiState.prefillFlowerQty?.let { quantity = it }
@@ -145,14 +164,12 @@ fun FlowersScreen(
                         style = MaterialTheme.typography.headlineMedium,
                         color = palette.primary
                     )
-                    ViceStickerPill(
-                        text = if (isBromance) {
-                            "🍻 " + stringResource(R.string.pints_eco_badge)
-                        } else {
-                            "🌿 " + stringResource(R.string.flowers_eco_badge)
-                        },
-                        borderColor = palette.ecoGreen
-                    )
+                    if (!isSingle) {
+                        ViceInfoIconButton(
+                            title = stringResource(R.string.info_relationship_title),
+                            message = stringResource(R.string.rel_create_subtitle)
+                        )
+                    }
                 }
             }
 
@@ -206,6 +223,7 @@ fun FlowersScreen(
                     item {
                         VicePopButton(
                             text = stringResource(R.string.rel_hero_cta_btn),
+                            leadingIcon = Icons.Default.PersonAdd,
                             onClick = { showCreateRelDialog = true },
                             brush = palette.bannerBrush,
                             modifier = Modifier.fillMaxWidth()
@@ -218,20 +236,18 @@ fun FlowersScreen(
                         VicePopCard(
                             headerTitle = stringResource(R.string.rel_create_title),
                             headerBrush = palette.progressBannerBrush,
-                            accentColor = palette.secondary
+                            accentColor = palette.secondary,
+                            headerTrailing = {
+                                ViceInfoIconButton(
+                                    title = stringResource(R.string.info_relationship_title),
+                                    message = stringResource(R.string.rel_create_subtitle),
+                                    onDarkHeader = true
+                                )
+                            }
                         ) {
-                            Text(
-                                text = stringResource(R.string.rel_none_banner),
-                                color = palette.textPrimary,
-                                fontSize = 14.sp
-                            )
-                            Text(
-                                text = stringResource(R.string.rel_create_subtitle),
-                                color = palette.textMuted,
-                                fontSize = 13.sp
-                            )
                             VicePopButton(
                                 text = stringResource(R.string.rel_hero_cta_btn),
+                                leadingIcon = Icons.Default.PersonAdd,
                                 onClick = { showCreateRelDialog = true },
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -252,7 +268,7 @@ fun FlowersScreen(
 
             item {
                 VicePopProgressBanner(
-                    text = "💰 " + stringResource(R.string.solo_currency_banner, progress.currencyBalance),
+                    text = "💰 " + stringResource(R.string.currency_compact_label, progress.currencyBalance),
                     progress = if (progress.currencyBalance >= GameRules.CURRENCY_PER_GIFT_UNIT &&
                         progress.currencyBalance % GameRules.CURRENCY_PER_GIFT_UNIT == 0
                     ) {
@@ -261,7 +277,14 @@ fun FlowersScreen(
                         (progress.currencyBalance % GameRules.CURRENCY_PER_GIFT_UNIT).toFloat() /
                             GameRules.CURRENCY_PER_GIFT_UNIT.toFloat()
                     },
-                    gradientBrush = palette.coinBannerBrush
+                    gradientBrush = palette.coinBannerBrush,
+                    trailingAction = {
+                        ViceInfoIconButton(
+                            title = stringResource(R.string.info_currency_title),
+                            message = stringResource(R.string.info_currency_body),
+                            onDarkHeader = true
+                        )
+                    }
                 )
             }
 
@@ -309,11 +332,21 @@ fun FlowersScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(
-                                text = stringResource(if (isBromance) R.string.pints_price_rule else R.string.flowers_price_rule),
-                                color = palette.textMuted,
-                                fontSize = 13.sp
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.price_compact_rule),
+                                    color = palette.textMuted,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                ViceInfoIconButton(
+                                    title = stringResource(R.string.info_prices_title),
+                                    message = stringResource(if (isBromance) R.string.pints_price_rule else R.string.flowers_price_rule)
+                                )
+                            }
 
                             Image(
                                 painter = painterResource(tierDrawable),
@@ -382,8 +415,10 @@ fun FlowersScreen(
                                 progress.role == UserRole.SINGLE -> stringResource(R.string.flowers_buy_self_coins_btn, quantity, currencyCostForOrder)
                                 else -> stringResource(R.string.flowers_buy_coins_btn, quantity, currencyCostForOrder)
                             }
+                            val giftVector = if (isBromance) Icons.Default.SportsBar else Icons.Default.LocalFlorist
                             VicePopButton(
                                 text = coinBtnText,
+                                leadingIcon = giftVector,
                                 onClick = {
                                     onBuyGiftWithCoins(quantity, note, giftKind, progress.role == UserRole.SINGLE)
                                 },
@@ -399,6 +434,7 @@ fun FlowersScreen(
                             }
                             VicePopOutlinedButton(
                                 text = euroBtnText,
+                                leadingIcon = giftVector,
                                 onClick = {
                                     onBuyGift(quantity, note, giftKind, progress.role == UserRole.SINGLE)
                                 },
@@ -413,6 +449,7 @@ fun FlowersScreen(
                                         if (isBromance) R.string.pints_request_btn else R.string.flowers_request_btn,
                                         quantity
                                     ),
+                                    leadingIcon = Icons.Default.CardGiftcard,
                                     onClick = { onRequestGift(quantity, note, giftKind) },
                                     borderColor = palette.secondary,
                                     modifier = Modifier.fillMaxWidth()
@@ -486,9 +523,10 @@ fun FlowersScreen(
     if (showCreateRelDialog) {
         CreateRelationshipDialog(
             currentRole = progress.role,
-            onConfirm = { partnerName, kind, myFamilyRole ->
+            primaryGender = progress.effectivePrimaryGender(),
+            onConfirm = { partnerName, kind, myFamilyRole, targetMode ->
                 showCreateRelDialog = false
-                onCreateRelationship(partnerName, kind, myFamilyRole)
+                onCreateRelationship(partnerName, kind, myFamilyRole, targetMode)
             },
             onDismiss = { showCreateRelDialog = false }
         )
@@ -591,26 +629,47 @@ private fun RelationshipStatsCard(
             text = stringResource(
                 if (rel.avatarPath.isNullOrBlank()) R.string.rel_add_avatar_btn else R.string.rel_change_avatar_btn
             ),
+            leadingIcon = Icons.Default.AddAPhoto,
             onClick = onPickAvatar,
             borderColor = palette.secondary,
             modifier = Modifier.fillMaxWidth()
         )
         if (rel.kind.isFamily) {
-            Text(
-                text = stringResource(R.string.family_streak_note),
-                color = palette.ecoGreen,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.family_badge_short),
+                    color = palette.ecoGreen,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                ViceInfoIconButton(
+                    title = stringResource(R.string.info_relationship_title),
+                    message = stringResource(R.string.family_streak_note)
+                )
+            }
         } else if (rel.kind == RelationshipKind.PARTNER) {
-            Text(
-                text = stringResource(
-                    if (loyaltyBonusActive) R.string.rel_loyalty_active else R.string.rel_loyalty_inactive
-                ),
-                color = if (loyaltyBonusActive) palette.ecoGreen else palette.textMuted,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(
+                        if (loyaltyBonusActive) R.string.rel_loyalty_short_on else R.string.rel_loyalty_short_off
+                    ),
+                    color = if (loyaltyBonusActive) palette.ecoGreen else palette.textMuted,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                ViceInfoIconButton(
+                    title = stringResource(R.string.info_loyalty_title),
+                    message = stringResource(
+                        if (loyaltyBonusActive) R.string.rel_loyalty_active else R.string.rel_loyalty_inactive
+                    )
+                )
+            }
         }
 
         if (normalized.brokenStreakDays > 0) {
@@ -625,12 +684,14 @@ private fun RelationshipStatsCard(
                 ) {
                     VicePopButton(
                         text = stringResource(R.string.rel_streak_restore_coins, GameRules.STREAK_RESTORE_CURRENCY_COST),
+                        leadingIcon = Icons.Default.LocalFireDepartment,
                         onClick = onRestoreCoins,
                         brush = palette.coinBannerBrush,
                         modifier = Modifier.weight(1f)
                     )
                     VicePopOutlinedButton(
                         text = stringResource(R.string.rel_streak_restore_euro),
+                        leadingIcon = Icons.Default.LocalFireDepartment,
                         onClick = onRestoreEuro,
                         borderColor = palette.goldAccent,
                         modifier = Modifier.weight(1f)
@@ -701,6 +762,7 @@ private fun JewelryBoutiqueCard(
         if (!owned) {
             VicePopButton(
                 text = stringResource(R.string.jewelry_buy_btn, tier.currencyCost),
+                leadingIcon = Icons.Default.Diamond,
                 onClick = onBuy,
                 enabled = canBuy,
                 brush = palette.coinBannerBrush,
@@ -713,11 +775,22 @@ private fun JewelryBoutiqueCard(
 @Composable
 private fun CreateRelationshipDialog(
     currentRole: UserRole,
-    onConfirm: (String, RelationshipKind, FamilyMemberRole) -> Unit,
+    primaryGender: UserRole,
+    onConfirm: (String, RelationshipKind, FamilyMemberRole, UserRole) -> Unit,
     onDismiss: () -> Unit
 ) {
     val palette = LocalGglPalette.current
     var partnerName by remember { mutableStateOf("") }
+    var selectedTargetMode by remember(currentRole, primaryGender) {
+        mutableStateOf(
+            when (currentRole) {
+                UserRole.FAMILY -> UserRole.FAMILY
+                UserRole.BROMANCE -> UserRole.BROMANCE
+                UserRole.GAY -> UserRole.GAY
+                else -> primaryGender
+            }
+        )
+    }
     var selectedKind by remember(currentRole) {
         mutableStateOf(
             when (currentRole) {
@@ -737,60 +810,104 @@ private fun CreateRelationshipDialog(
         VicePopCard(
             headerTitle = stringResource(R.string.rel_create_title),
             headerBrush = palette.bannerBrush,
-            cornerRadius = 22.dp
+            cornerRadius = 22.dp,
+            headerTrailing = {
+                ViceInfoIconButton(
+                    title = stringResource(R.string.info_relationship_title),
+                    message = stringResource(R.string.rel_create_subtitle),
+                    onDarkHeader = true
+                )
+            }
         ) {
             Text(
-                text = stringResource(R.string.rel_create_subtitle),
-                color = palette.textMuted,
+                text = stringResource(R.string.rel_kind_section_label),
+                color = palette.textPrimary,
+                fontWeight = FontWeight.Bold,
                 fontSize = 13.sp
             )
-            if (currentRole == UserRole.FAMILY) {
-                Text(
-                    text = stringResource(R.string.rel_kind_section_label),
-                    color = palette.textPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        RelationshipKind.PARENT_CHILD to R.string.rel_kind_parent_child,
-                        RelationshipKind.STEPPARENT to R.string.rel_kind_stepparent
-                    ).forEach { (kindOption, labelRes) ->
-                        val active = selectedKind == kindOption
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (active) palette.bannerBrush else palette.cardBrush)
-                                .border(
-                                    width = if (active) 2.dp else 1.dp,
-                                    color = if (active) palette.inkOutline else palette.primary.copy(alpha = 0.6f),
-                                    shape = RoundedCornerShape(12.dp)
-                                )
-                                .clickable {
-                                    selectedKind = kindOption
-                                    selectedFamilyRole = if (kindOption == RelationshipKind.STEPPARENT) {
-                                        FamilyMemberRole.STEPDAD
-                                    } else {
-                                        FamilyMemberRole.PARENT
-                                    }
-                                }
-                                .padding(horizontal = 8.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(labelRes),
-                                color = if (active) palette.inkOutline else palette.textPrimary,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp
+
+            // Row 1: Couple (Girl/Guy) | Gay | Bromance
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    Triple(R.string.rel_kind_couple, RelationshipKind.PARTNER, primaryGender),
+                    Triple(R.string.rel_kind_gay, RelationshipKind.PARTNER, UserRole.GAY),
+                    Triple(R.string.rel_kind_bromance, RelationshipKind.BROMANCE, UserRole.BROMANCE)
+                ).forEach { (labelRes, kindOpt, modeOpt) ->
+                    val active = selectedKind == kindOpt && selectedTargetMode == modeOpt
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (active) palette.bannerBrush else palette.cardBrush)
+                            .border(
+                                width = if (active) 2.dp else 1.dp,
+                                color = if (active) palette.inkOutline else palette.primary.copy(alpha = 0.6f),
+                                shape = RoundedCornerShape(12.dp)
                             )
-                        }
+                            .clickable {
+                                selectedKind = kindOpt
+                                selectedTargetMode = modeOpt
+                                selectedFamilyRole = FamilyMemberRole.NONE
+                            }
+                            .padding(horizontal = 6.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(labelRes),
+                            color = if (active) palette.inkOutline else palette.textPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp
+                        )
                     }
                 }
+            }
 
+            // Row 2: Family (Parent-Teen 13+ | Stepdad/Mom)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                listOf(
+                    RelationshipKind.PARENT_CHILD to R.string.rel_kind_parent_child,
+                    RelationshipKind.STEPPARENT to R.string.rel_kind_stepparent
+                ).forEach { (kindOption, labelRes) ->
+                    val active = selectedKind == kindOption && selectedTargetMode == UserRole.FAMILY
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (active) palette.bannerBrush else palette.cardBrush)
+                            .border(
+                                width = if (active) 2.dp else 1.dp,
+                                color = if (active) palette.inkOutline else palette.primary.copy(alpha = 0.6f),
+                                shape = RoundedCornerShape(12.dp)
+                            )
+                            .clickable {
+                                selectedKind = kindOption
+                                selectedTargetMode = UserRole.FAMILY
+                                selectedFamilyRole = if (kindOption == RelationshipKind.STEPPARENT) {
+                                    FamilyMemberRole.STEPDAD
+                                } else {
+                                    FamilyMemberRole.PARENT
+                                }
+                            }
+                            .padding(horizontal = 6.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(labelRes),
+                            color = if (active) palette.inkOutline else palette.textPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 11.sp
+                        )
+                    }
+                }
+            }
+
+            if (selectedKind.isFamily) {
                 Text(
                     text = stringResource(R.string.family_role_section_label),
                     color = palette.textPrimary,
@@ -853,7 +970,8 @@ private fun CreateRelationshipDialog(
                 )
                 VicePopButton(
                     text = stringResource(R.string.rel_send_invite_btn),
-                    onClick = { onConfirm(partnerName, selectedKind, selectedFamilyRole) },
+                    leadingIcon = Icons.Default.Send,
+                    onClick = { onConfirm(partnerName, selectedKind, selectedFamilyRole, selectedTargetMode) },
                     enabled = partnerName.trim().isNotEmpty(),
                     modifier = Modifier.weight(1f)
                 )

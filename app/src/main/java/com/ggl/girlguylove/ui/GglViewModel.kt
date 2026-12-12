@@ -8,9 +8,11 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.ggl.girlguylove.BuildConfig
 import com.ggl.girlguylove.GglApplication
 import com.ggl.girlguylove.R
 import com.ggl.girlguylove.config.AppConfig
+import com.ggl.girlguylove.domain.AppLanguage
 import com.ggl.girlguylove.data.local.FlowerRecordEntity
 import com.ggl.girlguylove.data.local.MissionEntity
 import com.ggl.girlguylove.domain.AchievementEvaluator
@@ -256,6 +258,7 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         displayName: String,
         role: UserRole,
         themeChoice: ThemeChoice,
+        appLanguage: AppLanguage = AppLanguage.SYSTEM,
         soundEnabled: Boolean,
         enabledExtraModes: Set<UserRole>
     ) {
@@ -280,6 +283,7 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                     role = effectiveRole,
                     primaryGenderRole = nextPrimary,
                     themeChoice = themeChoice,
+                    appLanguage = appLanguage,
                     soundEnabled = soundEnabled,
                     enabledExtraModes = sanitizedExtras
                 )
@@ -734,7 +738,8 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
     fun createRelationshipAndInvite(
         partnerName: String,
         kind: RelationshipKind = RelationshipKind.PARTNER,
-        myFamilyRole: FamilyMemberRole = FamilyMemberRole.NONE
+        myFamilyRole: FamilyMemberRole = FamilyMemberRole.NONE,
+        targetMode: UserRole? = null
     ) {
         val cleanName = partnerName.trim().ifBlank { return }
         soundManager.playTap()
@@ -742,10 +747,18 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
             val current = prefsRepo.getSnapshot()
             val relId = "rel_${UUID.randomUUID().toString().take(8)}"
             val now = System.currentTimeMillis()
+            val relMode = when {
+                targetMode == UserRole.GIRL || targetMode == UserRole.GUY -> current.effectivePrimaryGender()
+                targetMode != null -> targetMode
+                kind.isFamily || current.role == UserRole.FAMILY -> UserRole.FAMILY
+                current.role == UserRole.BROMANCE -> UserRole.BROMANCE
+                current.role == UserRole.GAY -> UserRole.GAY
+                else -> current.effectivePrimaryGender()
+            }
             val effectiveKind = when {
-                kind.isFamily || current.role == UserRole.FAMILY ->
+                kind.isFamily || relMode == UserRole.FAMILY ->
                     if (kind.isFamily) kind else RelationshipKind.PARENT_CHILD
-                current.role == UserRole.BROMANCE -> RelationshipKind.BROMANCE
+                relMode == UserRole.BROMANCE -> RelationshipKind.BROMANCE
                 else -> RelationshipKind.PARTNER
             }
             val effectiveFamRole = if (effectiveKind.isFamily) {
@@ -754,12 +767,6 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                 else FamilyMemberRole.PARENT
             } else {
                 FamilyMemberRole.NONE
-            }
-            val relMode = when {
-                effectiveKind.isFamily || current.role == UserRole.FAMILY -> UserRole.FAMILY
-                current.role == UserRole.BROMANCE -> UserRole.BROMANCE
-                current.role == UserRole.GAY -> UserRole.GAY
-                else -> current.effectivePrimaryGender()
             }
             val newRel = Relationship(
                 id = relId,
@@ -777,8 +784,10 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     p.enabledExtraModes
                 }
-                p.copy(enabledExtraModes = nextExtras)
-                    .withUpdatedRelationship(newRel)
+                p.copy(
+                    role = relMode,
+                    enabledExtraModes = nextExtras
+                ).withUpdatedRelationship(newRel)
                     .setActiveRelationship(relId, relMode)
             }
             val payload = DeepLinkPayload.PairInvite(
@@ -798,7 +807,23 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
     fun selectActiveRelationship(relId: String) {
         soundManager.playTap()
         viewModelScope.launch {
-            prefsRepo.updateProgress { p -> p.setActiveRelationship(relId, p.role) }
+            prefsRepo.updateProgress { p ->
+                val target = p.relationships.firstOrNull { it.id == relId } ?: return@updateProgress p
+                val nextRole = if (target.mode == UserRole.GIRL || target.mode == UserRole.GUY) {
+                    p.effectivePrimaryGender()
+                } else {
+                    target.mode
+                }
+                val nextExtras = if (nextRole.isExtraMode) {
+                    p.enabledExtraModes.filter { it.isExtraMode }.toSet() + nextRole
+                } else {
+                    p.enabledExtraModes
+                }
+                p.copy(
+                    role = nextRole,
+                    enabledExtraModes = nextExtras
+                ).setActiveRelationship(relId, nextRole)
+            }
         }
     }
 
@@ -1585,6 +1610,46 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                     enabledExtraModes = nextExtras
                 )
             }
+        }
+    }
+
+    fun seedDemoRelationshipForDebug() {
+        if (!BuildConfig.DEBUG) return
+        viewModelScope.launch {
+            val now = System.currentTimeMillis()
+            val today = GameRules.todayKey()
+            val updated = prefsRepo.updateProgress { p ->
+                val relMode = p.effectivePrimaryGender()
+                val demoRel = Relationship(
+                    id = "rel_demo_1",
+                    partnerName = "Noora",
+                    mode = relMode,
+                    kind = RelationshipKind.PARTNER,
+                    hearts = 18,
+                    missionsCompleted = 6,
+                    missionsGivenConfirmed = 6,
+                    flowersExchanged = 5,
+                    currentStreakDays = 32,
+                    bestStreakDays = 32,
+                    lastActivityAtMillis = now,
+                    lastStreakDayKey = today,
+                    paired = true,
+                    createdAtMillis = now
+                )
+                p.copy(
+                    onboardingCompleted = true,
+                    role = relMode,
+                    primaryGenderRole = relMode,
+                    currencyBalance = maxOf(p.currencyBalance, 300),
+                    totalCurrencyEarned = maxOf(p.totalCurrencyEarned, 300),
+                    totalCompletedMissions = maxOf(p.totalCompletedMissions, 6),
+                    girlGivenConfirmedMissions = maxOf(p.girlGivenConfirmedMissions, 6),
+                    totalHearts = maxOf(p.totalHearts, 18)
+                ).withUpdatedRelationship(demoRel)
+                    .setActiveRelationship(demoRel.id, relMode)
+            }
+            evaluateAndRecordAchievements(emptySet(), updated)
+            _navigateToFlowersEvent.emit(Unit)
         }
     }
 

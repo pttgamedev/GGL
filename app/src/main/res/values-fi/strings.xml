@@ -142,7 +142,7 @@
     <string name="settings_sound_toggle">Intromusiikki &amp; ääniefektit</string>
     <string name="intro_skip_hint">Napauta ohittaaksesi</string>
     <string name="intro_first_title">NÄIN PÄÄSET ALKUUN</string>
-    <string name="intro_first_steps">1. Avaa Keikat-välilehti, ota Solo-keikka tai lähetä kaverille SMS-keikka.\n2. Suorita 5 keikkaa (Girl: 5 vahvistettua annettua) avataksesi Digikukat / Digituopit.\n3. Joka 10. Solo-keikka tuo +1 💰 kukkien ja tuoppien ostoon!</string>
+    <string name="intro_first_steps">1. Avaa Keikat-välilehti, ota Solo-keikka (+1 💰) tai lähetä kaverille SMS-keikka (+1 ❤️).\n2. Suorita 5 keikkaa (Girl: 5 vahvistettua annettua) avataksesi Digikukat / Digituopit.\n3. Jokainen Solo-keikka tuo +1 💰 — 10 💰 riittää digikukkaan tai -tuoppiin!</string>
     <string name="intro_tip_title">PÄIVÄN VINKKI</string>
     <string name="intro_next_tip">Seuraava vinkki</string>
     <string name="intro_cta_start">ALOITA KEIKAT →</string>
@@ -469,7 +469,7 @@
     <string name="rel_none_banner">Ei parisuhteita vielä — luo parisuhde kerätäksesi ❤️ &amp; streakia!</string>
     <string name="rel_active_banner">💑 %1$s • 🔥 %2$d pv streak</string>
     <string name="rel_new_btn">+ Uusi suhde</string>
-    <string name="rel_create_title">ALOITA PARISUHDE</string>
+    <string name="rel_create_title">VALITSE SUHTEEN TYYPPI</string>
     <string name="rel_create_subtitle">Yhteystietoihin ei tarvita lupia! Lähetä kutsulinkki WhatsAppilla tai SMS:llä — tämän suhteen sydämet ja streak pysyvät täysin omina.</string>
     <string name="rel_partner_name_label">Kumppanin / Kaverin nimi</string>
     <string name="rel_partner_name_hint">esim. Noora</string>
@@ -528,31 +528,31 @@
     <string name="ach_currency_tycoon_title">Valuuttamestari</string>
     <string name="ach_currency_tycoon_desc">Ansaitse yhteensä 100 💰 Solo-keikoista.</string>
 
-    <!-- Family Mode: Adult Kids & Varaisä/Varaäiti (Stepdad/Mom) -->
+    <!-- Family Mode: Vanhempi-Nuori (13+) & Varaisä/Varaäiti (Stepdad/Mom) -->
     <string name="mission_passed_loyalty_bonus">Uskollisuusbonus! (+1 lisä-❤️)</string>
-    <string name="role_family">Perhe (Adult Kids &amp; Stepdad/Mom)</string>
-    <string name="role_family_desc">Perhepalveluksia, asiointikeikkoja &amp; kiitoksia aikuisille lapsille, vanhemmille tai stepdad/mom -suhteeseen.</string>
+    <string name="role_family">Perhe (Vanhempi–Nuori 13+ &amp; Stepdad/Mom)</string>
+    <string name="role_family_desc">Kotitöitä, asiointikeikkoja &amp; kiitoksia vanhempi–nuori (13+) tai stepdad/mom -suhteessa.</string>
     <string name="family_hub_title">PERHESUHTEET &amp; LAHJAT</string>
-    <string name="family_streak_note">🏡 Perheside aktiivinen — jaa palveluksia, kannustusta &amp; streakeja.</string>
+    <string name="family_streak_note">🏡 Perheside aktiivinen — jaa kotitöitä, kannustusta &amp; streakeja.</string>
     <string name="flowers_locked_desc_family">Suorita tai kuittaa vielä %1$d perhetehtävää (%2$d/5) avataksesi digitaaliset kiitoskukat.</string>
     <string name="rel_kind_section_label">Suhteen tyyppi</string>
-    <string name="rel_kind_parent_child">👨‍👧 Vanhempi–Adult Kid</string>
+    <string name="rel_kind_parent_child">👨‍👧 Vanhempi–Nuori (13+)</string>
     <string name="rel_kind_stepparent">🏡 Stepdad/Mom (Varaisä/Varaäiti)</string>
     <string name="family_role_section_label">Oma roolisi</string>
     <string name="family_role_parent">Vanhempi</string>
-    <string name="family_role_child">Adult Kid (Aikuinen lapsi)</string>
+    <string name="family_role_child">Nuori (13+)</string>
     <string name="family_role_stepdad">Stepdad (Varaisä)</string>
     <string name="family_role_stepmom">Stepmom (Varaäiti)</string>
     <string name="family_role_you_tag">Sinä: %1$s</string>
     <string name="section_family_ideas">🏡 PERHETEHTÄVÄIDEAT (LÄHETÄ 1 KLIKKAUKSELLA)</string>
-    <string name="family_idea_1_title">Käy kahvilla &amp; vaihda kuulumiset</string>
-    <string name="family_idea_1_desc">Piipahda kahvilla vanhemmilla tai varavanhemmalla ilman kiirettä.</string>
+    <string name="family_idea_1_title">Siivoa oma huone</string>
+    <string name="family_idea_1_desc">Petaa sänky, järjestä pöytä ja vie vaatteet paikoilleen.</string>
     <string name="family_idea_2_title">Vie roskat &amp; kierrätys</string>
     <string name="family_idea_2_desc">Tyhjennä keittiön roskis ja vie kierrätyspussit ulos.</string>
-    <string name="family_idea_3_title">Auta puhelimen tai tekniikan kanssa</string>
-    <string name="family_idea_3_desc">Hoida sovellus-, Wi-Fi- tai puhelinpäivitys kuntoon hymyssä suin.</string>
-    <string name="family_idea_4_title">Auta koti- tai pihahommissa</string>
-    <string name="family_idea_4_desc">Laita kädet saveen pienen korjauksen, tiskien tai pihatyön parissa.</string>
+    <string name="family_idea_3_title">Läksyt / opiskelu valmiiksi</string>
+    <string name="family_idea_3_desc">Tee päivän koulutehtävät tai opiskeluhetki ennen ruutuaikaa.</string>
+    <string name="family_idea_4_title">Tyhjennä astianpesukone</string>
+    <string name="family_idea_4_desc">Pura puhtaat astiat kaappiin ja pyyhi keittiön pöytä.</string>
     <string name="family_idea_5_title">Auta ruoanlaitossa</string>
     <string name="family_idea_5_desc">Pilko kasviksia tai kata pöytä valmiiksi illalliselle.</string>
     <string name="family_idea_6_title">20 min ulkoilulenkki</string>
@@ -562,17 +562,38 @@
     <string name="family_idea_8_title">Lue kirjaa 20 minuuttia</string>
     <string name="family_idea_8_desc">Rauhallinen 20 minuutin lukuhetki valitsemasi kirjan parissa.</string>
     <string name="ach_family_bond_title">Perhetiimi</string>
-    <string name="ach_family_bond_desc">Parita ensimmäinen Vanhempi–Adult Kid tai Stepdad/Mom -suhteesi.</string>
+    <string name="ach_family_bond_desc">Parita ensimmäinen Vanhempi–Nuori (13+) tai Stepdad/Mom -suhteesi.</string>
     <string name="ach_bonus_hero_title">Bonussankari</string>
     <string name="ach_bonus_hero_desc">Suorita tai kuittaa 5 tehtävää Perhe-tilassa.</string>
     <string name="onboarding_choose_role_prompt">Valitse ensin Nainen (♀) tai Mies (♂)</string>
     <string name="rel_hero_cta_title">ALOITA UUSI SUHDE</string>
     <string name="rel_hero_cta_body">Parita kumppani, kaveri tai perheenjäsen WhatsApp/SMS-linkillä — täysin omat ❤️, 48 h streak ja uskollisuusbonus!</string>
-    <string name="rel_hero_cta_btn">💑 + Luo uusi suhde</string>
+    <string name="rel_hero_cta_btn">Aloita suhde</string>
     <string name="rel_new_or_manage_btn">+ Uusi suhde / Vaihda</string>
     <string name="btn_custom_solo_subtle">+ Luo oma solo-keikka (valinnainen)</string>
     <string name="rel_add_avatar_btn">📷 Lisää profiilikuva</string>
     <string name="rel_change_avatar_btn">📷 Vaihda profiilikuva</string>
     <string name="msg_avatar_updated">Suhteen profiilikuva päivitetty!</string>
     <string name="msg_avatar_failed">Kuvan lataaminen epäonnistui.</string>
+
+    <!-- Kieli, tiiviit otsikot ja i-infopopupit -->
+    <string name="settings_language_section">Kieli / Language</string>
+    <string name="lang_system">Järjestelmä</string>
+    <string name="lang_fi">Suomi</string>
+    <string name="lang_en">English</string>
+    <string name="info_currency_title">Valuutta (💰)</string>
+    <string name="info_currency_body">Saat +1 💰 jokaisesta Solo-keikasta. 10 💰 riittää yhteen digikukkaan tai -tuoppiin (+1 ❤️).</string>
+    <string name="info_unlock_title">Digilahjat</string>
+    <string name="info_relationship_title">Suhteet</string>
+    <string name="info_loyalty_title">Uskollisuusbonus</string>
+    <string name="info_prices_title">Lahjahinnasto</string>
+    <string name="currency_compact_label">%1$d 💰</string>
+    <string name="price_compact_rule">10 💰 / 1 € • +1 ❤️ / kpl</string>
+    <string name="rel_loyalty_short_on">💎 Uskollisuusbonus</string>
+    <string name="rel_loyalty_short_off">Useita suhteita</string>
+    <string name="family_badge_short">🏡 Perheside</string>
+    <string name="rel_kind_couple">💑 Girl / Guy</string>
+    <string name="rel_kind_gay">🌈 Gay</string>
+    <string name="rel_kind_bromance">🍻 Bromance</string>
+    <string name="btn_ok">OK</string>
 </resources>

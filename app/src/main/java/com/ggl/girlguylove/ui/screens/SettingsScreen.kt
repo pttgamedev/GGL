@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -32,10 +35,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ggl.girlguylove.R
 import com.ggl.girlguylove.domain.AchievementEvaluator
+import com.ggl.girlguylove.domain.AppLanguage
 import com.ggl.girlguylove.domain.ThemeChoice
 import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.ui.GglUiState
 import com.ggl.girlguylove.ui.components.TropicalTwilightBackdrop
+import com.ggl.girlguylove.ui.components.ViceInfoIconButton
 import com.ggl.girlguylove.ui.components.VicePopButton
 import com.ggl.girlguylove.ui.components.VicePopCard
 import com.ggl.girlguylove.ui.components.VicePopOutlinedButton
@@ -50,6 +55,7 @@ fun SettingsScreen(
         displayName: String,
         role: UserRole,
         themeChoice: ThemeChoice,
+        appLanguage: AppLanguage,
         soundEnabled: Boolean,
         enabledExtraModes: Set<UserRole>
     ) -> Unit,
@@ -60,6 +66,7 @@ fun SettingsScreen(
     var name by remember(progress.displayName) { mutableStateOf(progress.displayName) }
     var role by remember(progress.role) { mutableStateOf(progress.role) }
     var theme by remember(progress.themeChoice) { mutableStateOf(progress.themeChoice) }
+    var appLanguage by remember(progress.appLanguage) { mutableStateOf(progress.appLanguage) }
     var soundEnabled by remember(progress.soundEnabled) { mutableStateOf(progress.soundEnabled) }
     var extraModes by remember(progress.enabledExtraModes, progress.role) {
         mutableStateOf(
@@ -143,17 +150,61 @@ fun SettingsScreen(
             }
 
             VicePopCard(
-                headerTitle = stringResource(R.string.settings_extra_modes_title),
-                headerBadge = "${extraModes.size}/${UserRole.EXTRA_MODES.size}",
+                headerTitle = stringResource(R.string.settings_language_section),
                 headerBrush = palette.progressBannerBrush,
                 accentColor = palette.secondary,
                 contentPadding = PaddingValues(14.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.settings_extra_modes_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.textMuted
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(
+                        AppLanguage.SYSTEM to R.string.lang_system,
+                        AppLanguage.FI to R.string.lang_fi,
+                        AppLanguage.EN to R.string.lang_en
+                    ).forEach { (langOpt, labelRes) ->
+                        val selected = appLanguage == langOpt
+                        val chipShape = RoundedCornerShape(12.dp)
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(chipShape)
+                                .background(if (selected) palette.bannerBrush else palette.cardBrush)
+                                .border(
+                                    width = if (selected) 2.dp else 1.dp,
+                                    color = if (selected) palette.inkOutline else palette.primary.copy(alpha = 0.6f),
+                                    shape = chipShape
+                                )
+                                .clickable { appLanguage = langOpt }
+                                .padding(horizontal = 8.dp, vertical = 12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(labelRes),
+                                color = if (selected) palette.inkOutline else palette.textPrimary,
+                                fontWeight = FontWeight.Black,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            VicePopCard(
+                headerTitle = stringResource(R.string.settings_extra_modes_title),
+                headerBadge = "${extraModes.size}/${UserRole.EXTRA_MODES.size}",
+                headerBrush = palette.progressBannerBrush,
+                accentColor = palette.secondary,
+                contentPadding = PaddingValues(14.dp),
+                headerTrailing = {
+                    ViceInfoIconButton(
+                        title = stringResource(R.string.settings_extra_modes_title),
+                        message = stringResource(R.string.settings_extra_modes_subtitle),
+                        onDarkHeader = true
+                    )
+                }
+            ) {
 
                 extraModeItems.forEach { (extraRole, titleRes, descRes) ->
                     val enabled = extraRole in extraModes
@@ -245,22 +296,26 @@ fun SettingsScreen(
 
             VicePopButton(
                 text = stringResource(R.string.settings_save_btn),
-                onClick = { onSaveSettings(name, role, theme, soundEnabled, extraModes) },
+                leadingIcon = Icons.Default.Save,
+                onClick = { onSaveSettings(name, role, theme, appLanguage, soundEnabled, extraModes) },
                 modifier = Modifier.fillMaxWidth()
             )
 
             VicePopCard(
                 headerTitle = stringResource(R.string.invite_friend_title),
                 headerBrush = palette.progressBannerBrush,
-                accentColor = palette.secondary
+                accentColor = palette.secondary,
+                headerTrailing = {
+                    ViceInfoIconButton(
+                        title = stringResource(R.string.invite_friend_title),
+                        message = stringResource(R.string.invite_friend_desc),
+                        onDarkHeader = true
+                    )
+                }
             ) {
-                Text(
-                    text = stringResource(R.string.invite_friend_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.textMuted
-                )
                 VicePopOutlinedButton(
                     text = stringResource(R.string.btn_invite_friend),
+                    leadingIcon = Icons.Default.Share,
                     onClick = onInviteFriend,
                     borderColor = palette.secondary,
                     modifier = Modifier.fillMaxWidth()
