@@ -136,12 +136,12 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
         launchSkuPurchase(activity, sku, action, desiredQuantity.coerceAtLeast(1), giftKind)
     }
 
-    fun launchCurrencyPackPurchase(activity: Activity?) {
+    fun launchCurrencyPackPurchase(activity: Activity?, packs: Int = 1) {
         launchSkuPurchase(
             activity = activity,
             targetSku = AppConfig.CURRENCY_PACK_10_PRODUCT_ID,
             action = BillingActionKind.CURRENCY_PACK_10,
-            desiredQuantity = 1,
+            desiredQuantity = packs.coerceAtLeast(1),
             giftKind = GiftKind.FLOWER
         )
     }

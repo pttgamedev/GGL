@@ -103,7 +103,7 @@
     <string name="flowers_locked_desc_completed">Complete %1$d more mission(s) (%2$d/5) to unlock buying digital bouquets.</string>
     <string name="flowers_locked_desc_given">Have %1$d more given mission(s) confirmed (%2$d/5) to unlock buying digital bouquets.</string>
     <string name="flowers_daily_counter">Flower purchases today: %1$d/3</string>
-    <string name="flowers_quantity_label">Number of Flowers (1 € each)</string>
+    <string name="flowers_quantity_label">Number of Flowers (10 💰 each)</string>
     <string name="flowers_note_label">Short Message (Optional)</string>
     <string name="flowers_note_hint">You earned these!</string>
     <string name="flowers_buy_gift_btn">Buy %1$d Flower(s) (%1$d €) &amp; Share</string>
@@ -267,7 +267,7 @@
     <string name="pints_locked_title">TAPROOM LOCKED</string>
     <string name="pints_locked_desc">Complete %1$d more workout/mission(s) (%2$d/5) to unlock digital pints.</string>
     <string name="pints_daily_counter">Pint rounds today: %1$d/3</string>
-    <string name="pints_quantity_label">Number of Pints (1 € each)</string>
+    <string name="pints_quantity_label">Number of Pints (10 💰 each)</string>
     <string name="pints_buy_gift_btn">Buy %1$d Pint(s) (%1$d €) &amp; Share Clink</string>
     <string name="pints_request_btn">Request %1$d Pint(s) (WhatsApp / SMS)</string>
     <string name="pints_history_title">CHEERS VAULT</string>
@@ -429,8 +429,8 @@
     <string name="create_solo_reward_note">Solo reward: +1 💰 currency upon completion</string>
     <string name="mission_passed_currency_reward">+1 💰 Currency Earned!</string>
     <string name="mission_passed_loyalty_reward">+%1$d ❤️ (Loyalty Bonus!)</string>
-    <string name="flowers_price_rule">10 💰 (or 1 €) each • +1 ❤️ per gift • Max 3 purchases/day</string>
-    <string name="pints_price_rule">10 💰 (or 1 €) each • +1 ❤️ per pint • Max 3 purchases/day</string>
+    <string name="flowers_price_rule">10 💰 each • +1 ❤️ per gift • Max 3 purchases/day</string>
+    <string name="pints_price_rule">10 💰 each • +1 ❤️ per pint • Max 3 purchases/day</string>
     <string name="flowers_buy_coins_btn">Send %1$d Flower(s) (%2$d 💰)</string>
     <string name="flowers_buy_self_coins_btn">Buy %1$d Flower(s) (%2$d 💰)</string>
     <string name="pints_buy_coins_btn">Clink %1$d Pint(s) (%2$d 💰)</string>
@@ -486,15 +486,15 @@
     <string name="rel_streak_restore_euro">Restore (1 €)</string>
     <string name="msg_streak_restored">🔥 Streak restored!</string>
     <string name="msg_need_relationship">Create or select a relationship first to collect hearts &amp; jewelry.</string>
-    <string name="msg_pair_confirmed">💑 Paired cleanly with %1$s! Separate hearts &amp; streak are active.</string>
-    <string name="incoming_pair_invite_title">RELATIONSHIP INVITE</string>
-    <string name="incoming_pair_invite_body">%1$s wants to start a separate GGL relationship with you! Accept to share private ❤️ &amp; streaks.</string>
-    <string name="incoming_pair_accept_title">PARTNER PAIRED</string>
-    <string name="incoming_pair_accept_body">%1$s accepted your relationship link!</string>
+    <string name="msg_pair_confirmed">✅ Linked with %1$s! Shared missions &amp; streak are active.</string>
+    <string name="incoming_pair_invite_title">GGL GAME INVITE</string>
+    <string name="incoming_pair_invite_body">%1$s invited you to play GGL together! Accept to start your shared missions and streak.</string>
+    <string name="incoming_pair_accept_title">LINK CONFIRMED</string>
+    <string name="incoming_pair_accept_body">%1$s joined your GGL invite!</string>
     <string name="incoming_jewelry_gift_title">JEWELRY MILESTONE GIFT</string>
     <string name="incoming_jewelry_gift_body">%1$s gifted you: %2$s!</string>
-    <string name="sms_pair_invite_body">Start our private GGL relationship! Zero servers, our own ❤️ &amp; streak. Open in GGL: %1$s</string>
-    <string name="sms_pair_accept_body">I accepted our GGL relationship, %1$s! Tap to confirm pairing: %2$s</string>
+    <string name="sms_pair_invite_body">Let’s play Go Get Love (GGL) together! Open the invite in the app: %1$s</string>
+    <string name="sms_pair_accept_body">I joined your GGL invite, %1$s! Tap to confirm: %2$s</string>
     <string name="sms_jewelry_gift_body">GGL Milestone Jewelry from %1$s: %2$s! Claim in GGL: %3$s</string>
 
     <string name="jewelry_section_title">💎 COUPLE JEWELRY BOUTIQUE</string>
@@ -589,7 +589,7 @@
     <string name="info_loyalty_title">Loyalty Bonus</string>
     <string name="info_prices_title">Gift Pricing</string>
     <string name="currency_compact_label">%1$d 💰</string>
-    <string name="price_compact_rule">10 💰 / 1 € • +1 ❤️ each</string>
+    <string name="price_compact_rule">10 💰 • +1 ❤️ each</string>
     <string name="rel_loyalty_short_on">💎 Loyalty Bonus</string>
     <string name="rel_loyalty_short_off">Multiple bonds</string>
     <string name="family_badge_short">🏡 Family Bond</string>
@@ -597,4 +597,24 @@
     <string name="rel_kind_gay">🌈 Gay</string>
     <string name="rel_kind_bromance">🍻 Bromance</string>
     <string name="btn_ok">OK</string>
+
+    <!-- Coin-First Dialog & 6-Tab Navigation -->
+    <string name="insufficient_coins_title">NOT ENOUGH COINS</string>
+    <string name="insufficient_coins_body">You need %1$d 💰 for %2$s (you have %3$d 💰, short by %4$d 💰).</string>
+    <string name="btn_earn_coins_solo">Earn +1 💰 (Self-Improvement)</string>
+    <string name="btn_buy_coins_pack">Buy +%1$d 💰 (%2$d €)</string>
+    <string name="item_streak_restore">Streak Restore</string>
+    <string name="nav_relationship">Bond</string>
+    <string name="nav_self">Self</string>
+    <string name="subtab_missions">Missions</string>
+    <string name="subtab_gifts">Gifts</string>
+    <string name="subtab_pints">Pints</string>
+    <string name="self_screen_title">SELF IMPROVEMENT</string>
+    <string name="self_info_body">Complete daily Solo challenges &amp; workouts to grow your stats and earn +1 💰 currency per mission.</string>
+    <string name="stat_coins_label">Coins</string>
+    <string name="stat_solo_done_label">Solo Done</string>
+    <string name="stat_total_hearts_label">Total ❤️</string>
+    <string name="stat_achievements_label">Badges</string>
+    <string name="family_step_toggle_label">Step-parent (Stepdad / Stepmom)</string>
+    <string name="rel_loyalty_loss_warning">⚠️ You already have a Girl/Guy relationship. Starting another one removes your Loyalty Bonus (+1 ❤️ / 3 missions).</string>
 </resources>

@@ -103,7 +103,7 @@
     <string name="flowers_locked_desc_completed">Suorita vielä %1$d keikka(a) (%2$d/5) avataksesi digikukkien oston.</string>
     <string name="flowers_locked_desc_given">Tarvitset vielä %1$d vahvistettua annettua keikkaa (%2$d/5) avataksesi oston.</string>
     <string name="flowers_daily_counter">Kukkaostot tänään: %1$d/3</string>
-    <string name="flowers_quantity_label">Kukkien määrä (1 € / kpl)</string>
+    <string name="flowers_quantity_label">Kukkien määrä (10 💰 / kpl)</string>
     <string name="flowers_note_label">Tervehdys (valinnainen)</string>
     <string name="flowers_note_hint">Kiitos tästä päivästä!</string>
     <string name="flowers_buy_gift_btn">Osta %1$d kukka(a) (%1$d €) &amp; jaa</string>
@@ -267,7 +267,7 @@
     <string name="pints_locked_title">HANAT LUKITTU</string>
     <string name="pints_locked_desc">Suorita vielä %1$d keikka(a)/jumppaa (%2$d/5) avataksesi digituopit.</string>
     <string name="pints_daily_counter">Tuoppitilaukset tänään: %1$d/3</string>
-    <string name="pints_quantity_label">Tuoppien määrä (1 € / kpl)</string>
+    <string name="pints_quantity_label">Tuoppien määrä (10 💰 / kpl)</string>
     <string name="pints_buy_gift_btn">Osta %1$d tuoppi(a) (%1$d €) &amp; kilistä</string>
     <string name="pints_request_btn">Pyydä %1$d tuoppi(a) (WhatsApp / SMS)</string>
     <string name="pints_history_title">KIPPIS-ARKISTO</string>
@@ -428,8 +428,8 @@
     <string name="create_solo_reward_note">Solo-palkinto: +1 💰 valuutta suorituksesta</string>
     <string name="mission_passed_currency_reward">+1 💰 valuutta ansaittu!</string>
     <string name="mission_passed_loyalty_reward">+%1$d ❤️ (Uskollisuusbonus!)</string>
-    <string name="flowers_price_rule">10 💰 (tai 1 €) / kukka • +1 ❤️ tälle suhteelle • Max 3 ostoa/pv</string>
-    <string name="pints_price_rule">10 💰 (tai 1 €) / tuoppi • +1 ❤️ tälle parille • Max 3 ostoa/pv</string>
+    <string name="flowers_price_rule">10 💰 / kukka • +1 ❤️ tälle suhteelle • Max 3 ostoa/pv</string>
+    <string name="pints_price_rule">10 💰 / tuoppi • +1 ❤️ tälle parille • Max 3 ostoa/pv</string>
     <string name="flowers_buy_coins_btn">Lähetä %1$d kukka(a) (%2$d 💰)</string>
     <string name="flowers_buy_self_coins_btn">Osta %1$d kukka(a) (%2$d 💰)</string>
     <string name="pints_buy_coins_btn">Kilistä %1$d tuoppi(a) (%2$d 💰)</string>
@@ -485,15 +485,15 @@
     <string name="rel_streak_restore_euro">Palauta (1 €)</string>
     <string name="msg_streak_restored">🔥 Streak palautettu!</string>
     <string name="msg_need_relationship">Luo tai valitse ensin parisuhde kerätäksesi sydämiä ja koruja.</string>
-    <string name="msg_pair_confirmed">💑 Paritettu pelaajan %1$s kanssa! Suhteen omat ❤️ &amp; streak aktivoitu.</string>
-    <string name="incoming_pair_invite_title">PARISUHDEKUTSU</string>
-    <string name="incoming_pair_invite_body">%1$s kutsuu sinut aloittamaan oman GGL-suhteen! Hyväksymällä teille tallentuu erilliset ❤️ ja streak.</string>
-    <string name="incoming_pair_accept_title">PARISUHDE VAHVISTETTU</string>
-    <string name="incoming_pair_accept_body">%1$s hyväksyi parisuhdelinkkisi!</string>
+    <string name="msg_pair_confirmed">✅ Yhdistetty pelaajan %1$s kanssa! Yhteiset keikat &amp; streak aktivoitu.</string>
+    <string name="incoming_pair_invite_title">GGL-PELIKUTSU</string>
+    <string name="incoming_pair_invite_body">%1$s kutsuu sinut pelaamaan yhdessä GGL:ää! Hyväksymällä teille avautuu yhteinen putki ja keikat.</string>
+    <string name="incoming_pair_accept_title">YHTEYS VAHVISTETTU</string>
+    <string name="incoming_pair_accept_body">%1$s liittyi mukaan GGL-kutsuusi!</string>
     <string name="incoming_jewelry_gift_title">MERKKIPÄIVÄKORU</string>
     <string name="incoming_jewelry_gift_body">%1$s lahjoitti sinulle korun: %2$s!</string>
-    <string name="sms_pair_invite_body">Aloitetaan oma GGL-parisuhde! Ei palvelimia, täysin omat ❤️ ja 48h streak. Avaa GGL:ssä: %1$s</string>
-    <string name="sms_pair_accept_body">Hyväksyin GGL-parisuhdekutsusi, %1$s! Vahvista avaamalla: %2$s</string>
+    <string name="sms_pair_invite_body">Aloitetaan pelaamaan yhdessä Go Get Lovea (GGL)! Avaa kutsu sovelluksessa: %1$s</string>
+    <string name="sms_pair_accept_body">Liityin mukaan GGL:ään, %1$s! Vahvista avaamalla: %2$s</string>
     <string name="sms_jewelry_gift_body">GGL-merkkipäiväkoru pelaajalta %1$s: %2$s! Lunasta GGL:ssä: %3$s</string>
 
     <string name="jewelry_section_title">💎 PARISUHTEEN KORUKAUPPA</string>
@@ -588,7 +588,7 @@
     <string name="info_loyalty_title">Uskollisuusbonus</string>
     <string name="info_prices_title">Lahjahinnasto</string>
     <string name="currency_compact_label">%1$d 💰</string>
-    <string name="price_compact_rule">10 💰 / 1 € • +1 ❤️ / kpl</string>
+    <string name="price_compact_rule">10 💰 • +1 ❤️ / kpl</string>
     <string name="rel_loyalty_short_on">💎 Uskollisuusbonus</string>
     <string name="rel_loyalty_short_off">Useita suhteita</string>
     <string name="family_badge_short">🏡 Perheside</string>
@@ -596,4 +596,24 @@
     <string name="rel_kind_gay">🌈 Gay</string>
     <string name="rel_kind_bromance">🍻 Bromance</string>
     <string name="btn_ok">OK</string>
+
+    <!-- Kolikkoputki-ilmoitus & 6-välilehden alavalikko -->
+    <string name="insufficient_coins_title">KOLIKOT EIVÄT RIITÄ</string>
+    <string name="insufficient_coins_body">Tarvitset %1$d 💰 kohteeseen %2$s (sinulla on %3$d 💰, puuttuu %4$d 💰).</string>
+    <string name="btn_earn_coins_solo">Ansaitse +1 💰 (Kehitys)</string>
+    <string name="btn_buy_coins_pack">Osta +%1$d 💰 (%2$d €)</string>
+    <string name="item_streak_restore">Streakin palautus</string>
+    <string name="nav_relationship">Suhde</string>
+    <string name="nav_self">Kehitys</string>
+    <string name="subtab_missions">Keikat</string>
+    <string name="subtab_gifts">Lahjat</string>
+    <string name="subtab_pints">Tuopit</string>
+    <string name="self_screen_title">OMA KEHITYS</string>
+    <string name="self_info_body">Suorita päivän Solo-haasteita ja treenejä kasvattaaksesi omia statsejasi ja ansaitaksesi +1 💰 jokaisesta keikasta.</string>
+    <string name="stat_coins_label">Kolikot</string>
+    <string name="stat_solo_done_label">Solo tehty</string>
+    <string name="stat_total_hearts_label">Yhteensä ❤️</string>
+    <string name="stat_achievements_label">Saavutukset</string>
+    <string name="family_step_toggle_label">Varavanhempi (Stepdad / Stepmom)</string>
+    <string name="rel_loyalty_loss_warning">⚠️ Sinulla on jo Girl/Guy-suhde. Useamman Girl/Guy-suhteen aloittaminen poistaa uskollisuusbonuksen (+1 ❤️ / 3 keikkaa).</string>
 </resources>

@@ -85,6 +85,12 @@ data class JewelryRevealModal(
     val giftShareText: String?
 )
 
+data class InsufficientCoinsModal(
+    val requiredCoins: Int,
+    val currentCoins: Int,
+    val itemLabel: String
+)
+
 data class GglUiState(
     val progress: PlayerProgress = PlayerProgress(),
     val missions: List<MissionEntity> = emptyList(),
@@ -97,6 +103,7 @@ data class GglUiState(
     val missionPassedModal: MissionPassedModal? = null,
     val bouquetRevealModal: BouquetRevealModal? = null,
     val jewelryRevealModal: JewelryRevealModal? = null,
+    val insufficientCoinsModal: InsufficientCoinsModal? = null,
     val gpsFeedback: GpsVerificationFeedback? = null,
     val prefillFlowerQty: Int? = null,
     val showDailyLimitDialog: Boolean = false,
@@ -122,6 +129,7 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
     private val missionPassedModal = MutableStateFlow<MissionPassedModal?>(null)
     private val bouquetRevealModal = MutableStateFlow<BouquetRevealModal?>(null)
     private val jewelryRevealModal = MutableStateFlow<JewelryRevealModal?>(null)
+    private val insufficientCoinsModal = MutableStateFlow<InsufficientCoinsModal?>(null)
     private val gpsFeedback = MutableStateFlow<GpsVerificationFeedback?>(null)
     private val prefillFlowerQty = MutableStateFlow<Int?>(null)
     private val showDailyLimitDialog = MutableStateFlow(false)
@@ -185,6 +193,8 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         state.copy(bouquetRevealModal = bouquet)
     }.combine(jewelryRevealModal) { state, jewelry ->
         state.copy(jewelryRevealModal = jewelry)
+    }.combine(insufficientCoinsModal) { state, insuff ->
+        state.copy(insufficientCoinsModal = insuff)
     }.combine(gpsFeedback) { state, gps ->
         state.copy(gpsFeedback = gps)
     }.combine(prefillFlowerQty) { state, prefill ->
@@ -890,8 +900,10 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
             val rel = current.relationships.firstOrNull { it.id == relId } ?: return@launch
             if (rel.brokenStreakDays <= 0) return@launch
             if (current.currencyBalance < GameRules.STREAK_RESTORE_CURRENCY_COST) {
-                _toastMessages.emit(
-                    app.getString(R.string.msg_not_enough_currency, GameRules.STREAK_RESTORE_CURRENCY_COST)
+                insufficientCoinsModal.value = InsufficientCoinsModal(
+                    requiredCoins = GameRules.STREAK_RESTORE_CURRENCY_COST,
+                    currentCoins = current.currencyBalance,
+                    itemLabel = app.getString(R.string.item_streak_restore)
                 )
                 return@launch
             }
@@ -916,8 +928,13 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         billing.launchStreakRestorePurchase(currentActivityProvider())
     }
 
-    fun buyCurrencyPack10() {
-        billing.launchCurrencyPackPurchase(currentActivityProvider())
+    fun dismissInsufficientCoinsModal() {
+        insufficientCoinsModal.value = null
+    }
+
+    fun buyCurrencyPack10(packs: Int = 1) {
+        insufficientCoinsModal.value = null
+        billing.launchCurrencyPackPurchase(currentActivityProvider(), packs)
     }
 
     fun buyJewelry(tier: JewelryTier, note: String) {
@@ -927,8 +944,17 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                 _toastMessages.emit(app.getString(R.string.msg_need_relationship))
                 return@launch
             }
-            if (!GameRules.canBuyJewelry(rel, tier, current.currencyBalance)) {
-                _toastMessages.emit(app.getString(R.string.msg_not_enough_currency, tier.currencyCost))
+            if (tier in rel.ownedJewelry ||
+                maxOf(rel.currentStreakDays, rel.bestStreakDays) < tier.streakDaysRequired
+            ) {
+                return@launch
+            }
+            if (current.currencyBalance < tier.currencyCost) {
+                insufficientCoinsModal.value = InsufficientCoinsModal(
+                    requiredCoins = tier.currencyCost,
+                    currentCoins = current.currencyBalance,
+                    itemLabel = app.getString(tier.titleRes)
+                )
                 return@launch
             }
             val cleanNote = note.trim()
@@ -1015,7 +1041,14 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
             if (!unlocked || !GameRules.canBuyFlowersToday(current.flowerPurchasesToday)) return@launch
             val cost = GameRules.currencyCostForGifts(quantity)
             if (!GameRules.canBuyWithCoins(current.currencyBalance, quantity)) {
-                _toastMessages.emit(app.getString(R.string.msg_not_enough_currency, cost))
+                val itemName = app.getString(
+                    if (giftKind == GiftKind.PINT) R.string.subtab_pints else R.string.subtab_gifts
+                )
+                insufficientCoinsModal.value = InsufficientCoinsModal(
+                    requiredCoins = cost,
+                    currentCoins = current.currencyBalance,
+                    itemLabel = "$quantity × $itemName"
+                )
                 return@launch
             }
             val orderId = "coin_${UUID.randomUUID().toString().take(8)}"
@@ -1044,14 +1077,15 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                 when (outcome.actionKind) {
                     BillingActionKind.CURRENCY_PACK_10 -> {
                         val current = prefsRepo.getSnapshot()
+                        val addedCoins = outcome.quantity.coerceAtLeast(1) * GameRules.CURRENCY_PACK_SIZE
                         val updated = prefsRepo.updateProgress { p ->
                             p.copy(
-                                currencyBalance = p.currencyBalance + GameRules.CURRENCY_PACK_SIZE,
-                                totalCurrencyEarned = p.totalCurrencyEarned + GameRules.CURRENCY_PACK_SIZE
+                                currencyBalance = p.currencyBalance + addedCoins,
+                                totalCurrencyEarned = p.totalCurrencyEarned + addedCoins
                             )
                         }
                         soundManager.playTap()
-                        _toastMessages.emit(app.getString(R.string.msg_currency_pack_added, GameRules.CURRENCY_PACK_SIZE))
+                        _toastMessages.emit(app.getString(R.string.msg_currency_pack_added, addedCoins))
                         evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
                     }
                     BillingActionKind.STREAK_RESTORE -> {

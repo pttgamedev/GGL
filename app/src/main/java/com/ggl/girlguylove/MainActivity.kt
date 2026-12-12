@@ -32,9 +32,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.SportsBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -68,14 +68,16 @@ import com.ggl.girlguylove.ui.GglViewModel
 import com.ggl.girlguylove.ui.components.BouquetRevealDialog
 import com.ggl.girlguylove.ui.components.DailyLimitDialog
 import com.ggl.girlguylove.ui.components.IncomingDeepLinkDialog
+import com.ggl.girlguylove.ui.components.InsufficientCoinsDialog
 import com.ggl.girlguylove.ui.components.JewelryRevealDialog
 import com.ggl.girlguylove.ui.components.MissionPassedDialog
 import com.ggl.girlguylove.ui.screens.CreateMissionScreen
 import com.ggl.girlguylove.ui.screens.FlowersScreen
 import com.ggl.girlguylove.ui.screens.LeaderboardScreen
-import com.ggl.girlguylove.ui.screens.MissionsScreen
 import com.ggl.girlguylove.ui.screens.OnboardingScreen
 import com.ggl.girlguylove.ui.screens.RadioScreen
+import com.ggl.girlguylove.ui.screens.RelationshipSubTab
+import com.ggl.girlguylove.ui.screens.SelfImprovementScreen
 import com.ggl.girlguylove.ui.screens.SettingsScreen
 import com.ggl.girlguylove.ui.screens.SoloMissionLockScreen
 import com.ggl.girlguylove.ui.screens.ViceIntroScreen
@@ -85,8 +87,8 @@ import kotlinx.coroutines.launch
 
 private enum class GglTab {
     INTRO,
-    MISSIONS,
-    FLOWERS,
+    RELATIONSHIP,
+    SELF,
     RADIO,
     LEADERBOARD,
     SETTINGS
@@ -157,6 +159,7 @@ private fun GglRootApp(
     val scope = rememberCoroutineScope()
 
     var currentTab by rememberSaveable { mutableStateOf(GglTab.INTRO) }
+    var relationshipSubTab by rememberSaveable { mutableStateOf(RelationshipSubTab.MISSIONS) }
     var createMode by remember { mutableStateOf(CreateMissionMode.NONE) }
     var openCreateRelOnFlowers by remember { mutableStateOf(false) }
     var prefillPartnerIdea by remember { mutableStateOf<PartnerMissionTemplate?>(null) }
@@ -224,7 +227,8 @@ private fun GglRootApp(
     LaunchedEffect(Unit) {
         viewModel.navigateToFlowersEvent.collect {
             createMode = CreateMissionMode.NONE
-            currentTab = GglTab.FLOWERS
+            relationshipSubTab = RelationshipSubTab.GIFTS
+            currentTab = GglTab.RELATIONSHIP
         }
     }
 
@@ -301,16 +305,11 @@ private fun GglRootApp(
             Scaffold(
                 containerColor = palette.background,
                 bottomBar = {
-                    val secondTabLabel = when {
-                        isBromance -> R.string.nav_pints
-                        uiState.progress.role == UserRole.SINGLE -> R.string.nav_flowers_solo
-                        else -> R.string.nav_flowers
-                    }
                     val secondTabIcon = if (isBromance) Icons.Default.SportsBar else Icons.Default.Favorite
                     val items = listOf(
                         NavItem(GglTab.INTRO, R.string.nav_intro, Icons.Default.AutoAwesome, false),
-                        NavItem(GglTab.MISSIONS, R.string.nav_missions, Icons.Default.Flag, false),
-                        NavItem(GglTab.FLOWERS, secondTabLabel, secondTabIcon, false),
+                        NavItem(GglTab.RELATIONSHIP, R.string.nav_relationship, secondTabIcon, false),
+                        NavItem(GglTab.SELF, R.string.nav_self, Icons.Default.SelfImprovement, false),
                         NavItem(GglTab.RADIO, R.string.nav_radio, Icons.Default.Radio, radioIsOn),
                         NavItem(GglTab.LEADERBOARD, R.string.nav_leaderboard, Icons.Default.EmojiEvents, false),
                         NavItem(GglTab.SETTINGS, R.string.nav_settings, Icons.Default.Person, false)
@@ -337,7 +336,11 @@ private fun GglRootApp(
                             isFirstTimePlayer = isFirstTime,
                             onGoToMissions = {
                                 app.soundManager.playTap()
-                                currentTab = GglTab.MISSIONS
+                                currentTab = if (uiState.progress.role == UserRole.SINGLE) {
+                                    GglTab.SELF
+                                } else {
+                                    GglTab.RELATIONSHIP
+                                }
                             },
                             onOpenRadio = {
                                 app.soundManager.playTap()
@@ -345,18 +348,32 @@ private fun GglRootApp(
                             }
                         )
 
-                        GglTab.MISSIONS -> MissionsScreen(
+                        GglTab.RELATIONSHIP -> FlowersScreen(
                             uiState = uiState,
+                            selectedSubTab = relationshipSubTab,
+                            onSelectSubTab = { relationshipSubTab = it },
+                            onCreateRelationship = { partnerName, kind, famRole, targetMode ->
+                                viewModel.createRelationshipAndInvite(partnerName, kind, famRole, targetMode)
+                            },
+                            onSelectRelationship = { viewModel.selectActiveRelationship(it) },
+                            onPickRelationshipAvatar = { relId ->
+                                pendingAvatarRelId = relId
+                                photoPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                            onRestoreStreakCoins = { viewModel.restoreStreakWithCurrency(it) },
+                            onBuyJewelry = { tier, note -> viewModel.buyJewelry(tier, note) },
+                            onBuyGiftWithCoins = { qty, note, kind, isSelf ->
+                                viewModel.buyDigitalGiftWithCoins(qty, note, kind, isSelf)
+                            },
+                            onRequestGift = { qty, note, kind ->
+                                viewModel.requestDigitalGiftBySms(qty, note, kind)
+                            },
                             onCreatePartnerMission = {
                                 prefillPartnerIdea = null
                                 createMode = CreateMissionMode.PARTNER
                             },
-                            onCreateCustomSoloMission = {
-                                prefillPartnerIdea = null
-                                createMode = CreateMissionMode.SOLO
-                            },
-                            onShuffleSolo = { viewModel.shuffleSoloSuggestions() },
-                            onAcceptSoloTemplate = { viewModel.acceptSoloTemplate(it) },
                             onShufflePartnerIdeas = { viewModel.shufflePartnerIdeas() },
                             onSendPartnerIdeaNow = { viewModel.sendPartnerTemplateNow(it) },
                             onCustomizePartnerIdea = { idea ->
@@ -364,6 +381,35 @@ private fun GglRootApp(
                                 createMode = CreateMissionMode.PARTNER
                             },
                             onShuffleFamilyIdeas = { viewModel.shuffleFamilyIdeas() },
+                            onShuffleWorkouts = { viewModel.shuffleWorkouts() },
+                            onChallengeBroWorkout = { viewModel.challengeBroWithWorkout(it) },
+                            onAcceptWorkoutSolo = { viewModel.acceptWorkoutTemplate(it) },
+                            onVerifyGps = { mission: MissionEntity ->
+                                runWithLocationPermission { viewModel.verifyGpsForMission(mission) }
+                            },
+                            onNavigate = { viewModel.openNavigation(it) },
+                            onCompleteMission = { mission ->
+                                if (mission.targetLat != null && mission.targetLng != null) {
+                                    runWithLocationPermission { viewModel.completeMission(mission) }
+                                } else {
+                                    viewModel.completeMission(mission)
+                                }
+                            },
+                            onResendSms = { viewModel.shareExistingMissionSms(it) },
+                            onResendAckSms = { viewModel.shareExistingAckSms(it) },
+                            onOpenDailyLimitDialog = { viewModel.openDailyLimitDialog() },
+                            autoOpenCreateDialog = openCreateRelOnFlowers,
+                            onConsumedAutoOpenCreate = { openCreateRelOnFlowers = false }
+                        )
+
+                        GglTab.SELF -> SelfImprovementScreen(
+                            uiState = uiState,
+                            onCreateCustomSoloMission = {
+                                prefillPartnerIdea = null
+                                createMode = CreateMissionMode.SOLO
+                            },
+                            onShuffleSolo = { viewModel.shuffleSoloSuggestions() },
+                            onAcceptSoloTemplate = { viewModel.acceptSoloTemplate(it) },
                             onShuffleWorkouts = { viewModel.shuffleWorkouts() },
                             onAcceptWorkoutTemplate = { viewModel.acceptWorkoutTemplate(it) },
                             onChallengeBroWorkout = { viewModel.challengeBroWithWorkout(it) },
@@ -380,42 +426,7 @@ private fun GglRootApp(
                             },
                             onResendSms = { viewModel.shareExistingMissionSms(it) },
                             onResendAckSms = { viewModel.shareExistingAckSms(it) },
-                            onOpenDailyLimitDialog = { viewModel.openDailyLimitDialog() },
-                            onOpenRelationshipTab = {
-                                if (uiState.progress.activeRelationship() == null) {
-                                    openCreateRelOnFlowers = true
-                                }
-                                currentTab = GglTab.FLOWERS
-                            }
-                        )
-
-                        GglTab.FLOWERS -> FlowersScreen(
-                            uiState = uiState,
-                            onCreateRelationship = { partnerName, kind, famRole, targetMode ->
-                                viewModel.createRelationshipAndInvite(partnerName, kind, famRole, targetMode)
-                            },
-                            onSelectRelationship = { viewModel.selectActiveRelationship(it) },
-                            onPickRelationshipAvatar = { relId ->
-                                pendingAvatarRelId = relId
-                                photoPickerLauncher.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                )
-                            },
-                            onRestoreStreakCoins = { viewModel.restoreStreakWithCurrency(it) },
-                            onRestoreStreakEuro = { viewModel.restoreStreakWithEuro(it) },
-                            onBuyJewelry = { tier, note -> viewModel.buyJewelry(tier, note) },
-                            onBuyGift = { qty, note, kind, isSelf ->
-                                viewModel.buyDigitalGift(qty, note, kind, isSelf)
-                            },
-                            onBuyGiftWithCoins = { qty, note, kind, isSelf ->
-                                viewModel.buyDigitalGiftWithCoins(qty, note, kind, isSelf)
-                            },
-                            onRequestGift = { qty, note, kind ->
-                                viewModel.requestDigitalGiftBySms(qty, note, kind)
-                            },
-                            onBuyOptionalCurrencyPack = { viewModel.buyCurrencyPack10() },
-                            autoOpenCreateDialog = openCreateRelOnFlowers,
-                            onConsumedAutoOpenCreate = { openCreateRelOnFlowers = false }
+                            onOpenDailyLimitDialog = { viewModel.openDailyLimitDialog() }
                         )
 
                         GglTab.RADIO -> RadioScreen(
@@ -440,7 +451,7 @@ private fun GglRootApp(
                                 if (appLanguage != prevLang) {
                                     activity.recreate()
                                 } else {
-                                    currentTab = GglTab.MISSIONS
+                                    currentTab = GglTab.RELATIONSHIP
                                 }
                             },
                             onInviteFriend = { viewModel.inviteFriendBySms() }
@@ -448,6 +459,20 @@ private fun GglRootApp(
                     }
                 }
             }
+        }
+
+        uiState.insufficientCoinsModal?.let { modal ->
+            InsufficientCoinsDialog(
+                modal = modal,
+                onEarnSolo = {
+                    viewModel.dismissInsufficientCoinsModal()
+                    currentTab = GglTab.SELF
+                },
+                onBuyCoinPacks = { packs ->
+                    viewModel.buyCurrencyPack10(packs)
+                },
+                onDismiss = { viewModel.dismissInsufficientCoinsModal() }
+            )
         }
 
         uiState.incomingPayload?.let { payload ->

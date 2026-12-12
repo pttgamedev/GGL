@@ -482,7 +482,7 @@ fun MissionsScreen(
 }
 
 @Composable
-private fun PartnerIdeaCard(
+internal fun PartnerIdeaCard(
     template: PartnerMissionTemplate,
     onSendNow: () -> Unit,
     onCustomize: () -> Unit
@@ -521,7 +521,7 @@ private fun PartnerIdeaCard(
 }
 
 @Composable
-private fun WorkoutTimerCard() {
+internal fun WorkoutTimerCard() {
     val palette = LocalGglPalette.current
     var presetSeconds by remember { mutableIntStateOf(90) }
     var remainingSeconds by remember { mutableIntStateOf(90) }
@@ -595,7 +595,7 @@ private fun WorkoutTimerCard() {
 }
 
 @Composable
-private fun WorkoutChallengeCard(
+internal fun WorkoutChallengeCard(
     template: WorkoutMissionTemplate,
     onAcceptSolo: () -> Unit,
     onChallengeBro: () -> Unit
@@ -710,7 +710,7 @@ fun TopHudHeader(
 }
 
 @Composable
-private fun SoloCurrencyBannerCard(currencyBalance: Int) {
+internal fun SoloCurrencyBannerCard(currencyBalance: Int) {
     val palette = LocalGglPalette.current
     val progressToNextGift = (currencyBalance % GameRules.CURRENCY_PER_GIFT_UNIT).toFloat() /
         GameRules.CURRENCY_PER_GIFT_UNIT.toFloat()
@@ -731,7 +731,7 @@ private fun SoloCurrencyBannerCard(currencyBalance: Int) {
 }
 
 @Composable
-private fun FlowerUnlockCard(
+internal fun FlowerUnlockCard(
     role: UserRole,
     current: Int,
     target: Int,
@@ -767,7 +767,7 @@ private fun FlowerUnlockCard(
 }
 
 @Composable
-private fun ActiveMissionCard(
+internal fun ActiveMissionCard(
     mission: MissionEntity,
     canCompleteToday: Boolean,
     gpsFeedback: GpsVerificationFeedback?,
@@ -887,7 +887,7 @@ private fun ActiveMissionCard(
 }
 
 @Composable
-private fun SoloSuggestionCard(
+internal fun SoloSuggestionCard(
     template: SoloMissionTemplate,
     onAccept: () -> Unit
 ) {
@@ -920,7 +920,7 @@ private fun SoloSuggestionCard(
 }
 
 @Composable
-private fun HistoryMissionCard(
+internal fun HistoryMissionCard(
     mission: MissionEntity,
     onResendAckSms: () -> Unit
 ) {

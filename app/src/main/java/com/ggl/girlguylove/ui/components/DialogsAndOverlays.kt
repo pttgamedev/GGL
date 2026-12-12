@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +42,7 @@ import com.ggl.girlguylove.domain.RelationshipKind
 import com.ggl.girlguylove.domain.ThemeChoice
 import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.ui.BouquetRevealModal
+import com.ggl.girlguylove.ui.InsufficientCoinsModal
 import com.ggl.girlguylove.ui.JewelryRevealModal
 import com.ggl.girlguylove.ui.MissionPassedModal
 import com.ggl.girlguylove.ui.theme.GglPalettes
@@ -579,4 +583,71 @@ private fun roleShortDesc(role: UserRole): String = when (role) {
     UserRole.SINGLE -> stringResource(R.string.role_single_desc)
     UserRole.BROMANCE -> stringResource(R.string.role_bromance_desc)
     UserRole.FAMILY -> stringResource(R.string.role_family_desc)
+}
+
+@Composable
+fun InsufficientCoinsDialog(
+    modal: InsufficientCoinsModal,
+    onEarnSolo: () -> Unit,
+    onBuyCoinPacks: (packs: Int) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalGglPalette.current
+    val missing = (modal.requiredCoins - modal.currentCoins).coerceAtLeast(1)
+    val packsNeeded = ((missing + GameRules.CURRENCY_PACK_SIZE - 1) / GameRules.CURRENCY_PACK_SIZE)
+        .coerceAtLeast(1)
+    val packCoins = packsNeeded * GameRules.CURRENCY_PACK_SIZE
+
+    Dialog(onDismissRequest = onDismiss) {
+        VicePopCard(
+            headerTitle = "💰 " + stringResource(R.string.insufficient_coins_title),
+            headerBadge = "${modal.currentCoins}/${modal.requiredCoins} 💰",
+            headerBrush = palette.coinBannerBrush,
+            accentColor = palette.goldAccent,
+            cornerRadius = 22.dp
+        ) {
+            Text(
+                text = stringResource(
+                    R.string.insufficient_coins_body,
+                    modal.requiredCoins,
+                    modal.itemLabel,
+                    modal.currentCoins,
+                    missing
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                color = palette.textPrimary
+            )
+            VicePopOutlinedButton(
+                text = stringResource(R.string.btn_earn_coins_solo),
+                leadingIcon = Icons.Default.SelfImprovement,
+                onClick = onEarnSolo,
+                borderColor = palette.secondary,
+                modifier = Modifier.fillMaxWidth()
+            )
+            VicePopButton(
+                text = stringResource(R.string.btn_buy_coins_pack, packCoins, packsNeeded),
+                leadingIcon = Icons.Default.ShoppingCart,
+                onClick = { onBuyCoinPacks(packsNeeded) },
+                brush = palette.coinBannerBrush,
+                modifier = Modifier.fillMaxWidth()
+            )
+            if (packsNeeded > 1) {
+                VicePopOutlinedButton(
+                    text = stringResource(R.string.btn_buy_coins_pack, GameRules.CURRENCY_PACK_SIZE, 1),
+                    leadingIcon = Icons.Default.ShoppingCart,
+                    onClick = { onBuyCoinPacks(1) },
+                    borderColor = palette.goldAccent,
+                    textColor = palette.goldAccent,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            VicePopOutlinedButton(
+                text = stringResource(R.string.btn_close),
+                onClick = onDismiss,
+                borderColor = palette.textMuted,
+                textColor = palette.textPrimary,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
 }
