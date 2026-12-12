@@ -57,10 +57,8 @@ fun OnboardingScreen(
     onComplete: (String, UserRole, Set<UserRole>) -> Unit
 ) {
     var displayName by remember { mutableStateOf(if (initialName == "Player") "" else initialName) }
-    var selectedRole by remember {
-        mutableStateOf(if (initialRole == UserRole.GIRL || initialRole == UserRole.GUY) initialRole else UserRole.GUY)
-    }
-    val previewPalette = GglPalettes.resolve(selectedRole, ThemeChoice.AUTO)
+    var selectedRole by remember { mutableStateOf<UserRole?>(null) }
+    val previewPalette = selectedRole?.let { GglPalettes.resolve(it, ThemeChoice.AUTO) } ?: GglPalettes.NeonSunset
 
     CompositionLocalProvider(LocalGglPalette provides previewPalette) {
         TropicalTwilightBackdrop {
@@ -131,8 +129,13 @@ fun OnboardingScreen(
 
                 Spacer(Modifier.height(4.dp))
                 VicePopButton(
-                    text = stringResource(R.string.onboarding_start_btn),
-                    onClick = { onComplete(displayName, selectedRole, emptySet()) },
+                    text = if (selectedRole != null) {
+                        stringResource(R.string.onboarding_start_btn)
+                    } else {
+                        stringResource(R.string.onboarding_choose_role_prompt)
+                    },
+                    onClick = { selectedRole?.let { onComplete(displayName, it, emptySet()) } },
+                    enabled = selectedRole != null,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

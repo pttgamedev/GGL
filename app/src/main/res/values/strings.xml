@@ -529,31 +529,31 @@
     <string name="ach_currency_tycoon_title">Vice Tycoon</string>
     <string name="ach_currency_tycoon_desc">Earn 100 💰 total currency from Solo missions.</string>
 
-    <!-- Family Mode: Parent-Child & Stepdad/Stepmom -->
+    <!-- Family Mode: Adult Kids & Stepdad/Stepmom -->
     <string name="mission_passed_loyalty_bonus">Loyalty Bonus! (+1 extra ❤️)</string>
-    <string name="role_family">Family (Parent–Child &amp; Stepdad/Mom)</string>
-    <string name="role_family_desc">Family chores, favors &amp; kind missions for Parent–Child or Stepdad/Mom.</string>
+    <string name="role_family">Family (Adult Kids &amp; Stepdad/Mom)</string>
+    <string name="role_family_desc">Family favors, errands &amp; appreciation missions for Adult Kids, Parents, or Stepdad/Mom.</string>
     <string name="family_hub_title">FAMILY BONDS &amp; GIFTS</string>
-    <string name="family_streak_note">🏡 Family Bond active — share appreciation, chores &amp; streaks.</string>
+    <string name="family_streak_note">🏡 Family Bond active — share appreciation, favors &amp; streaks.</string>
     <string name="flowers_locked_desc_family">Complete or confirm %1$d more family missions (%2$d/5) to unlock digital thank-you flowers.</string>
     <string name="rel_kind_section_label">Relationship Type</string>
-    <string name="rel_kind_parent_child">👨‍👧 Parent–Child</string>
+    <string name="rel_kind_parent_child">👨‍👧 Parent–Adult Kid</string>
     <string name="rel_kind_stepparent">🏡 Stepdad/Mom</string>
     <string name="family_role_section_label">Your Role</string>
     <string name="family_role_parent">Parent</string>
-    <string name="family_role_child">Child / Teen</string>
+    <string name="family_role_child">Adult Kid</string>
     <string name="family_role_stepdad">Stepdad</string>
     <string name="family_role_stepmom">Stepmom</string>
     <string name="family_role_you_tag">You: %1$s</string>
     <string name="section_family_ideas">🏡 FAMILY MISSION IDEAS (1-TAP SEND)</string>
-    <string name="family_idea_1_title">Tidy up your room</string>
-    <string name="family_idea_1_desc">Make the bed, clear the desk and put clothes away.</string>
+    <string name="family_idea_1_title">Drop by for coffee &amp; catch-up</string>
+    <string name="family_idea_1_desc">Visit your parents or stepparent for a relaxed coffee and chat.</string>
     <string name="family_idea_2_title">Take out trash &amp; recycling</string>
     <string name="family_idea_2_desc">Empty the kitchen bins and take recycling out.</string>
-    <string name="family_idea_3_title">Finish homework first</string>
-    <string name="family_idea_3_desc">Complete today’s schoolwork or reading before screen time.</string>
-    <string name="family_idea_4_title">Empty the dishwasher</string>
-    <string name="family_idea_4_desc">Unload clean dishes and wipe the kitchen table.</string>
+    <string name="family_idea_3_title">Help with tech or phone setup</string>
+    <string name="family_idea_3_desc">Sort out an app, Wi-Fi, or phone update without sighing.</string>
+    <string name="family_idea_4_title">Help with home or yard task</string>
+    <string name="family_idea_4_desc">Lend a hand with a household fix, dishes, or yard chore.</string>
     <string name="family_idea_5_title">Help cook dinner together</string>
     <string name="family_idea_5_desc">Join in chopping veggies or setting the dinner table.</string>
     <string name="family_idea_6_title">20-min outdoor walk</string>
@@ -563,7 +563,8 @@
     <string name="family_idea_8_title">Read 20 minutes</string>
     <string name="family_idea_8_desc">Spend 20 quiet minutes reading a book of your choice.</string>
     <string name="ach_family_bond_title">Family Team</string>
-    <string name="ach_family_bond_desc">Pair your first Parent–Child or Stepdad/Mom relationship.</string>
+    <string name="ach_family_bond_desc">Pair your first Parent–Adult Kid or Stepdad/Mom relationship.</string>
     <string name="ach_bonus_hero_title">Bonus Hero</string>
     <string name="ach_bonus_hero_desc">Complete or confirm 5 missions in Family mode.</string>
+    <string name="onboarding_choose_role_prompt">Choose Female (♀) or Male (♂) first</string>
 </resources>

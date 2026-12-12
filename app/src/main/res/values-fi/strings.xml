@@ -528,31 +528,31 @@
     <string name="ach_currency_tycoon_title">Valuuttamestari</string>
     <string name="ach_currency_tycoon_desc">Ansaitse yhteensä 100 💰 Solo-keikoista.</string>
 
-    <!-- Family Mode: Lapsi-Vanhempi & Varaisä/Varaäiti (Stepdad/Mom) -->
+    <!-- Family Mode: Adult Kids & Varaisä/Varaäiti (Stepdad/Mom) -->
     <string name="mission_passed_loyalty_bonus">Uskollisuusbonus! (+1 lisä-❤️)</string>
-    <string name="role_family">Perhe (Lapsi–Vanhempi &amp; Stepdad/Mom)</string>
-    <string name="role_family_desc">Perhetehtäviä, kotitöitä &amp; kiitoksia lapsi–vanhempi tai stepdad/mom -suhteessa.</string>
+    <string name="role_family">Perhe (Adult Kids &amp; Stepdad/Mom)</string>
+    <string name="role_family_desc">Perhepalveluksia, asiointikeikkoja &amp; kiitoksia aikuisille lapsille, vanhemmille tai stepdad/mom -suhteeseen.</string>
     <string name="family_hub_title">PERHESUHTEET &amp; LAHJAT</string>
-    <string name="family_streak_note">🏡 Perheside aktiivinen — jaa kotitöitä, kannustusta &amp; streakeja.</string>
+    <string name="family_streak_note">🏡 Perheside aktiivinen — jaa palveluksia, kannustusta &amp; streakeja.</string>
     <string name="flowers_locked_desc_family">Suorita tai kuittaa vielä %1$d perhetehtävää (%2$d/5) avataksesi digitaaliset kiitoskukat.</string>
     <string name="rel_kind_section_label">Suhteen tyyppi</string>
-    <string name="rel_kind_parent_child">👨‍👧 Lapsi–Vanhempi</string>
+    <string name="rel_kind_parent_child">👨‍👧 Vanhempi–Adult Kid</string>
     <string name="rel_kind_stepparent">🏡 Stepdad/Mom (Varaisä/Varaäiti)</string>
     <string name="family_role_section_label">Oma roolisi</string>
     <string name="family_role_parent">Vanhempi</string>
-    <string name="family_role_child">Lapsi / Nuori</string>
+    <string name="family_role_child">Adult Kid (Aikuinen lapsi)</string>
     <string name="family_role_stepdad">Stepdad (Varaisä)</string>
     <string name="family_role_stepmom">Stepmom (Varaäiti)</string>
     <string name="family_role_you_tag">Sinä: %1$s</string>
     <string name="section_family_ideas">🏡 PERHETEHTÄVÄIDEAT (LÄHETÄ 1 KLIKKAUKSELLA)</string>
-    <string name="family_idea_1_title">Siivoa oma huone</string>
-    <string name="family_idea_1_desc">Petaa sänky, järjestä pöytä ja vie vaatteet paikoilleen.</string>
+    <string name="family_idea_1_title">Käy kahvilla &amp; vaihda kuulumiset</string>
+    <string name="family_idea_1_desc">Piipahda kahvilla vanhemmilla tai varavanhemmalla ilman kiirettä.</string>
     <string name="family_idea_2_title">Vie roskat &amp; kierrätys</string>
     <string name="family_idea_2_desc">Tyhjennä keittiön roskis ja vie kierrätyspussit ulos.</string>
-    <string name="family_idea_3_title">Läksyt valmiiksi ensin</string>
-    <string name="family_idea_3_desc">Tee päivän koulutehtävät tai lukuhetki ennen ruutuaikaa.</string>
-    <string name="family_idea_4_title">Tyhjennä astianpesukone</string>
-    <string name="family_idea_4_desc">Pura puhtaat astiat kaappiin ja pyyhi pöytä.</string>
+    <string name="family_idea_3_title">Auta puhelimen tai tekniikan kanssa</string>
+    <string name="family_idea_3_desc">Hoida sovellus-, Wi-Fi- tai puhelinpäivitys kuntoon hymyssä suin.</string>
+    <string name="family_idea_4_title">Auta koti- tai pihahommissa</string>
+    <string name="family_idea_4_desc">Laita kädet saveen pienen korjauksen, tiskien tai pihatyön parissa.</string>
     <string name="family_idea_5_title">Auta ruoanlaitossa</string>
     <string name="family_idea_5_desc">Pilko kasviksia tai kata pöytä valmiiksi illalliselle.</string>
     <string name="family_idea_6_title">20 min ulkoilulenkki</string>
@@ -562,7 +562,8 @@
     <string name="family_idea_8_title">Lue kirjaa 20 minuuttia</string>
     <string name="family_idea_8_desc">Rauhallinen 20 minuutin lukuhetki valitsemasi kirjan parissa.</string>
     <string name="ach_family_bond_title">Perhetiimi</string>
-    <string name="ach_family_bond_desc">Parita ensimmäinen Lapsi–Vanhempi tai Stepdad/Mom -suhteesi.</string>
+    <string name="ach_family_bond_desc">Parita ensimmäinen Vanhempi–Adult Kid tai Stepdad/Mom -suhteesi.</string>
     <string name="ach_bonus_hero_title">Bonussankari</string>
     <string name="ach_bonus_hero_desc">Suorita tai kuittaa 5 tehtävää Perhe-tilassa.</string>
+    <string name="onboarding_choose_role_prompt">Valitse ensin Nainen (♀) tai Mies (♂)</string>
 </resources>
