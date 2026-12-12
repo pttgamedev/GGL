@@ -197,6 +197,32 @@ object GglPalettes {
         coinProgressEnd = Color(0xFFFF8C54)
     )
 
+    val ViceEmerald = GglPalette(
+        background = Color(0xFF091B18),
+        surface = Color(0xFF122C27),
+        surfaceElevated = Color(0xFF1B3D36),
+        primary = Color(0xFF34D399),
+        secondary = Color(0xFF38BDF8),
+        goldAccent = Color(0xFFFFD166),
+        ecoGreen = Color(0xFF10B981),
+        textPrimary = Color(0xFFF0FDF9),
+        textMuted = Color(0xFF9DD6C5),
+        borderGlow = Color(0xFF34D399),
+        gradientStart = Color(0xFF34D399),
+        gradientEnd = Color(0xFF38BDF8),
+        twilightTop = Color(0xFF152936),
+        twilightMid = Color(0xFF0E2321),
+        sunsetGlow = Color(0xFF38BDF8),
+        cardTop = Color(0xFF173630),
+        cardBottom = Color(0xFF0D201D),
+        bannerStart = Color(0xFF34D399),
+        bannerEnd = Color(0xFF38BDF8),
+        progressStart = Color(0xFF38BDF8),
+        progressEnd = Color(0xFFFFD166),
+        coinProgressStart = Color(0xFFFFD97D),
+        coinProgressEnd = Color(0xFF34D399)
+    )
+
     fun resolve(role: UserRole, themeChoice: ThemeChoice): GglPalette = when (themeChoice) {
         ThemeChoice.SKY_BLUE -> ViceSkyBlue
         ThemeChoice.PINK -> VicePink
@@ -209,6 +235,7 @@ object GglPalettes {
             UserRole.GAY -> ViceDuo
             UserRole.SINGLE -> NeonSunset
             UserRole.BROMANCE -> ViceAmber
+            UserRole.FAMILY -> ViceEmerald
         }
     }
 }
@@ -219,34 +246,36 @@ private val GglTypography = Typography(
     headlineLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Black,
-        fontSize = 28.sp,
+        fontSize = 30.sp,
         letterSpacing = 1.sp
     ),
     headlineMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 22.sp,
+        fontSize = 24.sp,
         letterSpacing = 0.6.sp
     ),
     titleMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 16.sp
+        fontSize = 18.sp
     ),
     bodyLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
-        fontSize = 15.sp
+        fontSize = 16.sp,
+        lineHeight = 22.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
-        fontSize = 13.sp
+        fontSize = 14.sp,
+        lineHeight = 20.sp
     ),
     labelLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         letterSpacing = 0.5.sp
     )
 )

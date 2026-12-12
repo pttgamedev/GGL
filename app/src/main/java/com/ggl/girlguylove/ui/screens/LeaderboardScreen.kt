@@ -72,7 +72,8 @@ fun LeaderboardScreen(
         UserRole.GIRL to R.string.role_girl,
         UserRole.GAY to R.string.role_gay,
         UserRole.SINGLE to R.string.role_single,
-        UserRole.BROMANCE to R.string.role_bromance
+        UserRole.BROMANCE to R.string.role_bromance,
+        UserRole.FAMILY to R.string.role_family
     )
 
     val achievementStatuses = remember(progress) { AchievementEvaluator.evaluateAll(progress) }

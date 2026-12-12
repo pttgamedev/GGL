@@ -1,0 +1,44 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path
+        android:fillColor="#1A0D2E"
+        android:pathData="M0,0h200v200h-200z" />
+    <path
+        android:fillColor="#33FFD166"
+        android:pathData="M100,104m-68,0a68,68 0,1 1,136 0a68,68 0,1 1,-136 0" />
+    <!-- Outer Gold Ring Band -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M100,108m-48,0a48,48 0,1 1,96 0a48,48 0,1 1,-96 0"
+        android:strokeWidth="18"
+        android:strokeColor="#E09F1F" />
+    <!-- Inner Bright Gold Highlight -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M100,108m-48,0a48,48 0,1 1,96 0a48,48 0,1 1,-96 0"
+        android:strokeWidth="10"
+        android:strokeColor="#FFE07D" />
+    <!-- Top Bevel Gloss -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M62,76 A48,48 0 0 1 138,76"
+        android:strokeWidth="4"
+        android:strokeColor="#FFFBE6"
+        android:strokeLineCap="round" />
+    <!-- Subtle Vice Crest Setting -->
+    <path
+        android:fillColor="#FF4DA6"
+        android:pathData="M100,48 L110,58 L100,68 L90,58 Z"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FFF6CC" />
+    <!-- Sparkles -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M144,62 L147,70 L155,73 L147,76 L144,84 L141,76 L133,73 L141,70 Z" />
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M50,136 L52,142 L58,144 L52,146 L50,152 L48,146 L42,144 L48,142 Z" />
+</vector>

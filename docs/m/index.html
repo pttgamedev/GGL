@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fi">
 <head>
   <meta charset="utf-8" />
@@ -144,28 +144,28 @@
 </head>
 <body>
   <div class="card">
-    <div class="logo-pill">GGL â€¢ NEON SUNSET</div>
+    <div class="logo-pill">GGL • NEON SUNSET</div>
     <h1>GGL: Go Get Love</h1>
-    <p id="introText">Avaa tÃ¤mÃ¤ keikka- tai digikukkalinkki GGL-sovelluksessa Androidilla. Linkin tietoja ei lÃ¤hetetÃ¤ tai tallenneta minnekÃ¤Ã¤n palvelimelle.</p>
+    <p id="introText">Avaa tämä keikka- tai digikukkalinkki GGL-sovelluksessa Androidilla. Linkin tietoja ei lähetetä tai tallenneta minnekään palvelimelle.</p>
 
     <div id="previewCard" class="preview hidden">
       <div id="previewTag" class="preview-tag"></div>
       <div id="previewTitle" class="preview-title"></div>
       <div id="previewDesc" class="preview-meta"></div>
-      <div id="ecoBadge" class="eco-badge hidden">ðŸŒ¿ 0 oikeaa kukkaa vahingoitettu</div>
+      <div id="ecoBadge" class="eco-badge hidden">🌿 0 oikeaa kukkaa vahingoitettu</div>
       <a id="mapBtn" class="btn-secondary hidden" target="_blank" rel="noopener">Avaa sijainti kartalla</a>
     </div>
 
     <div id="androidActions">
       <a class="btn hidden" id="openAppBtn" href="ggl://open">Avaa GGL-sovelluksessa</a>
       <a class="btn-secondary" id="playStoreBtn" href="https://play.google.com/store/apps/details?id=com.ggl.girlguylove">Lataa Google Playsta</a>
-      <p id="installTip" class="hint hidden">Jos asennat sovelluksen nyt, napauta tekstiviestin linkkiÃ¤ uudelleen asennuksen jÃ¤lkeen.</p>
+      <p id="installTip" class="hint hidden">Jos asennat sovelluksen nyt, napauta tekstiviestin linkkiä uudelleen asennuksen jälkeen.</p>
     </div>
 
     <div id="iosNotice" class="ios-notice hidden">
-      GGL-sovellus on tÃ¤llÃ¤ hetkellÃ¤ Androidille â€” iOS-versio tulossa. Voit kuitenkin katsoa saamasi kortin yltÃ¤!
+      GGL-sovellus on tällä hetkellä Androidille — iOS-versio tulossa. Voit kuitenkin katsoa saamasi kortin yltä!
     </div>
-    <p class="hint"><a href="../privacy.html" style="color: #6ec6ff;">Tietosuojaseloste / Privacy Policy</a></p>
+    <p class="hint"><a href="./privacy.html" style="color: #6ec6ff;">Tietosuojaseloste / Privacy Policy</a></p>
   </div>
 
   <script>
@@ -212,7 +212,7 @@
         var mapBtn = document.getElementById("mapBtn");
 
         if (data.k === "mo") {
-          tag.textContent = "UUSI KEIKKA â€¢ +1 â¤ï¸ â€¢ LÃ¤hettÃ¤jÃ¤: " + (data.from || "Kaveri");
+          tag.textContent = "UUSI KEIKKA • +1 ❤️ • Lähettäjä: " + (data.from || "Kaveri");
           title.textContent = data.title || "GGL-keikka";
           desc.textContent = data.desc || "";
           if (typeof data.lat === "number" && typeof data.lng === "number") {
@@ -220,30 +220,48 @@
             mapBtn.href = isIos
               ? "https://maps.apple.com/?ll=" + data.lat + "," + data.lng + "&q=" + label
               : "https://maps.google.com/?q=" + data.lat + "," + data.lng;
-            mapBtn.textContent = isIos ? "Avaa kohde Apple Mapsissa" : "NÃ¤ytÃ¤ kohde kartalla";
+            mapBtn.textContent = isIos ? "Avaa kohde Apple Mapsissa" : "Näytä kohde kartalla";
             mapBtn.classList.remove("hidden");
           }
           card.classList.remove("hidden");
         } else if (data.k === "ma") {
-          tag.textContent = "MISSION PASSED â€¢ KUITTAUS";
+          tag.textContent = "MISSION PASSED • KUITTAUS";
           title.textContent = data.title || "Keikka suoritettu";
-          desc.textContent = (data.by || "Kaveri") + " suoritti tÃ¤mÃ¤n keikan!";
+          desc.textContent = (data.by || "Kaveri") + " suoritti tämän keikan!";
           card.classList.remove("hidden");
         } else if (data.k === "fr") {
           var isPintReq = data.kind === "pint";
-          tag.textContent = isPintReq ? "DIGITUOPPIPYYNTÃ–" : "DIGIKUKKAPYYNTÃ–";
-          title.textContent = (data.qty || 1) + (isPintReq ? " digituoppia (" : " digikukkaa (") + (data.qty || 1) + " â‚¬)";
-          desc.textContent = "Toivoja: " + (data.from || "Kaveri") + (data.note ? " â€” \"" + data.note + "\"" : "");
-          eco.textContent = isPintReq ? "ðŸ» 0 krapulaa aiheutettu" : "ðŸŒ¿ 0 oikeaa kukkaa vahingoitettu";
+          tag.textContent = isPintReq ? "DIGITUOPPIPYYNTÖ" : "DIGIKUKKAPYYNTÖ";
+          title.textContent = (data.qty || 1) + (isPintReq ? " digituoppia (" : " digikukkaa (") + (data.qty || 1) + " €)";
+          desc.textContent = "Toivoja: " + (data.from || "Kaveri") + (data.note ? " — \"" + data.note + "\"" : "");
+          eco.textContent = isPintReq ? "🍻 0 krapulaa aiheutettu" : "🌿 0 oikeaa kukkaa vahingoitettu";
           eco.classList.remove("hidden");
           card.classList.remove("hidden");
         } else if (data.k === "fg") {
           var isPintGift = data.kind === "pint";
-          tag.textContent = (isPintGift ? "DIGITUOPPILAHJA â€¢ KIPPIS! â€¢ +" : "DIGIKUKKALAHJA â€¢ +") + (data.qty || 1) + " â¤ï¸";
+          tag.textContent = (isPintGift ? "DIGITUOPPILAHJA • KIPPIS! • +" : "DIGIKUKKALAHJA • +") + (data.qty || 1) + " ❤️";
           title.textContent = (data.qty || 1) + (isPintGift ? " digituoppia pelaajalta " : " digikukkaa pelaajalta ") + (data.from || "Kaveri");
           desc.textContent = data.note ? "\"" + data.note + "\"" : (isPintGift ? "Kippis ilman krapulaa!" : "Ekologinen digikimppu!");
-          eco.textContent = isPintGift ? "ðŸ» 0 krapulaa aiheutettu" : "ðŸŒ¿ 0 oikeaa kukkaa vahingoitettu";
+          eco.textContent = isPintGift ? "🍻 0 krapulaa aiheutettu" : "🌿 0 oikeaa kukkaa vahingoitettu";
           eco.classList.remove("hidden");
+          card.classList.remove("hidden");
+        } else if (data.k === "pi") {
+          var kindLabel = data.relKind === "STEPPARENT" ? "🏡 Stepdad/Mom (Varaisä/Varaäiti)"
+            : (data.relKind === "PARENT_CHILD" ? "👨‍👧 Lapsi–Vanhempi"
+            : (data.relKind === "BROMANCE" ? "🍻 Bromance" : "💑 Parisuhdekutsu"));
+          tag.textContent = "SUHDEKUTSU • " + kindLabel;
+          title.textContent = (data.from || "Pelaaja") + " kutsuu sinut GGL-suhteeseen!";
+          desc.textContent = "Omat ❤️ ja 48h streak tallentuvat erikseen tähän suhteeseen ilman palvelimia.";
+          card.classList.remove("hidden");
+        } else if (data.k === "pa") {
+          tag.textContent = "SUHDE VAHVISTETTU ✓";
+          title.textContent = (data.from || "Pelaaja") + " hyväksyi kutsusi!";
+          desc.textContent = "Avaa GGL vahvistaaksesi parituksen ja aloittaaksesi streakin.";
+          card.classList.remove("hidden");
+        } else if (data.k === "jg") {
+          tag.textContent = "💎 MERKKIPÄIVÄKORU";
+          title.textContent = (data.from || "Kumppani") + " lahjoitti sinulle: " + (data.tier || "Koru");
+          desc.textContent = data.note ? "\"" + data.note + "\"" : "Avaa GGL-sovelluksessa lunastaaksesi korun!";
           card.classList.remove("hidden");
         }
       } catch (_) {
@@ -253,4 +271,3 @@
   </script>
 </body>
 </html>
-

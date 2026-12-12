@@ -19,11 +19,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.ggl.girlguylove.R
 import com.ggl.girlguylove.domain.GameRules
 import com.ggl.girlguylove.ui.components.TropicalTwilightBackdrop
+import com.ggl.girlguylove.ui.components.ViceFullScreenMapPickerDialog
 import com.ggl.girlguylove.ui.components.ViceLocationPickerMap
 import com.ggl.girlguylove.ui.components.VicePopButton
 import com.ggl.girlguylove.ui.components.VicePopCard
@@ -52,6 +53,9 @@ import com.ggl.girlguylove.ui.theme.LocalGglPalette
 @Composable
 fun CreateMissionScreen(
     isSoloMode: Boolean,
+    initialTitle: String = "",
+    initialDesc: String = "",
+    initialUseGps: Boolean = false,
     onRequestMyLocation: (onResult: (Double, Double) -> Unit) -> Unit,
     onSubmit: (
         title: String,
@@ -65,10 +69,11 @@ fun CreateMissionScreen(
     onBack: () -> Unit
 ) {
     val palette = LocalGglPalette.current
-    var title by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
+    var title by remember(initialTitle) { mutableStateOf(initialTitle) }
+    var description by remember(initialDesc) { mutableStateOf(initialDesc) }
     var durationSeconds by remember { mutableIntStateOf(300) }
-    var useGps by remember { mutableStateOf(false) }
+    var useGps by remember(initialUseGps) { mutableStateOf(initialUseGps) }
+    var showFullScreenMap by remember { mutableStateOf(false) }
     var locationLabel by remember { mutableStateOf("") }
     var targetLat by remember { mutableDoubleStateOf(60.1699) }
     var targetLng by remember { mutableDoubleStateOf(24.9384) }
@@ -100,9 +105,11 @@ fun CreateMissionScreen(
             }
 
             VicePopCard(
-                headerTitle = stringResource(R.string.create_mission_reward_note),
-                headerBadge = "+1 ❤️",
-                headerBrush = palette.bannerBrush,
+                headerTitle = stringResource(
+                    if (isSoloMode) R.string.create_solo_reward_note else R.string.create_mission_reward_note
+                ),
+                headerBadge = if (isSoloMode) "+1 💰" else "+1 ❤️",
+                headerBrush = if (isSoloMode) palette.coinBannerBrush else palette.bannerBrush,
                 contentPadding = PaddingValues(14.dp)
             ) {
                 OutlinedTextField(
@@ -128,7 +135,7 @@ fun CreateMissionScreen(
                         text = "⏱ " + stringResource(R.string.create_solo_duration_label),
                         color = palette.goldAccent,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp
+                        fontSize = 14.sp
                     )
                     Row(
                         modifier = Modifier
@@ -149,13 +156,13 @@ fun CreateMissionScreen(
                                         shape = chipShape
                                     )
                                     .clickable { durationSeconds = sec }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                                    .padding(horizontal = 14.dp, vertical = 10.dp)
                             ) {
                                 Text(
                                     text = GameRules.formatDurationShort(sec),
                                     color = if (selected) palette.inkOutline else palette.textPrimary,
                                     fontWeight = FontWeight.Black,
-                                    fontSize = 12.sp
+                                    fontSize = 13.sp
                                 )
                             }
                         }
@@ -171,6 +178,7 @@ fun CreateMissionScreen(
                         text = stringResource(R.string.toggle_gps_tag),
                         color = palette.textPrimary,
                         fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp,
                         modifier = Modifier.weight(1f)
                     )
                     Switch(checked = useGps, onCheckedChange = { useGps = it })
@@ -197,7 +205,17 @@ fun CreateMissionScreen(
                         hintText = stringResource(R.string.map_tap_hint),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(220.dp)
+                            .height(210.dp)
+                    )
+
+                    VicePopButton(
+                        text = stringResource(R.string.btn_open_fullscreen_map),
+                        onClick = { showFullScreenMap = true },
+                        brush = palette.progressBannerBrush,
+                        leadingContent = {
+                            Icon(Icons.Default.Fullscreen, contentDescription = null, tint = palette.inkOutline)
+                        },
+                        modifier = Modifier.fillMaxWidth()
                     )
 
                     VicePopOutlinedButton(
@@ -209,17 +227,6 @@ fun CreateMissionScreen(
                             }
                         },
                         modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Text(
-                        text = stringResource(R.string.slider_radius, radiusMeters),
-                        color = palette.textMuted,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Slider(
-                        value = radiusMeters.toFloat(),
-                        onValueChange = { radiusMeters = it.toInt() },
-                        valueRange = GameRules.MIN_GPS_RADIUS_METERS.toFloat()..GameRules.MAX_GPS_RADIUS_METERS.toFloat()
                     )
                 }
             }
@@ -246,5 +253,23 @@ fun CreateMissionScreen(
                 modifier = Modifier.fillMaxWidth()
             )
         }
+    }
+
+    if (showFullScreenMap) {
+        ViceFullScreenMapPickerDialog(
+            initialLat = targetLat,
+            initialLng = targetLng,
+            initialRadiusMeters = radiusMeters,
+            initialLocationLabel = locationLabel,
+            onRequestMyLocation = onRequestMyLocation,
+            onConfirm = { newLat, newLng, newRadius, newLabel ->
+                targetLat = newLat
+                targetLng = newLng
+                radiusMeters = newRadius
+                if (newLabel.isNotBlank()) locationLabel = newLabel
+                showFullScreenMap = false
+            },
+            onDismiss = { showFullScreenMap = false }
+        )
     }
 }

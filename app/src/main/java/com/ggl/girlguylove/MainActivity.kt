@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ggl.girlguylove.data.local.MissionEntity
+import com.ggl.girlguylove.domain.PartnerMissionTemplate
 import com.ggl.girlguylove.domain.RadioStation
 import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.location.LocationCheckResult
@@ -64,6 +65,7 @@ import com.ggl.girlguylove.ui.GglViewModel
 import com.ggl.girlguylove.ui.components.BouquetRevealDialog
 import com.ggl.girlguylove.ui.components.DailyLimitDialog
 import com.ggl.girlguylove.ui.components.IncomingDeepLinkDialog
+import com.ggl.girlguylove.ui.components.JewelryRevealDialog
 import com.ggl.girlguylove.ui.components.MissionPassedDialog
 import com.ggl.girlguylove.ui.screens.CreateMissionScreen
 import com.ggl.girlguylove.ui.screens.FlowersScreen
@@ -145,6 +147,7 @@ private fun GglRootApp(
 
     var currentTab by rememberSaveable { mutableStateOf(GglTab.INTRO) }
     var createMode by remember { mutableStateOf(CreateMissionMode.NONE) }
+    var prefillPartnerIdea by remember { mutableStateOf<PartnerMissionTemplate?>(null) }
     var pendingLocationAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
@@ -238,6 +241,9 @@ private fun GglRootApp(
         } else if (createMode != CreateMissionMode.NONE) {
             CreateMissionScreen(
                 isSoloMode = createMode == CreateMissionMode.SOLO,
+                initialTitle = prefillPartnerIdea?.let { stringResource(it.titleRes) } ?: "",
+                initialDesc = prefillPartnerIdea?.let { stringResource(it.descriptionRes) } ?: "",
+                initialUseGps = prefillPartnerIdea?.suggestGps ?: false,
                 onRequestMyLocation = { callback ->
                     runWithLocationPermission {
                         scope.launch {
@@ -254,9 +260,13 @@ private fun GglRootApp(
                     } else {
                         viewModel.createAndSendPartnerMission(title, desc, lat, lng, label, radius)
                     }
+                    prefillPartnerIdea = null
                     createMode = CreateMissionMode.NONE
                 },
-                onBack = { createMode = CreateMissionMode.NONE }
+                onBack = {
+                    prefillPartnerIdea = null
+                    createMode = CreateMissionMode.NONE
+                }
             )
         } else {
             val isBromance = uiState.progress.role == UserRole.BROMANCE
@@ -268,7 +278,11 @@ private fun GglRootApp(
             Scaffold(
                 containerColor = palette.background,
                 bottomBar = {
-                    val secondTabLabel = if (isBromance) R.string.nav_pints else R.string.nav_flowers
+                    val secondTabLabel = when {
+                        isBromance -> R.string.nav_pints
+                        uiState.progress.role == UserRole.SINGLE -> R.string.nav_flowers_solo
+                        else -> R.string.nav_flowers
+                    }
                     val secondTabIcon = if (isBromance) Icons.Default.SportsBar else Icons.Default.Favorite
                     val items = listOf(
                         NavItem(GglTab.INTRO, R.string.nav_intro, Icons.Default.AutoAwesome, false),
@@ -310,10 +324,23 @@ private fun GglRootApp(
 
                         GglTab.MISSIONS -> MissionsScreen(
                             uiState = uiState,
-                            onCreatePartnerMission = { createMode = CreateMissionMode.PARTNER },
-                            onCreateCustomSoloMission = { createMode = CreateMissionMode.SOLO },
+                            onCreatePartnerMission = {
+                                prefillPartnerIdea = null
+                                createMode = CreateMissionMode.PARTNER
+                            },
+                            onCreateCustomSoloMission = {
+                                prefillPartnerIdea = null
+                                createMode = CreateMissionMode.SOLO
+                            },
                             onShuffleSolo = { viewModel.shuffleSoloSuggestions() },
                             onAcceptSoloTemplate = { viewModel.acceptSoloTemplate(it) },
+                            onShufflePartnerIdeas = { viewModel.shufflePartnerIdeas() },
+                            onSendPartnerIdeaNow = { viewModel.sendPartnerTemplateNow(it) },
+                            onCustomizePartnerIdea = { idea ->
+                                prefillPartnerIdea = idea
+                                createMode = CreateMissionMode.PARTNER
+                            },
+                            onShuffleFamilyIdeas = { viewModel.shuffleFamilyIdeas() },
                             onShuffleWorkouts = { viewModel.shuffleWorkouts() },
                             onAcceptWorkoutTemplate = { viewModel.acceptWorkoutTemplate(it) },
                             onChallengeBroWorkout = { viewModel.challengeBroWithWorkout(it) },
@@ -330,11 +357,19 @@ private fun GglRootApp(
                             },
                             onResendSms = { viewModel.shareExistingMissionSms(it) },
                             onResendAckSms = { viewModel.shareExistingAckSms(it) },
-                            onOpenDailyLimitDialog = { viewModel.openDailyLimitDialog() }
+                            onOpenDailyLimitDialog = { viewModel.openDailyLimitDialog() },
+                            onOpenRelationshipTab = { currentTab = GglTab.FLOWERS }
                         )
 
                         GglTab.FLOWERS -> FlowersScreen(
                             uiState = uiState,
+                            onCreateRelationship = { partnerName, kind, famRole ->
+                                viewModel.createRelationshipAndInvite(partnerName, kind, famRole)
+                            },
+                            onSelectRelationship = { viewModel.selectActiveRelationship(it) },
+                            onRestoreStreakCoins = { viewModel.restoreStreakWithCurrency(it) },
+                            onRestoreStreakEuro = { viewModel.restoreStreakWithEuro(it) },
+                            onBuyJewelry = { tier, note -> viewModel.buyJewelry(tier, note) },
                             onBuyGift = { qty, note, kind, isSelf ->
                                 viewModel.buyDigitalGift(qty, note, kind, isSelf)
                             },
@@ -343,7 +378,8 @@ private fun GglRootApp(
                             },
                             onRequestGift = { qty, note, kind ->
                                 viewModel.requestDigitalGiftBySms(qty, note, kind)
-                            }
+                            },
+                            onBuyOptionalCurrencyPack = { viewModel.buyCurrencyPack10() }
                         )
 
                         GglTab.RADIO -> RadioScreen(
@@ -393,6 +429,14 @@ private fun GglRootApp(
                 modal = modal,
                 onSendGiftSms = { viewModel.shareFlowerGiftSms(it) },
                 onDismiss = { viewModel.dismissBouquetReveal() }
+            )
+        }
+
+        uiState.jewelryRevealModal?.let { modal ->
+            JewelryRevealDialog(
+                modal = modal,
+                onSendShare = { shareText -> viewModel.shareJewelryGiftSms(shareText) },
+                onDismiss = { viewModel.dismissJewelryReveal() }
             )
         }
 

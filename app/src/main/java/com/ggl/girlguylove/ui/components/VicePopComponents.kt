@@ -338,7 +338,7 @@ fun VicePopButton(
 
     Box(
         modifier = modifier
-            .height(48.dp)
+            .height(54.dp)
             .alpha(if (enabled) 1f else 0.45f)
             .drawBehind {
                 val r = 14.dp.toPx()
@@ -353,7 +353,7 @@ fun VicePopButton(
             .background(fillBrush)
             .border(2.dp, palette.inkOutline, shape)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -362,14 +362,14 @@ fun VicePopButton(
         ) {
             if (leadingContent != null) {
                 leadingContent()
-                Spacer(Modifier.width(5.dp))
+                Spacer(Modifier.width(6.dp))
             }
             Text(
                 text = text,
                 color = contentColor,
                 fontWeight = FontWeight.Black,
-                fontSize = 12.sp,
-                lineHeight = 14.sp,
+                fontSize = 14.sp,
+                lineHeight = 17.sp,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -398,13 +398,13 @@ fun VicePopOutlinedButton(
 
     Box(
         modifier = modifier
-            .height(48.dp)
+            .height(54.dp)
             .alpha(if (enabled) 1f else 0.45f)
             .clip(shape)
             .background(palette.surface.copy(alpha = 0.85f))
             .border(1.5.dp, rim.copy(alpha = 0.8f), shape)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -413,14 +413,14 @@ fun VicePopOutlinedButton(
         ) {
             if (leadingContent != null) {
                 leadingContent()
-                Spacer(Modifier.width(5.dp))
+                Spacer(Modifier.width(6.dp))
             }
             Text(
                 text = text,
                 color = fg,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 12.sp,
-                lineHeight = 14.sp,
+                fontSize = 14.sp,
+                lineHeight = 17.sp,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis

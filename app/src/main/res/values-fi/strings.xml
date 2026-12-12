@@ -26,7 +26,8 @@
     <!-- Bottom Navigation -->
     <string name="nav_intro">Intro</string>
     <string name="nav_missions">Keikat</string>
-    <string name="nav_flowers">Kukat</string>
+    <string name="nav_flowers">Suhde</string>
+    <string name="nav_flowers_solo">Kukat</string>
     <string name="nav_pints">Tuopit</string>
     <string name="nav_radio">Radio</string>
     <string name="nav_leaderboard">Liiga</string>
@@ -101,7 +102,6 @@
     <string name="flowers_locked_title">KUKKAKAUPPA LUKITTU</string>
     <string name="flowers_locked_desc_completed">Suorita vielä %1$d keikka(a) (%2$d/5) avataksesi digikukkien oston.</string>
     <string name="flowers_locked_desc_given">Tarvitset vielä %1$d vahvistettua annettua keikkaa (%2$d/5) avataksesi oston.</string>
-    <string name="flowers_price_rule">1 kukka = 1 € • Molemmat saavat +N ❤️ • Max 3 ostoa/pv</string>
     <string name="flowers_daily_counter">Kukkaostot tänään: %1$d/3</string>
     <string name="flowers_quantity_label">Kukkien määrä (1 € / kpl)</string>
     <string name="flowers_note_label">Tervehdys (valinnainen)</string>
@@ -266,7 +266,6 @@
     <string name="pints_eco_badge">0 krapulaa aiheutettu</string>
     <string name="pints_locked_title">HANAT LUKITTU</string>
     <string name="pints_locked_desc">Suorita vielä %1$d keikka(a)/jumppaa (%2$d/5) avataksesi digituopit.</string>
-    <string name="pints_price_rule">1 tuoppi = 1 € • Molemmat saavat +N ❤️ • Max 3 ostoa/pv</string>
     <string name="pints_daily_counter">Tuoppitilaukset tänään: %1$d/3</string>
     <string name="pints_quantity_label">Tuoppien määrä (1 € / kpl)</string>
     <string name="pints_buy_gift_btn">Osta %1$d tuoppi(a) (%1$d €) &amp; kilistä</string>
@@ -290,9 +289,6 @@
     <string name="solo_coin_progress">Solo-rahat: %1$d/10 → +1 💰 (Saldo: %2$d 💰)</string>
     <string name="mission_passed_coin_bonus">+1 💰 ansaittu (10 solo-keikkaa)!</string>
     <string name="shop_coin_balance">Tienattu saldo: %1$d 💰 • Solo: %2$d/10 → +1 💰</string>
-    <string name="flowers_buy_coins_btn">Osta %1$d kukka(a) rahoilla (%1$d 💰) &amp; SMS</string>
-    <string name="flowers_buy_self_coins_btn">Osta %1$d kukka(a) itsellesi (%1$d 💰)</string>
-    <string name="pints_buy_coins_btn">Osta %1$d tuoppi(a) rahoilla (%1$d 💰) &amp; SMS</string>
     <string name="msg_not_enough_coins">Tarvitset %1$d 💰 (suorita solo-keikkoja: 10 = 1 💰).</string>
 
     <!-- Vice Radio -->
@@ -419,4 +415,154 @@
     <string name="ach_radio_dj_desc">Kuuntele vähintään 5 eri Vice Radio -kanavaa.</string>
     <string name="ach_double_life_title">Double Life</string>
     <string name="ach_double_life_desc">Suorita samana päivänä keikkoja vähintään 2 eri moodissa.</string>
+
+    <!-- Streamlined Onboarding -->
+    <string name="onboarding_girl_duties">• Anna kumppanille keikkoja halutulla GPS-kohteella\n• Valitse pikakeikkoja (mm. suklaata, hierontaa, paketti)\n• Seuraa suhteen streakia, digikukkia ja koruja</string>
+    <string name="onboarding_guy_duties">• Suorita kumppanin keikkoja (+❤️ &amp; Uskollisuusbonus)\n• Kehitä itseäsi Solo-keikoilla odottaessa (+1 💰)\n• Ilahduta kumppania digikukilla ja koruilla</string>
+    <string name="onboarding_vibe_clean">Valitse roolisi ja aloita heti — lisämoodit (Single, Gay, Bromance) löytyvät myöhemmin Profiili-asetuksista.</string>
+
+    <!-- Rebalanced Economy (Solo -> 💰, 10 💰 -> 1 Flower/Pint = +1 ❤️) -->
+    <string name="solo_currency_banner">Valuutta: %1$d 💰 • Solo-keikasta +1 💰 • 10 💰 = 1 lahja (+1 ❤️)</string>
+    <string name="section_solo_while_waiting">KEHITÄ ITSEÄSI ODOTTAESSA (+1 💰)</string>
+    <string name="btn_accept_solo_timed_currency">Lukitse &amp; aloita (⏱ %1$s • +1 💰)</string>
+    <string name="create_solo_reward_note">Solo-palkinto: +1 💰 valuutta suorituksesta</string>
+    <string name="mission_passed_currency_reward">+1 💰 valuutta ansaittu!</string>
+    <string name="mission_passed_loyalty_reward">+%1$d ❤️ (Uskollisuusbonus!)</string>
+    <string name="flowers_price_rule">10 💰 (tai 1 €) / kukka • +1 ❤️ tälle suhteelle • Max 3 ostoa/pv</string>
+    <string name="pints_price_rule">10 💰 (tai 1 €) / tuoppi • +1 ❤️ tälle parille • Max 3 ostoa/pv</string>
+    <string name="flowers_buy_coins_btn">Lähetä %1$d kukka(a) (%2$d 💰)</string>
+    <string name="flowers_buy_self_coins_btn">Osta %1$d kukka(a) (%2$d 💰)</string>
+    <string name="pints_buy_coins_btn">Kilistä %1$d tuoppi(a) (%2$d 💰)</string>
+    <string name="msg_not_enough_currency">Tarvitset %1$d 💰 valuuttaa (suorita Solo-keikkoja: +1 💰 / keikka).</string>
+    <string name="shop_currency_pack_subtle">Valinnainen lisäoptio: Osta +10 💰 valuuttaa (1 €)</string>
+    <string name="msg_currency_pack_added">+%1$d 💰 valuutta lisätty!</string>
+
+    <!-- Fullscreen Searchable Map -->
+    <string name="btn_open_fullscreen_map">🗺️ Avaa kokonäytön kartta &amp; haku</string>
+    <string name="map_search_hint">Etsi osoite, kahvila, posti…</string>
+    <string name="map_searching">Etsitään kohteita…</string>
+    <string name="map_confirm_btn">✅ Vahvista kohdesijainti</string>
+
+    <!-- Partner Quick Mission Ideas -->
+    <string name="section_partner_ideas">💡 PIKAKEIKAT KUMPPANILLE</string>
+    <string name="btn_send_now">Lähetä heti</string>
+    <string name="btn_customize_gps">+GPS / Muokkaa</string>
+    <string name="partner_idea_1_title">Tuo minulle suklaata</string>
+    <string name="partner_idea_1_desc">Tuo minulle lempisuklaalevyni tullessasi.</string>
+    <string name="partner_idea_2_title">Hiero jalkoja (15 min)</string>
+    <string name="partner_idea_2_desc">Anna rentouttava 15 minuutin jalka- tai hartiahieronta tänä iltana.</string>
+    <string name="partner_idea_3_title">Hae paketti postista</string>
+    <string name="partner_idea_3_desc">Nouda saapunut paketti postista tai pakettiautomaatista.</string>
+    <string name="partner_idea_4_title">Aamukahvit sänkyyn</string>
+    <string name="partner_idea_4_desc">Keitä tuoretta kahvia tai teetä ja tuo se hymyn kera.</string>
+    <string name="partner_idea_5_title">Yllätä illallisella</string>
+    <string name="partner_idea_5_desc">Valmista hyvää ruokaa tai hae lempi-takeawayt illaksi.</string>
+    <string name="partner_idea_6_title">Hae lempikahvini</string>
+    <string name="partner_idea_6_desc">Poikkea kahvilassa ja tuo jäälatte tai cappuccino.</string>
+    <string name="partner_idea_7_title">Vie roskat &amp; siivoa keittiö</string>
+    <string name="partner_idea_7_desc">Pyyhi keittiön tasot ja vie roskat ulos.</string>
+    <string name="partner_idea_8_title">Leffailta &amp; herkut</string>
+    <string name="partner_idea_8_desc">Valitse hyvä leffa ja laita iltapurtavat valmiiksi.</string>
+
+    <!-- Relationships, Pairing, 48h Streak, Loyalty & Jewelry -->
+    <string name="rel_hub_title">PARISUHTEET &amp; LAHJAT</string>
+    <string name="rel_none_banner">Ei parisuhteita vielä — luo parisuhde kerätäksesi ❤️ &amp; streakia!</string>
+    <string name="rel_active_banner">💑 %1$s • 🔥 %2$d pv streak</string>
+    <string name="rel_new_btn">+ Uusi suhde</string>
+    <string name="rel_create_title">ALOITA PARISUHDE</string>
+    <string name="rel_create_subtitle">Yhteystietoihin ei tarvita lupia! Lähetä kutsulinkki WhatsAppilla tai SMS:llä — tämän suhteen sydämet ja streak pysyvät täysin omina.</string>
+    <string name="rel_partner_name_label">Kumppanin / Kaverin nimi</string>
+    <string name="rel_partner_name_hint">esim. Noora</string>
+    <string name="rel_send_invite_btn">Luo &amp; lähetä parituslinkki</string>
+    <string name="rel_paired_badge">Paritettu ✓</string>
+    <string name="rel_pending_badge">Kutsu lähetetty</string>
+    <string name="rel_loyalty_active">💎 Uskollisuusbonus aktiivinen (+1 lisä-❤️ joka 3. keikasta)</string>
+    <string name="rel_loyalty_inactive">Useita Guy/Girl-suhteita — uskollisuusbonus pois käytöstä</string>
+    <string name="rel_streak_label">🔥 Streak: %1$d pv (Ennätys: %2$d pv)</string>
+    <string name="rel_streak_window">⏳ 48 h ikkunaa jäljellä: %1$s</string>
+    <string name="rel_streak_broken_title">🔥 %1$d PV STREAK KATKESI (48 h)</string>
+    <string name="rel_streak_restore_coins">Palauta (%1$d 💰)</string>
+    <string name="rel_streak_restore_euro">Palauta (1 €)</string>
+    <string name="msg_streak_restored">🔥 Streak palautettu!</string>
+    <string name="msg_need_relationship">Luo tai valitse ensin parisuhde kerätäksesi sydämiä ja koruja.</string>
+    <string name="msg_pair_confirmed">💑 Paritettu pelaajan %1$s kanssa! Suhteen omat ❤️ &amp; streak aktivoitu.</string>
+    <string name="incoming_pair_invite_title">PARISUHDEKUTSU</string>
+    <string name="incoming_pair_invite_body">%1$s kutsuu sinut aloittamaan oman GGL-suhteen! Hyväksymällä teille tallentuu erilliset ❤️ ja streak.</string>
+    <string name="incoming_pair_accept_title">PARISUHDE VAHVISTETTU</string>
+    <string name="incoming_pair_accept_body">%1$s hyväksyi parisuhdelinkkisi!</string>
+    <string name="incoming_jewelry_gift_title">MERKKIPÄIVÄKORU</string>
+    <string name="incoming_jewelry_gift_body">%1$s lahjoitti sinulle korun: %2$s!</string>
+    <string name="sms_pair_invite_body">Aloitetaan oma GGL-parisuhde! Ei palvelimia, täysin omat ❤️ ja 48h streak. Avaa GGL:ssä: %1$s</string>
+    <string name="sms_pair_accept_body">Hyväksyin GGL-parisuhdekutsusi, %1$s! Vahvista avaamalla: %2$s</string>
+    <string name="sms_jewelry_gift_body">GGL-merkkipäiväkoru pelaajalta %1$s: %2$s! Lunasta GGL:ssä: %3$s</string>
+
+    <string name="jewelry_section_title">💎 PARISUHTEEN KORUKAUPPA</string>
+    <string name="jewelry_necklace_title">Kaulakoru</string>
+    <string name="jewelry_necklace_desc">Avautuu 30 pv streakilla • Hinta 250 💰</string>
+    <string name="jewelry_gold_ring_title">Kultainen sormus</string>
+    <string name="jewelry_gold_ring_desc">Avautuu 60 pv streakilla • Hinta 500 💰</string>
+    <string name="jewelry_diamond_ring_title">Iso timanttisormus</string>
+    <string name="jewelry_diamond_ring_desc">Avautuu 90 pv streakilla • Hinta 1000 💰</string>
+    <string name="jewelry_owned_badge">Lahjoitettu ✓</string>
+    <string name="jewelry_need_streak">Vaatii %1$d pv streakin (%2$d/%1$d)</string>
+    <string name="jewelry_buy_btn">Osta &amp; lahjoita (%1$d 💰)</string>
+    <string name="jewelry_reveal_title">💎 LAHJOITETTU: %1$s</string>
+
+    <!-- 9 New Achievements -->
+    <string name="ach_first_pair_title">Power Couple</string>
+    <string name="ach_first_pair_desc">Luo ensimmäinen parisuhteesi kutsulinkillä.</string>
+    <string name="ach_loyal_heart_title">Uskollinen sydän</string>
+    <string name="ach_loyal_heart_desc">Saavuta 7 pv streak uskollisuusbonuksen ollessa aktiivinen.</string>
+    <string name="ach_streak_7_title">Liekeissä viikon</string>
+    <string name="ach_streak_7_desc">Saavuta 7 päivän streak suhteessa.</string>
+    <string name="ach_streak_30_title">Kuukauden putki</string>
+    <string name="ach_streak_30_desc">Saavuta 30 päivän streak suhteessa.</string>
+    <string name="ach_streak_saved_title">Toinen mahdollisuus</string>
+    <string name="ach_streak_saved_desc">Palauta katkennut 48 h streak.</string>
+    <string name="ach_jewelry_necklace_title">Ensimmäinen kimallus</string>
+    <string name="ach_jewelry_necklace_desc">Osta tai vastaanota 30 pv Kaulakoru (250 💰).</string>
+    <string name="ach_jewelry_gold_ring_title">Kultainen lupaus</string>
+    <string name="ach_jewelry_gold_ring_desc">Osta tai vastaanota 60 pv Kultainen sormus (500 💰).</string>
+    <string name="ach_jewelry_diamond_ring_title">Ikuinen timantti</string>
+    <string name="ach_jewelry_diamond_ring_desc">Osta tai vastaanota 90 pv Iso timanttisormus (1000 💰).</string>
+    <string name="ach_currency_tycoon_title">Valuuttamestari</string>
+    <string name="ach_currency_tycoon_desc">Ansaitse yhteensä 100 💰 Solo-keikoista.</string>
+
+    <!-- Family Mode: Lapsi-Vanhempi & Varaisä/Varaäiti (Stepdad/Mom) -->
+    <string name="mission_passed_loyalty_bonus">Uskollisuusbonus! (+1 lisä-❤️)</string>
+    <string name="role_family">Perhe (Lapsi–Vanhempi &amp; Stepdad/Mom)</string>
+    <string name="role_family_desc">Perhetehtäviä, kotitöitä &amp; kiitoksia lapsi–vanhempi tai stepdad/mom -suhteessa.</string>
+    <string name="family_hub_title">PERHESUHTEET &amp; LAHJAT</string>
+    <string name="family_streak_note">🏡 Perheside aktiivinen — jaa kotitöitä, kannustusta &amp; streakeja.</string>
+    <string name="flowers_locked_desc_family">Suorita tai kuittaa vielä %1$d perhetehtävää (%2$d/5) avataksesi digitaaliset kiitoskukat.</string>
+    <string name="rel_kind_section_label">Suhteen tyyppi</string>
+    <string name="rel_kind_parent_child">👨‍👧 Lapsi–Vanhempi</string>
+    <string name="rel_kind_stepparent">🏡 Stepdad/Mom (Varaisä/Varaäiti)</string>
+    <string name="family_role_section_label">Oma roolisi</string>
+    <string name="family_role_parent">Vanhempi</string>
+    <string name="family_role_child">Lapsi / Nuori</string>
+    <string name="family_role_stepdad">Stepdad (Varaisä)</string>
+    <string name="family_role_stepmom">Stepmom (Varaäiti)</string>
+    <string name="family_role_you_tag">Sinä: %1$s</string>
+    <string name="section_family_ideas">🏡 PERHETEHTÄVÄIDEAT (LÄHETÄ 1 KLIKKAUKSELLA)</string>
+    <string name="family_idea_1_title">Siivoa oma huone</string>
+    <string name="family_idea_1_desc">Petaa sänky, järjestä pöytä ja vie vaatteet paikoilleen.</string>
+    <string name="family_idea_2_title">Vie roskat &amp; kierrätys</string>
+    <string name="family_idea_2_desc">Tyhjennä keittiön roskis ja vie kierrätyspussit ulos.</string>
+    <string name="family_idea_3_title">Läksyt valmiiksi ensin</string>
+    <string name="family_idea_3_desc">Tee päivän koulutehtävät tai lukuhetki ennen ruutuaikaa.</string>
+    <string name="family_idea_4_title">Tyhjennä astianpesukone</string>
+    <string name="family_idea_4_desc">Pura puhtaat astiat kaappiin ja pyyhi pöytä.</string>
+    <string name="family_idea_5_title">Auta ruoanlaitossa</string>
+    <string name="family_idea_5_desc">Pilko kasviksia tai kata pöytä valmiiksi illalliselle.</string>
+    <string name="family_idea_6_title">20 min ulkoilulenkki</string>
+    <string name="family_idea_6_desc">Käy reippaalla kävelyllä raittiissa ilmassa.</string>
+    <string name="family_idea_7_title">Hae maito &amp; leipä kaupasta</string>
+    <string name="family_idea_7_desc">Käy hakemassa arjen perustarvikkeet lähikaupasta.</string>
+    <string name="family_idea_8_title">Lue kirjaa 20 minuuttia</string>
+    <string name="family_idea_8_desc">Rauhallinen 20 minuutin lukuhetki valitsemasi kirjan parissa.</string>
+    <string name="ach_family_bond_title">Perhetiimi</string>
+    <string name="ach_family_bond_desc">Parita ensimmäinen Lapsi–Vanhempi tai Stepdad/Mom -suhteesi.</string>
+    <string name="ach_bonus_hero_title">Bonussankari</string>
+    <string name="ach_bonus_hero_desc">Suorita tai kuittaa 5 tehtävää Perhe-tilassa.</string>
 </resources>

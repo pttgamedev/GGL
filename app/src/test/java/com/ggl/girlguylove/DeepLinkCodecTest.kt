@@ -31,11 +31,16 @@ class DeepLinkCodecTest {
     @Test
     fun `mission ack, flower request, and flower gift round-trip cleanly`() {
         val payloads = listOf(
-            DeepLinkPayload.MissionAck(missionId = "m_101", title = "Hae paketti", by = "Mikko"),
-            DeepLinkPayload.FlowerRequest(id = "fr_9", from = "Aino", qty = 7, note = "Päivän piristys!"),
-            DeepLinkPayload.FlowerGift(orderId = "GPA.1234-5678", from = "Mikko", qty = 13, note = "Sulle!"),
+            DeepLinkPayload.MissionOffer(id = "m_102", from = "Aino", title = "Tuo suklaata", relId = "rel_abc1"),
+            DeepLinkPayload.MissionAck(missionId = "m_101", title = "Hae paketti", by = "Mikko", relId = "rel_abc1"),
+            DeepLinkPayload.FlowerRequest(id = "fr_9", from = "Aino", qty = 7, note = "Päivän piristys!", relId = "rel_abc1"),
+            DeepLinkPayload.FlowerGift(orderId = "GPA.1234-5678", from = "Mikko", qty = 13, note = "Sulle!", relId = "rel_abc1"),
             DeepLinkPayload.FlowerRequest(id = "pr_2", from = "Ville", qty = 2, note = "Kippis!", kind = "pint"),
-            DeepLinkPayload.FlowerGift(orderId = "GPA.9999-1111", from = "Ville", qty = 4, note = "Hyvä treeni!", kind = "pint")
+            DeepLinkPayload.FlowerGift(orderId = "GPA.9999-1111", from = "Ville", qty = 4, note = "Hyvä treeni!", kind = "pint"),
+            DeepLinkPayload.PairInvite(relId = "rel_partner1", from = "Aino", fromRole = "GIRL", relKind = "PARTNER", fromFamilyRole = "NONE"),
+            DeepLinkPayload.PairInvite(relId = "rel_step1", from = "Matti", fromRole = "FAMILY", relKind = "STEPPARENT", fromFamilyRole = "STEPDAD"),
+            DeepLinkPayload.PairAccept(relId = "rel_step1", from = "Onni", fromRole = "FAMILY", relKind = "STEPPARENT", fromFamilyRole = "CHILD"),
+            DeepLinkPayload.JewelryGift(orderId = "jew_001", relId = "rel_partner1", from = "Mikko", tier = "GOLD_RING", note = "60 pv!")
         )
 
         payloads.forEach { original ->

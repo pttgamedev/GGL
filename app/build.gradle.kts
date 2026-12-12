@@ -24,8 +24,24 @@ android {
         manifestPlaceholders["appLinkHost"] = "pttgamedev.github.io"
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("GGL_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("GGL_KEYSTORE_PASS")
+                keyAlias = System.getenv("GGL_KEY_ALIAS")
+                keyPassword = System.getenv("GGL_KEY_PASS")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            val keystorePath = System.getenv("GGL_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

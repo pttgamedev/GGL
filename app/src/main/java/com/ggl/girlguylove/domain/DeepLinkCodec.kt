@@ -23,7 +23,8 @@ sealed class DeepLinkPayload {
         val lat: Double? = null,
         val lng: Double? = null,
         val loc: String? = null,
-        val rad: Int = GameRules.DEFAULT_GPS_RADIUS_METERS
+        val rad: Int = GameRules.DEFAULT_GPS_RADIUS_METERS,
+        val relId: String? = null
     ) : DeepLinkPayload()
 
     @Serializable
@@ -31,7 +32,8 @@ sealed class DeepLinkPayload {
     data class MissionAck(
         val missionId: String,
         val title: String,
-        val by: String
+        val by: String,
+        val relId: String? = null
     ) : DeepLinkPayload()
 
     @Serializable
@@ -41,7 +43,8 @@ sealed class DeepLinkPayload {
         val from: String,
         val qty: Int,
         val note: String = "",
-        val kind: String = "flower"
+        val kind: String = "flower",
+        val relId: String? = null
     ) : DeepLinkPayload()
 
     @Serializable
@@ -51,7 +54,38 @@ sealed class DeepLinkPayload {
         val from: String,
         val qty: Int,
         val note: String = "",
-        val kind: String = "flower"
+        val kind: String = "flower",
+        val relId: String? = null
+    ) : DeepLinkPayload()
+
+    @Serializable
+    @SerialName("pi")
+    data class PairInvite(
+        val relId: String,
+        val from: String,
+        val fromRole: String = "GIRL",
+        val relKind: String = "PARTNER",
+        val fromFamilyRole: String = "NONE"
+    ) : DeepLinkPayload()
+
+    @Serializable
+    @SerialName("pa")
+    data class PairAccept(
+        val relId: String,
+        val from: String,
+        val fromRole: String = "GUY",
+        val relKind: String = "PARTNER",
+        val fromFamilyRole: String = "NONE"
+    ) : DeepLinkPayload()
+
+    @Serializable
+    @SerialName("jg")
+    data class JewelryGift(
+        val orderId: String,
+        val relId: String? = null,
+        val from: String,
+        val tier: String,
+        val note: String = ""
     ) : DeepLinkPayload()
 }
 

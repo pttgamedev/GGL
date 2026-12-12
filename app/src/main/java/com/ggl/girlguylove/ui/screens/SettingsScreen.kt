@@ -83,7 +83,8 @@ fun SettingsScreen(
     val extraModeItems = listOf(
         Triple(UserRole.SINGLE, R.string.role_single, R.string.role_single_desc),
         Triple(UserRole.GAY, R.string.role_gay, R.string.role_gay_desc),
-        Triple(UserRole.BROMANCE, R.string.role_bromance, R.string.role_bromance_desc)
+        Triple(UserRole.BROMANCE, R.string.role_bromance, R.string.role_bromance_desc),
+        Triple(UserRole.FAMILY, R.string.role_family, R.string.role_family_desc)
     )
 
     TropicalTwilightBackdrop {

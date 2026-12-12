@@ -10,14 +10,15 @@ enum class UserRole {
     GUY,
     GAY,
     SINGLE,
-    BROMANCE;
+    BROMANCE,
+    FAMILY;
 
     val isExtraMode: Boolean
-        get() = this == GAY || this == SINGLE || this == BROMANCE
+        get() = this == GAY || this == SINGLE || this == BROMANCE || this == FAMILY
 
     companion object {
         val CORE_MODES = listOf(GIRL, GUY)
-        val EXTRA_MODES = listOf(SINGLE, GAY, BROMANCE)
+        val EXTRA_MODES = listOf(SINGLE, GAY, BROMANCE, FAMILY)
     }
 }
 
@@ -108,6 +109,27 @@ enum class PintTier(
     VIP(R.string.pint_tier_5, R.drawable.pint_tier_5_vip)
 }
 
+@Serializable
+enum class JewelryTier(
+    val streakDaysRequired: Int,
+    val currencyCost: Int,
+    @StringRes val titleRes: Int,
+    @StringRes val descRes: Int,
+    val drawableRes: Int,
+    val emoji: String
+) {
+    NECKLACE(30, 250, R.string.jewelry_necklace_title, R.string.jewelry_necklace_desc, R.drawable.jewelry_necklace, "📿"),
+    GOLD_RING(60, 500, R.string.jewelry_gold_ring_title, R.string.jewelry_gold_ring_desc, R.drawable.jewelry_gold_ring, "💍"),
+    DIAMOND_RING(90, 1000, R.string.jewelry_diamond_ring_title, R.string.jewelry_diamond_ring_desc, R.drawable.jewelry_diamond_ring, "💎")
+}
+
+data class PartnerMissionTemplate(
+    val id: String,
+    @StringRes val titleRes: Int,
+    @StringRes val descriptionRes: Int,
+    val suggestGps: Boolean = false
+)
+
 enum class SoloCategory(@StringRes val labelRes: Int) {
     CARDIO(R.string.cat_cardio),
     ZEN(R.string.cat_zen),
@@ -141,6 +163,54 @@ data class ActiveSoloLock(
     val hasGps: Boolean = false
 )
 
+@Serializable
+enum class RelationshipKind {
+    PARTNER,
+    BROMANCE,
+    PARENT_CHILD,
+    STEPPARENT;
+
+    val isFamily: Boolean
+        get() = this == PARENT_CHILD || this == STEPPARENT
+}
+
+@Serializable
+enum class FamilyMemberRole {
+    NONE,
+    PARENT,
+    CHILD,
+    STEPDAD,
+    STEPMOM;
+
+    fun reciprocal(kind: RelationshipKind): FamilyMemberRole = when (this) {
+        PARENT, STEPDAD, STEPMOM -> CHILD
+        CHILD -> if (kind == RelationshipKind.STEPPARENT) STEPDAD else PARENT
+        NONE -> NONE
+    }
+}
+
+@Serializable
+data class Relationship(
+    val id: String,
+    val partnerName: String,
+    val mode: UserRole,
+    val kind: RelationshipKind = RelationshipKind.PARTNER,
+    val myFamilyRole: FamilyMemberRole = FamilyMemberRole.NONE,
+    val hearts: Int = 0,
+    val missionsCompleted: Int = 0,
+    val missionsGivenConfirmed: Int = 0,
+    val flowersExchanged: Int = 0,
+    val currentStreakDays: Int = 0,
+    val bestStreakDays: Int = 0,
+    val lastActivityAtMillis: Long = 0L,
+    val lastStreakDayKey: String = "",
+    val brokenStreakDays: Int = 0,
+    val streakRestoredCount: Int = 0,
+    val ownedJewelry: Set<JewelryTier> = emptySet(),
+    val paired: Boolean = false,
+    val createdAtMillis: Long = 0L
+)
+
 /**
  * Cloud-syncable player progression snapshot stored locally in DataStore and
  * remotely in Google Play Games Saved Games (Snapshots API).
@@ -158,6 +228,8 @@ data class PlayerProgress(
     val totalHearts: Int = 0,
     val totalCompletedMissions: Int = 0,
     val soloMissionsCompleted: Int = 0,
+    val currencyBalance: Int = 0,
+    val totalCurrencyEarned: Int = 0,
     val spentCoins: Int = 0,
     val girlGivenConfirmedMissions: Int = 0,
     val guyLeaderboardScore: Int = 0,
@@ -165,6 +237,7 @@ data class PlayerProgress(
     val gayLeaderboardScore: Int = 0,
     val singleLeaderboardScore: Int = 0,
     val bromanceLeaderboardScore: Int = 0,
+    val familyLeaderboardScore: Int = 0,
     val lastActiveDayKey: String = "",
     val completedMissionsToday: Int = 0,
     val completedMissionsTodayByRole: Map<UserRole, Int> = emptyMap(),
@@ -183,10 +256,52 @@ data class PlayerProgress(
     val completedDoubleLifeDay: Boolean = false,
     val listenedRadioStations: Set<String> = emptySet(),
     val unlockedAchievementIds: Set<String> = emptySet(),
-    val activeSoloLock: ActiveSoloLock? = null
+    val activeSoloLock: ActiveSoloLock? = null,
+    val relationships: List<Relationship> = emptyList(),
+    val activeRelationshipIdByMode: Map<UserRole, String> = emptyMap(),
+    val missionRelationshipMap: Map<String, String> = emptyMap(),
+    val totalStreaksRestored: Int = 0,
+    val maxLoyalStreakDays: Int = 0
 ) {
     val availableCoins: Int
-        get() = GameRules.availableCoins(soloMissionsCompleted, spentCoins)
+        get() = currencyBalance
+
+    fun relationshipsForMode(targetRole: UserRole = role): List<Relationship> = when (targetRole) {
+        UserRole.GIRL, UserRole.GUY ->
+            relationships.filter { it.mode == UserRole.GIRL || it.mode == UserRole.GUY }
+        else ->
+            relationships.filter { it.mode == targetRole }
+    }
+
+    fun activeRelationship(targetRole: UserRole = role): Relationship? {
+        val list = relationshipsForMode(targetRole)
+        val chosenId = activeRelationshipIdByMode[targetRole]
+        return list.firstOrNull { it.id == chosenId } ?: list.firstOrNull()
+    }
+
+    fun displayHeartsForCurrentMode(): Int = when (role) {
+        UserRole.SINGLE -> singleLeaderboardScore
+        else -> activeRelationship(role)?.hearts ?: 0
+    }
+
+    fun withUpdatedRelationship(updated: Relationship): PlayerProgress {
+        val exists = relationships.any { it.id == updated.id }
+        val nextList = if (exists) {
+            relationships.map { if (it.id == updated.id) updated else it }
+        } else {
+            relationships + updated
+        }
+        return copy(relationships = nextList)
+    }
+
+    fun setActiveRelationship(relId: String, targetRole: UserRole = role): PlayerProgress {
+        val nextMap = if (targetRole == UserRole.GIRL || targetRole == UserRole.GUY) {
+            activeRelationshipIdByMode + (UserRole.GIRL to relId) + (UserRole.GUY to relId)
+        } else {
+            activeRelationshipIdByMode + (targetRole to relId)
+        }
+        return copy(activeRelationshipIdByMode = nextMap)
+    }
 
     fun effectivePrimaryGender(): UserRole = when (role) {
         UserRole.GIRL -> UserRole.GIRL
@@ -217,6 +332,7 @@ data class PlayerProgress(
         UserRole.GAY -> gayLeaderboardScore
         UserRole.SINGLE -> singleLeaderboardScore
         UserRole.BROMANCE -> bromanceLeaderboardScore
+        UserRole.FAMILY -> familyLeaderboardScore
     }
 
     fun incrementRoleScore(targetRole: UserRole, delta: Int): PlayerProgress = when (targetRole) {
@@ -225,5 +341,6 @@ data class PlayerProgress(
         UserRole.GAY -> copy(gayLeaderboardScore = gayLeaderboardScore + delta)
         UserRole.SINGLE -> copy(singleLeaderboardScore = singleLeaderboardScore + delta)
         UserRole.BROMANCE -> copy(bromanceLeaderboardScore = bromanceLeaderboardScore + delta)
+        UserRole.FAMILY -> copy(familyLeaderboardScore = familyLeaderboardScore + delta)
     }
 }

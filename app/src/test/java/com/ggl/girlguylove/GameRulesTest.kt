@@ -3,10 +3,14 @@ package com.ggl.girlguylove
 import com.ggl.girlguylove.domain.AchievementEvaluator
 import com.ggl.girlguylove.domain.ActiveSoloLock
 import com.ggl.girlguylove.domain.BouquetTier
+import com.ggl.girlguylove.domain.FamilyMemberRole
 import com.ggl.girlguylove.domain.GameRules
 import com.ggl.girlguylove.domain.GglAchievement
+import com.ggl.girlguylove.domain.JewelryTier
 import com.ggl.girlguylove.domain.PintTier
 import com.ggl.girlguylove.domain.PlayerProgress
+import com.ggl.girlguylove.domain.Relationship
+import com.ggl.girlguylove.domain.RelationshipKind
 import com.ggl.girlguylove.domain.UserRole
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -96,28 +100,23 @@ class GameRulesTest {
     }
 
     @Test
-    fun `solo mission coin earning and spending follows 10 to 1 ratio`() {
-        assertEquals(0, GameRules.availableCoins(soloMissionsCompleted = 9, spentCoins = 0))
-        assertEquals(9 to 10, GameRules.soloProgressTowardNextCoin(9))
+    fun `solo mission currency earning and 10 to 1 gift spending works accurately`() {
+        assertEquals(0, PlayerProgress().availableCoins)
+        assertEquals(10, GameRules.currencyCostForGifts(1))
+        assertEquals(30, GameRules.currencyCostForGifts(3))
 
-        assertEquals(1, GameRules.availableCoins(soloMissionsCompleted = 10, spentCoins = 0))
-        assertEquals(0 to 10, GameRules.soloProgressTowardNextCoin(10))
-
-        assertEquals(1, GameRules.availableCoins(soloMissionsCompleted = 25, spentCoins = 1))
-        assertEquals(5 to 10, GameRules.soloProgressTowardNextCoin(25))
-
-        assertFalse(GameRules.earnedCoinOnSoloCompletion(8, 9))
-        assertTrue(GameRules.earnedCoinOnSoloCompletion(9, 10))
-        assertTrue(GameRules.earnedCoinOnSoloCompletion(19, 20))
-
-        assertFalse(GameRules.canBuyWithCoins(availableCoins = 1, quantity = 2))
-        assertTrue(GameRules.canBuyWithCoins(availableCoins = 2, quantity = 2))
+        assertFalse(GameRules.canBuyWithCoins(currencyBalance = 9, quantity = 1))
+        assertTrue(GameRules.canBuyWithCoins(currencyBalance = 10, quantity = 1))
+        assertFalse(GameRules.canBuyWithCoins(currencyBalance = 19, quantity = 2))
+        assertTrue(GameRules.canBuyWithCoins(currencyBalance = 20, quantity = 2))
 
         val merged = GameRules.mergeProgress(
-            local = PlayerProgress(soloMissionsCompleted = 14, spentCoins = 1),
-            remote = PlayerProgress(soloMissionsCompleted = 10, spentCoins = 2)
+            local = PlayerProgress(soloMissionsCompleted = 14, currencyBalance = 14, totalCurrencyEarned = 14, spentCoins = 1),
+            remote = PlayerProgress(soloMissionsCompleted = 10, currencyBalance = 18, totalCurrencyEarned = 20, spentCoins = 2)
         )
         assertEquals(14, merged.soloMissionsCompleted)
+        assertEquals(18, merged.currencyBalance)
+        assertEquals(20, merged.totalCurrencyEarned)
         assertEquals(2, merged.spentCoins)
     }
 
@@ -140,15 +139,15 @@ class GameRulesTest {
 
         // Even if GIRL were present in enabledExtraModes, Girl and Guy can never both be active
         val allEnabled = progress.copy(
-            enabledExtraModes = setOf(UserRole.GIRL, UserRole.GAY, UserRole.SINGLE, UserRole.BROMANCE)
+            enabledExtraModes = setOf(UserRole.GIRL, UserRole.GAY, UserRole.SINGLE, UserRole.BROMANCE, UserRole.FAMILY)
         )
         assertEquals(
-            listOf(UserRole.GUY, UserRole.GAY, UserRole.SINGLE, UserRole.BROMANCE),
+            listOf(UserRole.GUY, UserRole.GAY, UserRole.SINGLE, UserRole.BROMANCE, UserRole.FAMILY),
             allEnabled.enabledModes()
         )
         val others = GameRules.availableOtherModesToday(allEnabled)
         assertEquals(
-            listOf(UserRole.GAY, UserRole.SINGLE, UserRole.BROMANCE),
+            listOf(UserRole.GAY, UserRole.SINGLE, UserRole.BROMANCE, UserRole.FAMILY),
             others
         )
 
@@ -217,5 +216,97 @@ class GameRulesTest {
         assertEquals("90s", GameRules.formatDurationShort(90))
         assertEquals("5 min", GameRules.formatDurationShort(300))
         assertEquals("20 min", GameRules.formatDurationShort(1200))
+    }
+
+    @Test
+    fun `rebalanced currency, 48h streak, loyalty bonus, jewelry, and family rules enforce spec`() {
+        assertEquals(20, GameRules.currencyCostForGifts(2))
+        assertFalse(GameRules.canBuyWithCoins(currencyBalance = 19, quantity = 2))
+        assertTrue(GameRules.canBuyWithCoins(currencyBalance = 20, quantity = 2))
+
+        val now = 1_000_000_000L
+        val partnerRel = Relationship(
+            id = "rel_1",
+            partnerName = "Aino",
+            mode = UserRole.GUY,
+            kind = RelationshipKind.PARTNER,
+            currentStreakDays = 30,
+            bestStreakDays = 30,
+            lastActivityAtMillis = now - 10_000L,
+            lastStreakDayKey = "2026-12-11",
+            paired = true
+        )
+        // Within 48h stays alive
+        val stillAlive = GameRules.normalizeRelationshipStreak(partnerRel, now)
+        assertEquals(30, stillAlive.currentStreakDays)
+        assertEquals(0, stillAlive.brokenStreakDays)
+
+        // Past 48h breaks and records brokenStreakDays, then restores cleanly
+        val expired = GameRules.normalizeRelationshipStreak(
+            partnerRel,
+            partnerRel.lastActivityAtMillis + GameRules.STREAK_EXPIRY_MILLIS + 1L
+        )
+        assertEquals(0, expired.currentStreakDays)
+        assertEquals(30, expired.brokenStreakDays)
+        val restored = GameRules.restoreBrokenStreak(expired, now + 100L, "2026-12-13")
+        assertEquals(30, restored.currentStreakDays)
+        assertEquals(0, restored.brokenStreakDays)
+        assertEquals(1, restored.streakRestoredCount)
+
+        // Jewelry: unlocked at 30d/250 for Partner, blocked for Family/Bromance
+        assertTrue(GameRules.canBuyJewelry(partnerRel, JewelryTier.NECKLACE, 250))
+        assertFalse(GameRules.canBuyJewelry(partnerRel, JewelryTier.NECKLACE, 249))
+        assertFalse(GameRules.canBuyJewelry(partnerRel, JewelryTier.GOLD_RING, 1000))
+
+        val parentChildRel = Relationship(
+            id = "rel_fam1",
+            partnerName = "Onni",
+            mode = UserRole.FAMILY,
+            kind = RelationshipKind.PARENT_CHILD,
+            myFamilyRole = FamilyMemberRole.PARENT,
+            currentStreakDays = 90,
+            bestStreakDays = 90,
+            missionsCompleted = 5,
+            paired = true
+        )
+        val stepdadRel = Relationship(
+            id = "rel_fam2",
+            partnerName = "Leo",
+            mode = UserRole.FAMILY,
+            kind = RelationshipKind.STEPPARENT,
+            myFamilyRole = FamilyMemberRole.STEPDAD,
+            missionsGivenConfirmed = 2,
+            paired = true
+        )
+        assertFalse(GameRules.canBuyJewelry(parentChildRel, JewelryTier.NECKLACE, 500))
+        assertFalse(GameRules.canBuyJewelry(stepdadRel, JewelryTier.NECKLACE, 500))
+
+        // Loyalty bonus remains TRUE with 1 Partner + Parent-Child + Stepdad relationships
+        val loyalWithFamily = PlayerProgress(
+            role = UserRole.GUY,
+            relationships = listOf(partnerRel, parentChildRel, stepdadRel),
+            totalCurrencyEarned = 120,
+            currencyBalance = 120
+        )
+        assertTrue(GameRules.hasLoyaltyBonus(loyalWithFamily))
+
+        // Loyalty bonus turns OFF when a 2nd Partner Girl/Guy relationship is added
+        val twoPartners = loyalWithFamily.copy(
+            relationships = loyalWithFamily.relationships + partnerRel.copy(id = "rel_2", partnerName = "Sofia")
+        )
+        assertFalse(GameRules.hasLoyaltyBonus(twoPartners))
+
+        // Reciprocal role + family achievements evaluate cleanly
+        assertEquals(FamilyMemberRole.CHILD, FamilyMemberRole.STEPDAD.reciprocal(RelationshipKind.STEPPARENT))
+        assertEquals(FamilyMemberRole.CHILD, FamilyMemberRole.PARENT.reciprocal(RelationshipKind.PARENT_CHILD))
+        assertEquals(FamilyMemberRole.STEPDAD, FamilyMemberRole.CHILD.reciprocal(RelationshipKind.STEPPARENT))
+
+        val achById = AchievementEvaluator.evaluateAll(loyalWithFamily).associateBy { it.achievement }
+        assertTrue(achById.getValue(GglAchievement.FAMILY_BOND).unlocked)
+        assertTrue(achById.getValue(GglAchievement.BONUS_HERO).unlocked)
+        assertTrue(achById.getValue(GglAchievement.CURRENCY_TYCOON).unlocked)
+        assertTrue(achById.getValue(GglAchievement.FIRST_PAIR).unlocked)
+        assertTrue(achById.getValue(GglAchievement.LOYAL_HEART).unlocked)
+        assertTrue(achById.getValue(GglAchievement.STREAK_30).unlocked)
     }
 }

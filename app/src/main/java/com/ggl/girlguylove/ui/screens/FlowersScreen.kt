@@ -1,8 +1,12 @@
 package com.ggl.girlguylove.ui.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,10 +17,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -33,11 +40,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.ggl.girlguylove.R
 import com.ggl.girlguylove.data.local.FlowerRecordEntity
+import com.ggl.girlguylove.domain.FamilyMemberRole
 import com.ggl.girlguylove.domain.FlowerDirection
 import com.ggl.girlguylove.domain.GameRules
 import com.ggl.girlguylove.domain.GiftKind
+import com.ggl.girlguylove.domain.JewelryTier
+import com.ggl.girlguylove.domain.Relationship
+import com.ggl.girlguylove.domain.RelationshipKind
 import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.ui.GglUiState
 import com.ggl.girlguylove.ui.components.TropicalTwilightBackdrop
@@ -52,29 +64,44 @@ import com.ggl.girlguylove.ui.theme.LocalGglPalette
 @Composable
 fun FlowersScreen(
     uiState: GglUiState,
+    onCreateRelationship: (partnerName: String, kind: RelationshipKind, myFamilyRole: FamilyMemberRole) -> Unit,
+    onSelectRelationship: (relId: String) -> Unit,
+    onRestoreStreakCoins: (relId: String) -> Unit,
+    onRestoreStreakEuro: (relId: String) -> Unit,
+    onBuyJewelry: (tier: JewelryTier, note: String) -> Unit,
     onBuyGift: (quantity: Int, note: String, giftKind: GiftKind, isSelfGift: Boolean) -> Unit,
     onBuyGiftWithCoins: (quantity: Int, note: String, giftKind: GiftKind, isSelfGift: Boolean) -> Unit,
-    onRequestGift: (quantity: Int, note: String, giftKind: GiftKind) -> Unit
+    onRequestGift: (quantity: Int, note: String, giftKind: GiftKind) -> Unit,
+    onBuyOptionalCurrencyPack: () -> Unit
 ) {
     val palette = LocalGglPalette.current
     val progress = uiState.progress
     val isBromance = progress.role == UserRole.BROMANCE
+    val isSingle = progress.role == UserRole.SINGLE
+    val isFamily = progress.role == UserRole.FAMILY
     val giftKind = if (isBromance) GiftKind.PINT else GiftKind.FLOWER
+
+    val modeRelationships = progress.relationshipsForMode()
+    val activeRel = progress.activeRelationship()
+    val loyaltyBonusActive = GameRules.hasLoyaltyBonus(progress)
 
     val isUnlocked = GameRules.isFlowersUnlocked(
         progress.role,
         progress.totalCompletedMissions,
-        progress.girlGivenConfirmedMissions
+        progress.girlGivenConfirmedMissions,
+        activeRel
     )
     val (unlockCur, unlockTarget) = GameRules.flowerUnlockProgress(
         progress.role,
         progress.totalCompletedMissions,
-        progress.girlGivenConfirmedMissions
+        progress.girlGivenConfirmedMissions,
+        activeRel
     )
     val canBuyToday = GameRules.canBuyFlowersToday(progress.flowerPurchasesToday)
 
     var quantity by remember { mutableIntStateOf(uiState.prefillFlowerQty ?: if (isBromance) 2 else 3) }
     var note by remember { mutableStateOf("") }
+    var showCreateRelDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.prefillFlowerQty) {
         uiState.prefillFlowerQty?.let { quantity = it }
@@ -90,6 +117,7 @@ fun FlowersScreen(
     } else {
         GameRules.bouquetTierForCount(quantity).titleRes
     }
+    val currencyCostForOrder = GameRules.currencyCostForGifts(quantity)
 
     TropicalTwilightBackdrop {
         LazyColumn(
@@ -104,7 +132,14 @@ fun FlowersScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = stringResource(if (isBromance) R.string.pints_title else R.string.flowers_title),
+                        text = stringResource(
+                            when {
+                                isBromance -> R.string.pints_title
+                                isFamily -> R.string.family_hub_title
+                                isSingle -> R.string.flowers_title
+                                else -> R.string.rel_hub_title
+                            }
+                        ),
                         style = MaterialTheme.typography.headlineMedium,
                         color = palette.primary
                     )
@@ -119,15 +154,97 @@ fun FlowersScreen(
                 }
             }
 
+            // Relationship Hub (for Partner & Bromance modes)
+            if (!isSingle) {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        modeRelationships.forEach { rel ->
+                            val selected = activeRel?.id == rel.id
+                            val shape = RoundedCornerShape(14.dp)
+                            val relIcon = relationshipIcon(rel.kind)
+                            Box(
+                                modifier = Modifier
+                                    .clip(shape)
+                                    .background(if (selected) palette.bannerBrush else palette.cardBrush)
+                                    .border(
+                                        width = if (selected) 2.dp else 1.dp,
+                                        color = if (selected) palette.inkOutline else palette.primary.copy(alpha = 0.6f),
+                                        shape = shape
+                                    )
+                                    .clickable { onSelectRelationship(rel.id) }
+                                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                            ) {
+                                Text(
+                                    text = "$relIcon ${rel.partnerName} (${rel.hearts} ❤️)",
+                                    color = if (selected) palette.inkOutline else palette.textPrimary,
+                                    fontWeight = FontWeight.Black,
+                                    fontSize = 13.sp
+                                )
+                            }
+                        }
+
+                        VicePopOutlinedButton(
+                            text = stringResource(R.string.rel_new_btn),
+                            onClick = { showCreateRelDialog = true },
+                            borderColor = palette.goldAccent,
+                            textColor = palette.goldAccent
+                        )
+                    }
+                }
+
+                if (activeRel == null) {
+                    item {
+                        VicePopCard(
+                            headerTitle = stringResource(R.string.rel_create_title),
+                            headerBrush = palette.progressBannerBrush,
+                            accentColor = palette.secondary
+                        ) {
+                            Text(
+                                text = stringResource(R.string.rel_none_banner),
+                                color = palette.textPrimary,
+                                fontSize = 14.sp
+                            )
+                            Text(
+                                text = stringResource(R.string.rel_create_subtitle),
+                                color = palette.textMuted,
+                                fontSize = 13.sp
+                            )
+                            VicePopButton(
+                                text = stringResource(R.string.rel_send_invite_btn),
+                                onClick = { showCreateRelDialog = true },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                } else {
+                    item {
+                        RelationshipStatsCard(
+                            rel = activeRel,
+                            loyaltyBonusActive = loyaltyBonusActive && (progress.role == UserRole.GIRL || progress.role == UserRole.GUY),
+                            onRestoreCoins = { onRestoreStreakCoins(activeRel.id) },
+                            onRestoreEuro = { onRestoreStreakEuro(activeRel.id) }
+                        )
+                    }
+                }
+            }
+
             item {
-                val (soloProgress, _) = GameRules.soloProgressTowardNextCoin(progress.soloMissionsCompleted)
                 VicePopProgressBanner(
-                    text = "💰 " + stringResource(
-                        R.string.shop_coin_balance,
-                        progress.availableCoins,
-                        soloProgress
-                    ),
-                    progress = soloProgress.toFloat() / GameRules.SOLO_MISSIONS_PER_COIN.toFloat(),
+                    text = "💰 " + stringResource(R.string.solo_currency_banner, progress.currencyBalance),
+                    progress = if (progress.currencyBalance >= GameRules.CURRENCY_PER_GIFT_UNIT &&
+                        progress.currencyBalance % GameRules.CURRENCY_PER_GIFT_UNIT == 0
+                    ) {
+                        1f
+                    } else {
+                        (progress.currencyBalance % GameRules.CURRENCY_PER_GIFT_UNIT).toFloat() /
+                            GameRules.CURRENCY_PER_GIFT_UNIT.toFloat()
+                    },
                     gradientBrush = palette.coinBannerBrush
                 )
             }
@@ -146,6 +263,7 @@ fun FlowersScreen(
                         Text(
                             text = when {
                                 isBromance -> stringResource(R.string.pints_locked_desc, remaining, unlockCur)
+                                isFamily -> stringResource(R.string.flowers_locked_desc_family, remaining, unlockCur)
                                 progress.role == UserRole.GIRL -> stringResource(R.string.flowers_locked_desc_given, remaining, unlockCur)
                                 else -> stringResource(R.string.flowers_locked_desc_completed, remaining, unlockCur)
                             },
@@ -178,7 +296,7 @@ fun FlowersScreen(
                             Text(
                                 text = stringResource(if (isBromance) R.string.pints_price_rule else R.string.flowers_price_rule),
                                 color = palette.textMuted,
-                                fontSize = 12.sp
+                                fontSize = 13.sp
                             )
 
                             Image(
@@ -197,7 +315,7 @@ fun FlowersScreen(
                                     if (isBromance) R.string.pints_quantity_label else R.string.flowers_quantity_label
                                 ),
                                 color = palette.textMuted,
-                                fontSize = 12.sp
+                                fontSize = 13.sp
                             )
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -239,36 +357,37 @@ fun FlowersScreen(
                                 Text(
                                     text = stringResource(R.string.flowers_demo_tag),
                                     color = palette.secondary,
-                                    fontSize = 11.sp
+                                    fontSize = 12.sp
                                 )
                             }
 
-                            val btnText = when {
-                                isBromance -> stringResource(R.string.pints_buy_gift_btn, quantity)
-                                progress.role == UserRole.SINGLE -> stringResource(R.string.flowers_buy_self_btn, quantity)
-                                else -> stringResource(R.string.flowers_buy_gift_btn, quantity)
-                            }
-                            VicePopButton(
-                                text = btnText,
-                                onClick = {
-                                    onBuyGift(quantity, note, giftKind, progress.role == UserRole.SINGLE)
-                                },
-                                enabled = canBuyToday,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-
                             val coinBtnText = when {
-                                isBromance -> stringResource(R.string.pints_buy_coins_btn, quantity)
-                                progress.role == UserRole.SINGLE -> stringResource(R.string.flowers_buy_self_coins_btn, quantity)
-                                else -> stringResource(R.string.flowers_buy_coins_btn, quantity)
+                                isBromance -> stringResource(R.string.pints_buy_coins_btn, quantity, currencyCostForOrder)
+                                progress.role == UserRole.SINGLE -> stringResource(R.string.flowers_buy_self_coins_btn, quantity, currencyCostForOrder)
+                                else -> stringResource(R.string.flowers_buy_coins_btn, quantity, currencyCostForOrder)
                             }
                             VicePopButton(
                                 text = coinBtnText,
                                 onClick = {
                                     onBuyGiftWithCoins(quantity, note, giftKind, progress.role == UserRole.SINGLE)
                                 },
-                                enabled = canBuyToday && GameRules.canBuyWithCoins(progress.availableCoins, quantity),
+                                enabled = canBuyToday && GameRules.canBuyWithCoins(progress.currencyBalance, quantity),
                                 brush = palette.coinBannerBrush,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            val euroBtnText = when {
+                                isBromance -> stringResource(R.string.pints_buy_gift_btn, quantity)
+                                progress.role == UserRole.SINGLE -> stringResource(R.string.flowers_buy_self_btn, quantity)
+                                else -> stringResource(R.string.flowers_buy_gift_btn, quantity)
+                            }
+                            VicePopOutlinedButton(
+                                text = euroBtnText,
+                                onClick = {
+                                    onBuyGift(quantity, note, giftKind, progress.role == UserRole.SINGLE)
+                                },
+                                enabled = canBuyToday,
+                                borderColor = palette.primary,
                                 modifier = Modifier.fillMaxWidth()
                             )
 
@@ -285,6 +404,25 @@ fun FlowersScreen(
                             }
                         }
                     }
+                }
+            }
+
+            // Couple Jewelry Boutique (strictly shown for romantic Girl/Guy/Gay partner bonds only)
+            if (!isSingle && activeRel != null && activeRel.kind == RelationshipKind.PARTNER) {
+                item {
+                    ViceSectionHeader(
+                        text = stringResource(R.string.jewelry_section_title),
+                        accentColor = palette.goldAccent
+                    )
+                }
+
+                items(JewelryTier.entries, key = { it.name }) { tier ->
+                    JewelryBoutiqueCard(
+                        tier = tier,
+                        rel = activeRel,
+                        currencyBalance = progress.currencyBalance,
+                        onBuy = { onBuyJewelry(tier, note) }
+                    )
                 }
             }
 
@@ -309,6 +447,373 @@ fun FlowersScreen(
                 items(uiState.flowers, key = { it.orderId }) { record ->
                     FlowerHistoryCard(record)
                 }
+            }
+
+            // Unobtrusive optional 1 € currency top-up at very bottom (never pushed prominently)
+            item {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    TextButton(onClick = onBuyOptionalCurrencyPack) {
+                        Text(
+                            text = stringResource(R.string.shop_currency_pack_subtle),
+                            color = palette.textMuted,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showCreateRelDialog) {
+        CreateRelationshipDialog(
+            currentRole = progress.role,
+            onConfirm = { partnerName, kind, myFamilyRole ->
+                showCreateRelDialog = false
+                onCreateRelationship(partnerName, kind, myFamilyRole)
+            },
+            onDismiss = { showCreateRelDialog = false }
+        )
+    }
+}
+
+private fun relationshipIcon(kind: RelationshipKind): String = when (kind) {
+    RelationshipKind.PARENT_CHILD -> "👨‍👧"
+    RelationshipKind.STEPPARENT -> "🏡"
+    RelationshipKind.BROMANCE -> "🍻"
+    RelationshipKind.PARTNER -> "💑"
+}
+
+@Composable
+private fun familyRoleLabel(role: FamilyMemberRole): String = when (role) {
+    FamilyMemberRole.PARENT -> stringResource(R.string.family_role_parent)
+    FamilyMemberRole.CHILD -> stringResource(R.string.family_role_child)
+    FamilyMemberRole.STEPDAD -> stringResource(R.string.family_role_stepdad)
+    FamilyMemberRole.STEPMOM -> stringResource(R.string.family_role_stepmom)
+    FamilyMemberRole.NONE -> ""
+}
+
+@Composable
+private fun RelationshipStatsCard(
+    rel: Relationship,
+    loyaltyBonusActive: Boolean,
+    onRestoreCoins: () -> Unit,
+    onRestoreEuro: () -> Unit
+) {
+    val palette = LocalGglPalette.current
+    val now = System.currentTimeMillis()
+    val normalized = GameRules.normalizeRelationshipStreak(rel, now)
+    val remainingMillis = GameRules.streakRemainingMillis(normalized, now)
+    val statusBadge = stringResource(
+        if (rel.paired) R.string.rel_paired_badge else R.string.rel_pending_badge
+    )
+    val icon = relationshipIcon(rel.kind)
+
+    VicePopCard(
+        headerTitle = "$icon ${rel.partnerName} • ${rel.hearts} ❤️",
+        headerBadge = statusBadge,
+        headerBrush = palette.bannerBrush,
+        accentColor = palette.primary
+    ) {
+        if (rel.kind.isFamily) {
+            val kindText = stringResource(
+                if (rel.kind == RelationshipKind.STEPPARENT) R.string.rel_kind_stepparent
+                else R.string.rel_kind_parent_child
+            )
+            val roleText = familyRoleLabel(rel.myFamilyRole)
+            val tag = if (roleText.isNotBlank()) {
+                "$kindText • ${stringResource(R.string.family_role_you_tag, roleText)}"
+            } else {
+                kindText
+            }
+            Text(
+                text = tag,
+                color = palette.secondary,
+                fontWeight = FontWeight.Bold,
+                fontSize = 13.sp
+            )
+        }
+        Text(
+            text = stringResource(R.string.rel_streak_label, normalized.currentStreakDays, normalized.bestStreakDays),
+            color = palette.goldAccent,
+            fontWeight = FontWeight.Black,
+            fontSize = 16.sp
+        )
+        if (normalized.currentStreakDays > 0 && remainingMillis > 0L) {
+            Text(
+                text = stringResource(
+                    R.string.rel_streak_window,
+                    GameRules.formatCountdownHoursMinutes(remainingMillis)
+                ),
+                color = palette.secondary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        if (rel.kind.isFamily) {
+            Text(
+                text = stringResource(R.string.family_streak_note),
+                color = palette.ecoGreen,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+        } else if (rel.kind == RelationshipKind.PARTNER) {
+            Text(
+                text = stringResource(
+                    if (loyaltyBonusActive) R.string.rel_loyalty_active else R.string.rel_loyalty_inactive
+                ),
+                color = if (loyaltyBonusActive) palette.ecoGreen else palette.textMuted,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        if (normalized.brokenStreakDays > 0) {
+            VicePopCard(
+                headerTitle = stringResource(R.string.rel_streak_broken_title, normalized.brokenStreakDays),
+                headerBrush = palette.coinBannerBrush,
+                contentPadding = PaddingValues(12.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    VicePopButton(
+                        text = stringResource(R.string.rel_streak_restore_coins, GameRules.STREAK_RESTORE_CURRENCY_COST),
+                        onClick = onRestoreCoins,
+                        brush = palette.coinBannerBrush,
+                        modifier = Modifier.weight(1f)
+                    )
+                    VicePopOutlinedButton(
+                        text = stringResource(R.string.rel_streak_restore_euro),
+                        onClick = onRestoreEuro,
+                        borderColor = palette.goldAccent,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun JewelryBoutiqueCard(
+    tier: JewelryTier,
+    rel: Relationship,
+    currencyBalance: Int,
+    onBuy: () -> Unit
+) {
+    val palette = LocalGglPalette.current
+    val owned = tier in rel.ownedJewelry
+    val streakProgress = maxOf(rel.currentStreakDays, rel.bestStreakDays)
+    val streakMet = streakProgress >= tier.streakDaysRequired
+    val canBuy = GameRules.canBuyJewelry(rel, tier, currencyBalance)
+
+    VicePopCard(
+        headerTitle = "${tier.emoji} ${stringResource(tier.titleRes)}",
+        headerBadge = if (owned) {
+            stringResource(R.string.jewelry_owned_badge)
+        } else {
+            "${tier.streakDaysRequired} pv • ${tier.currencyCost} 💰"
+        },
+        headerBrush = if (owned) palette.coinBannerBrush else palette.progressBannerBrush,
+        accentColor = if (owned) palette.goldAccent else palette.secondary,
+        modifier = Modifier.alpha(if (owned || streakMet) 1f else 0.85f)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(tier.drawableRes),
+                contentDescription = stringResource(tier.titleRes),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .border(2.dp, palette.inkOutline, RoundedCornerShape(14.dp))
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = stringResource(tier.descRes),
+                    color = palette.textMuted,
+                    fontSize = 13.sp
+                )
+                if (!owned && !streakMet) {
+                    Text(
+                        text = stringResource(R.string.jewelry_need_streak, tier.streakDaysRequired, streakProgress),
+                        color = palette.goldAccent,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+        }
+        if (!owned) {
+            VicePopButton(
+                text = stringResource(R.string.jewelry_buy_btn, tier.currencyCost),
+                onClick = onBuy,
+                enabled = canBuy,
+                brush = palette.coinBannerBrush,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun CreateRelationshipDialog(
+    currentRole: UserRole,
+    onConfirm: (String, RelationshipKind, FamilyMemberRole) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalGglPalette.current
+    var partnerName by remember { mutableStateOf("") }
+    var selectedKind by remember(currentRole) {
+        mutableStateOf(
+            when (currentRole) {
+                UserRole.FAMILY -> RelationshipKind.PARENT_CHILD
+                UserRole.BROMANCE -> RelationshipKind.BROMANCE
+                else -> RelationshipKind.PARTNER
+            }
+        )
+    }
+    var selectedFamilyRole by remember(currentRole) {
+        mutableStateOf(
+            if (currentRole == UserRole.FAMILY) FamilyMemberRole.PARENT else FamilyMemberRole.NONE
+        )
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        VicePopCard(
+            headerTitle = stringResource(R.string.rel_create_title),
+            headerBrush = palette.bannerBrush,
+            cornerRadius = 22.dp
+        ) {
+            Text(
+                text = stringResource(R.string.rel_create_subtitle),
+                color = palette.textMuted,
+                fontSize = 13.sp
+            )
+            if (currentRole == UserRole.FAMILY) {
+                Text(
+                    text = stringResource(R.string.rel_kind_section_label),
+                    color = palette.textPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(
+                        RelationshipKind.PARENT_CHILD to R.string.rel_kind_parent_child,
+                        RelationshipKind.STEPPARENT to R.string.rel_kind_stepparent
+                    ).forEach { (kindOption, labelRes) ->
+                        val active = selectedKind == kindOption
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (active) palette.bannerBrush else palette.cardBrush)
+                                .border(
+                                    width = if (active) 2.dp else 1.dp,
+                                    color = if (active) palette.inkOutline else palette.primary.copy(alpha = 0.6f),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .clickable {
+                                    selectedKind = kindOption
+                                    selectedFamilyRole = if (kindOption == RelationshipKind.STEPPARENT) {
+                                        FamilyMemberRole.STEPDAD
+                                    } else {
+                                        FamilyMemberRole.PARENT
+                                    }
+                                }
+                                .padding(horizontal = 8.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = stringResource(labelRes),
+                                color = if (active) palette.inkOutline else palette.textPrimary,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = stringResource(R.string.family_role_section_label),
+                    color = palette.textPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
+                val roleChoices = if (selectedKind == RelationshipKind.STEPPARENT) {
+                    listOf(FamilyMemberRole.STEPDAD, FamilyMemberRole.STEPMOM, FamilyMemberRole.CHILD)
+                } else {
+                    listOf(FamilyMemberRole.PARENT, FamilyMemberRole.CHILD)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    roleChoices.forEach { famRole ->
+                        val active = selectedFamilyRole == famRole
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (active) palette.progressBannerBrush else palette.cardBrush)
+                                .border(
+                                    width = if (active) 2.dp else 1.dp,
+                                    color = if (active) palette.inkOutline else palette.secondary.copy(alpha = 0.6f),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .clickable { selectedFamilyRole = famRole }
+                                .padding(horizontal = 6.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = familyRoleLabel(famRole),
+                                color = if (active) palette.inkOutline else palette.textPrimary,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp
+                            )
+                        }
+                    }
+                }
+            }
+            OutlinedTextField(
+                value = partnerName,
+                onValueChange = { partnerName = it },
+                label = { Text(stringResource(R.string.rel_partner_name_label)) },
+                placeholder = { Text(stringResource(R.string.rel_partner_name_hint)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                VicePopOutlinedButton(
+                    text = stringResource(R.string.btn_decline),
+                    onClick = onDismiss,
+                    borderColor = palette.textMuted,
+                    textColor = palette.textPrimary,
+                    modifier = Modifier.weight(1f)
+                )
+                VicePopButton(
+                    text = stringResource(R.string.rel_send_invite_btn),
+                    onClick = { onConfirm(partnerName, selectedKind, selectedFamilyRole) },
+                    enabled = partnerName.trim().isNotEmpty(),
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
     }
@@ -355,7 +860,7 @@ private fun FlowerHistoryCard(record: FlowerRecordEntity) {
                     Text(
                         text = "\"${record.note}\"",
                         color = palette.textMuted,
-                        fontSize = 12.sp
+                        fontSize = 13.sp
                     )
                 }
             }

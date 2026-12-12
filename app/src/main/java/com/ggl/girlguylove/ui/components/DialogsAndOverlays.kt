@@ -30,12 +30,16 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.ggl.girlguylove.R
 import com.ggl.girlguylove.domain.DeepLinkPayload
+import com.ggl.girlguylove.domain.FamilyMemberRole
 import com.ggl.girlguylove.domain.GameRules
 import com.ggl.girlguylove.domain.GiftKind
+import com.ggl.girlguylove.domain.JewelryTier
 import com.ggl.girlguylove.domain.PlayerProgress
+import com.ggl.girlguylove.domain.RelationshipKind
 import com.ggl.girlguylove.domain.ThemeChoice
 import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.ui.BouquetRevealModal
+import com.ggl.girlguylove.ui.JewelryRevealModal
 import com.ggl.girlguylove.ui.MissionPassedModal
 import com.ggl.girlguylove.ui.theme.GglPalettes
 import com.ggl.girlguylove.ui.theme.LocalGglPalette
@@ -50,7 +54,7 @@ fun MissionPassedDialog(
     Dialog(onDismissRequest = onDismiss) {
         VicePopCard(
             headerTitle = "⭐ " + stringResource(R.string.mission_passed_banner),
-            headerBadge = stringResource(R.string.mission_passed_reward),
+            headerBadge = modal.rewardText,
             headerBrush = palette.coinBannerBrush,
             accentColor = palette.goldAccent,
             cornerRadius = 22.dp
@@ -67,13 +71,13 @@ fun MissionPassedDialog(
                     textAlign = TextAlign.Center
                 )
                 ViceStickerPill(
-                    text = stringResource(R.string.mission_passed_reward),
+                    text = modal.rewardText,
                     borderColor = palette.primary
                 )
 
-                if (modal.earnedCoinBonus) {
+                if (modal.isLoyaltyBonus) {
                     ViceStickerPill(
-                        text = "💰 " + stringResource(R.string.mission_passed_coin_bonus),
+                        text = "💎 " + stringResource(R.string.mission_passed_loyalty_bonus),
                         borderColor = palette.goldAccent
                     )
                 }
@@ -206,6 +210,83 @@ fun BouquetRevealDialog(
 }
 
 @Composable
+fun JewelryRevealDialog(
+    modal: JewelryRevealModal,
+    onSendShare: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalGglPalette.current
+    val tierTitle = stringResource(modal.tier.titleRes)
+
+    Dialog(onDismissRequest = onDismiss) {
+        VicePopCard(
+            headerTitle = stringResource(R.string.jewelry_reveal_title, tierTitle),
+            headerBadge = modal.tier.emoji,
+            headerBrush = palette.coinBannerBrush,
+            accentColor = palette.goldAccent,
+            cornerRadius = 22.dp
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Image(
+                    painter = painterResource(modal.tier.drawableRes),
+                    contentDescription = tierTitle,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth(0.75f)
+                        .aspectRatio(1f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .border(2.dp, palette.inkOutline, RoundedCornerShape(18.dp))
+                )
+
+                Text(
+                    text = modal.partnerName,
+                    color = palette.goldAccent,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 18.sp
+                )
+
+                Text(
+                    text = stringResource(modal.tier.descRes),
+                    color = palette.textMuted,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
+
+                if (modal.note.isNotBlank()) {
+                    Text(
+                        text = "\"${modal.note}\"",
+                        color = palette.textPrimary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                if (modal.giftShareText != null) {
+                    VicePopButton(
+                        text = stringResource(R.string.btn_resend_sms),
+                        onClick = { onSendShare(modal.giftShareText) },
+                        brush = palette.coinBannerBrush,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                VicePopOutlinedButton(
+                    text = stringResource(R.string.btn_close),
+                    onClick = onDismiss,
+                    borderColor = palette.textMuted,
+                    textColor = palette.textPrimary,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun IncomingDeepLinkDialog(
     payload: DeepLinkPayload,
     onAccept: (DeepLinkPayload) -> Unit,
@@ -221,6 +302,9 @@ fun IncomingDeepLinkDialog(
         is DeepLinkPayload.FlowerGift -> stringResource(
             if (payload.kind == "pint") R.string.incoming_pint_gift_title else R.string.incoming_flower_gift_title
         )
+        is DeepLinkPayload.PairInvite -> stringResource(R.string.incoming_pair_invite_title)
+        is DeepLinkPayload.PairAccept -> stringResource(R.string.incoming_pair_accept_title)
+        is DeepLinkPayload.JewelryGift -> stringResource(R.string.incoming_jewelry_gift_title)
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -295,6 +379,61 @@ fun IncomingDeepLinkDialog(
                             payload.from,
                             payload.qty
                         ),
+                        color = palette.textPrimary,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    if (payload.note.isNotBlank()) {
+                        Text(
+                            text = "\"${payload.note}\"",
+                            color = palette.textMuted,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+
+                is DeepLinkPayload.PairInvite -> {
+                    val relKind = runCatching { RelationshipKind.valueOf(payload.relKind) }
+                        .getOrDefault(RelationshipKind.PARTNER)
+                    Text(
+                        text = stringResource(R.string.incoming_pair_invite_body, payload.from),
+                        color = palette.textPrimary,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    if (relKind.isFamily) {
+                        ViceStickerPill(
+                            text = stringResource(
+                                if (relKind == RelationshipKind.STEPPARENT) R.string.rel_kind_stepparent
+                                else R.string.rel_kind_parent_child
+                            ),
+                            borderColor = palette.ecoGreen
+                        )
+                    }
+                }
+
+                is DeepLinkPayload.PairAccept -> {
+                    val relKind = runCatching { RelationshipKind.valueOf(payload.relKind) }
+                        .getOrDefault(RelationshipKind.PARTNER)
+                    Text(
+                        text = stringResource(R.string.incoming_pair_accept_body, payload.from),
+                        color = palette.textPrimary,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    if (relKind.isFamily) {
+                        ViceStickerPill(
+                            text = stringResource(
+                                if (relKind == RelationshipKind.STEPPARENT) R.string.rel_kind_stepparent
+                                else R.string.rel_kind_parent_child
+                            ),
+                            borderColor = palette.ecoGreen
+                        )
+                    }
+                }
+
+                is DeepLinkPayload.JewelryGift -> {
+                    val tier = runCatching { JewelryTier.valueOf(payload.tier) }.getOrNull()
+                    val tierTitle = if (tier != null) stringResource(tier.titleRes) else payload.tier
+                    Text(
+                        text = stringResource(R.string.incoming_jewelry_gift_body, payload.from, tierTitle),
                         color = palette.textPrimary,
                         style = MaterialTheme.typography.bodyLarge
                     )
@@ -429,6 +568,7 @@ private fun roleDisplayName(role: UserRole): String = when (role) {
     UserRole.GAY -> stringResource(R.string.role_gay)
     UserRole.SINGLE -> stringResource(R.string.role_single)
     UserRole.BROMANCE -> stringResource(R.string.role_bromance)
+    UserRole.FAMILY -> stringResource(R.string.role_family)
 }
 
 @Composable
@@ -438,4 +578,5 @@ private fun roleShortDesc(role: UserRole): String = when (role) {
     UserRole.GAY -> stringResource(R.string.role_gay_desc)
     UserRole.SINGLE -> stringResource(R.string.role_single_desc)
     UserRole.BROMANCE -> stringResource(R.string.role_bromance_desc)
+    UserRole.FAMILY -> stringResource(R.string.role_family_desc)
 }

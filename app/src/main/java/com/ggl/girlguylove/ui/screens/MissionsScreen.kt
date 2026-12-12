@@ -1,5 +1,6 @@
 package com.ggl.girlguylove.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -34,9 +35,13 @@ import androidx.compose.ui.unit.sp
 import com.ggl.girlguylove.R
 import com.ggl.girlguylove.data.local.MissionEntity
 import com.ggl.girlguylove.domain.AchievementEvaluator
+import com.ggl.girlguylove.domain.FamilyMemberRole
 import com.ggl.girlguylove.domain.GameRules
 import com.ggl.girlguylove.domain.MissionStatus
 import com.ggl.girlguylove.domain.MissionType
+import com.ggl.girlguylove.domain.PartnerMissionTemplate
+import com.ggl.girlguylove.domain.Relationship
+import com.ggl.girlguylove.domain.RelationshipKind
 import com.ggl.girlguylove.domain.SoloMissionTemplate
 import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.domain.WorkoutMissionTemplate
@@ -59,6 +64,10 @@ fun MissionsScreen(
     onCreateCustomSoloMission: () -> Unit,
     onShuffleSolo: () -> Unit,
     onAcceptSoloTemplate: (SoloMissionTemplate) -> Unit,
+    onShufflePartnerIdeas: () -> Unit,
+    onSendPartnerIdeaNow: (PartnerMissionTemplate) -> Unit,
+    onCustomizePartnerIdea: (PartnerMissionTemplate) -> Unit,
+    onShuffleFamilyIdeas: () -> Unit,
     onShuffleWorkouts: () -> Unit,
     onAcceptWorkoutTemplate: (WorkoutMissionTemplate) -> Unit,
     onChallengeBroWorkout: (WorkoutMissionTemplate) -> Unit,
@@ -67,7 +76,8 @@ fun MissionsScreen(
     onCompleteMission: (MissionEntity) -> Unit,
     onResendSms: (MissionEntity) -> Unit,
     onResendAckSms: (MissionEntity) -> Unit,
-    onOpenDailyLimitDialog: () -> Unit
+    onOpenDailyLimitDialog: () -> Unit,
+    onOpenRelationshipTab: () -> Unit
 ) {
     val palette = LocalGglPalette.current
     val progress = uiState.progress
@@ -75,17 +85,26 @@ fun MissionsScreen(
     val historyMissions = uiState.missions.filter { it.status == MissionStatus.COMPLETED || it.status == MissionStatus.CONFIRMED }
     val completedTodayInMode = progress.completedTodayFor(progress.role)
     val canCompleteToday = GameRules.canCompleteMissionToday(completedTodayInMode)
+    val activeRel = progress.activeRelationship()
+    val loyaltyActive = GameRules.hasLoyaltyBonus(progress)
     val (unlockCur, unlockTarget) = GameRules.flowerUnlockProgress(
         progress.role,
         progress.totalCompletedMissions,
-        progress.girlGivenConfirmedMissions
+        progress.girlGivenConfirmedMissions,
+        activeRel
     )
     val isUnlocked = GameRules.isFlowersUnlocked(
         progress.role,
         progress.totalCompletedMissions,
-        progress.girlGivenConfirmedMissions
+        progress.girlGivenConfirmedMissions,
+        activeRel
     )
     val isSingleMode = progress.role == UserRole.SINGLE
+    val isFamilyChild = progress.role == UserRole.FAMILY && activeRel?.myFamilyRole == FamilyMemberRole.CHILD
+    val canGivePartnerMissions = progress.role == UserRole.GIRL ||
+        progress.role == UserRole.GAY ||
+        progress.role == UserRole.BROMANCE ||
+        (progress.role == UserRole.FAMILY && !isFamilyChild)
 
     TropicalTwilightBackdrop {
         LazyColumn(
@@ -96,9 +115,13 @@ fun MissionsScreen(
             item {
                 TopHudHeader(
                     role = progress.role,
-                    hearts = progress.totalHearts,
-                    coins = progress.availableCoins,
-                    completedToday = completedTodayInMode
+                    hearts = progress.displayHeartsForCurrentMode(),
+                    globalHeartsForRank = progress.totalHearts,
+                    coins = progress.currencyBalance,
+                    completedToday = completedTodayInMode,
+                    activeRelationship = activeRel,
+                    loyaltyActive = loyaltyActive,
+                    onTapRelationship = onOpenRelationshipTab
                 )
             }
 
@@ -112,9 +135,8 @@ fun MissionsScreen(
             }
 
             item {
-                SoloCoinProgressCard(
-                    soloCompleted = progress.soloMissionsCompleted,
-                    availableCoins = progress.availableCoins
+                SoloCurrencyBannerCard(
+                    currencyBalance = progress.currencyBalance
                 )
             }
 
@@ -126,6 +148,7 @@ fun MissionsScreen(
                         UserRole.GAY -> stringResource(R.string.role_gay)
                         UserRole.SINGLE -> stringResource(R.string.role_single)
                         UserRole.BROMANCE -> stringResource(R.string.role_bromance)
+                        UserRole.FAMILY -> stringResource(R.string.role_family)
                     }
                     VicePopCard(
                         headerTitle = "⛔ " + stringResource(R.string.daily_limit_dialog_title),
@@ -135,7 +158,7 @@ fun MissionsScreen(
                         Text(
                             text = stringResource(R.string.daily_limit_banner_mode, modeName),
                             color = palette.textPrimary,
-                            fontSize = 13.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
                         VicePopButton(
@@ -153,7 +176,7 @@ fun MissionsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    if (progress.role == UserRole.GIRL || progress.role == UserRole.GAY || progress.role == UserRole.BROMANCE) {
+                    if (canGivePartnerMissions) {
                         VicePopButton(
                             text = stringResource(R.string.btn_new_partner_mission),
                             onClick = onCreatePartnerMission,
@@ -211,6 +234,76 @@ fun MissionsScreen(
                 }
             }
 
+            if (progress.role == UserRole.GIRL || progress.role == UserRole.GAY) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ViceSectionHeader(
+                            text = stringResource(R.string.section_partner_ideas),
+                            accentColor = palette.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = onShufflePartnerIdeas) {
+                            Icon(Icons.Default.Refresh, contentDescription = null, tint = palette.secondary)
+                            Text(
+                                text = stringResource(R.string.btn_shuffle_solo),
+                                color = palette.secondary,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
+                }
+
+                items(uiState.partnerIdeas, key = { it.id }) { idea ->
+                    PartnerIdeaCard(
+                        template = idea,
+                        onSendNow = { onSendPartnerIdeaNow(idea) },
+                        onCustomize = { onCustomizePartnerIdea(idea) }
+                    )
+                }
+            }
+
+            if (progress.role == UserRole.FAMILY && !isFamilyChild) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ViceSectionHeader(
+                            text = stringResource(R.string.section_family_ideas),
+                            accentColor = palette.primary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = onShuffleFamilyIdeas) {
+                            Icon(Icons.Default.Refresh, contentDescription = null, tint = palette.secondary)
+                            Text(
+                                text = stringResource(R.string.btn_shuffle_solo),
+                                color = palette.secondary,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
+                    }
+                }
+
+                items(uiState.familyIdeas, key = { it.id }) { idea ->
+                    PartnerIdeaCard(
+                        template = idea,
+                        onSendNow = { onSendPartnerIdeaNow(idea) },
+                        onCustomize = { onCustomizePartnerIdea(idea) }
+                    )
+                }
+            }
+
             if (progress.role == UserRole.BROMANCE) {
                 item {
                     Row(
@@ -229,7 +322,7 @@ fun MissionsScreen(
                                 text = stringResource(R.string.btn_shuffle_solo),
                                 color = palette.secondary,
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp,
+                                fontSize = 13.sp,
                                 maxLines = 1,
                                 softWrap = false
                             )
@@ -257,7 +350,13 @@ fun MissionsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     ViceSectionHeader(
-                        text = stringResource(R.string.section_solo_missions),
+                        text = stringResource(
+                            if (progress.role == UserRole.GUY || isFamilyChild) {
+                                R.string.section_solo_while_waiting
+                            } else {
+                                R.string.section_solo_missions
+                            }
+                        ),
                         accentColor = palette.secondary,
                         modifier = Modifier.weight(1f)
                     )
@@ -267,7 +366,7 @@ fun MissionsScreen(
                             text = stringResource(R.string.btn_shuffle_solo),
                             color = palette.secondary,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp,
+                            fontSize = 13.sp,
                             maxLines = 1,
                             softWrap = false
                         )
@@ -296,6 +395,43 @@ fun MissionsScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PartnerIdeaCard(
+    template: PartnerMissionTemplate,
+    onSendNow: () -> Unit,
+    onCustomize: () -> Unit
+) {
+    val palette = LocalGglPalette.current
+    VicePopCard(
+        headerTitle = stringResource(template.titleRes),
+        headerBadge = "+1 ❤️",
+        headerBrush = palette.bannerBrush,
+        accentColor = palette.primary
+    ) {
+        Text(
+            text = stringResource(template.descriptionRes),
+            style = MaterialTheme.typography.bodyMedium,
+            color = palette.textMuted
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            VicePopOutlinedButton(
+                text = stringResource(R.string.btn_customize_gps),
+                onClick = onCustomize,
+                borderColor = palette.secondary,
+                modifier = Modifier.weight(1f)
+            )
+            VicePopButton(
+                text = stringResource(R.string.btn_send_now),
+                onClick = onSendNow,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
@@ -382,7 +518,7 @@ private fun WorkoutChallengeCard(
     val durationLabel = GameRules.formatDurationShort(template.durationSeconds)
     VicePopCard(
         headerTitle = stringResource(template.titleRes),
-        headerBadge = "⏱ $durationLabel • +1 ❤️",
+        headerBadge = "⏱ $durationLabel • +1 💰",
         headerBrush = palette.bannerBrush
     ) {
         Text(
@@ -395,7 +531,7 @@ private fun WorkoutChallengeCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             VicePopOutlinedButton(
-                text = stringResource(R.string.btn_accept_solo_timed, durationLabel),
+                text = stringResource(R.string.btn_accept_solo_timed_currency, durationLabel),
                 onClick = onAcceptSolo,
                 modifier = Modifier.weight(1f)
             )
@@ -412,8 +548,12 @@ private fun WorkoutChallengeCard(
 fun TopHudHeader(
     role: UserRole,
     hearts: Int,
+    globalHeartsForRank: Int,
     coins: Int,
-    completedToday: Int
+    completedToday: Int,
+    activeRelationship: Relationship?,
+    loyaltyActive: Boolean,
+    onTapRelationship: () -> Unit
 ) {
     val palette = LocalGglPalette.current
     val roleLabel = when (role) {
@@ -422,10 +562,11 @@ fun TopHudHeader(
         UserRole.GAY -> stringResource(R.string.role_gay).uppercase()
         UserRole.SINGLE -> stringResource(R.string.role_single).uppercase()
         UserRole.BROMANCE -> stringResource(R.string.role_bromance).uppercase()
+        UserRole.FAMILY -> stringResource(R.string.role_family).uppercase()
     }
-    val rank = AchievementEvaluator.currentRankTitle(hearts)
+    val rank = AchievementEvaluator.currentRankTitle(globalHeartsForRank)
 
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -445,25 +586,51 @@ fun TopHudHeader(
                 )
             }
         }
-        if (rank != null) {
-            ViceStickerPill(
-                text = "${rank.emoji} ${stringResource(rank.titleRes).uppercase()}",
-                borderColor = palette.goldAccent
-            )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (rank != null) {
+                ViceStickerPill(
+                    text = "${rank.emoji} ${stringResource(rank.titleRes).uppercase()}",
+                    borderColor = palette.goldAccent
+                )
+            }
+            if (role != UserRole.SINGLE) {
+                val relText = if (activeRelationship != null) {
+                    val icon = when (activeRelationship.kind) {
+                        RelationshipKind.PARENT_CHILD -> "👨‍👧"
+                        RelationshipKind.STEPPARENT -> "🏡"
+                        RelationshipKind.BROMANCE -> "🍻"
+                        RelationshipKind.PARTNER -> "💑"
+                    }
+                    val base = "$icon ${activeRelationship.partnerName} • 🔥 ${activeRelationship.currentStreakDays} pv"
+                    if (loyaltyActive && (role == UserRole.GIRL || role == UserRole.GUY)) "$base • 💎" else base
+                } else {
+                    (if (role == UserRole.FAMILY) "🏡 " else "💑 ") + stringResource(R.string.rel_new_btn)
+                }
+                ViceStickerPill(
+                    text = relText,
+                    borderColor = palette.secondary,
+                    modifier = Modifier.clickable(onClick = onTapRelationship)
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun SoloCoinProgressCard(
-    soloCompleted: Int,
-    availableCoins: Int
-) {
+private fun SoloCurrencyBannerCard(currencyBalance: Int) {
     val palette = LocalGglPalette.current
-    val (towardNext, target) = GameRules.soloProgressTowardNextCoin(soloCompleted)
+    val progressToNextGift = (currencyBalance % GameRules.CURRENCY_PER_GIFT_UNIT).toFloat() /
+        GameRules.CURRENCY_PER_GIFT_UNIT.toFloat()
     VicePopProgressBanner(
-        text = "💰 " + stringResource(R.string.solo_coin_progress, towardNext, availableCoins),
-        progress = towardNext.toFloat() / target.toFloat(),
+        text = "💰 " + stringResource(R.string.solo_currency_banner, currencyBalance),
+        progress = if (currencyBalance >= GameRules.CURRENCY_PER_GIFT_UNIT &&
+            currencyBalance % GameRules.CURRENCY_PER_GIFT_UNIT == 0
+        ) 1f else progressToNextGift,
         gradientBrush = palette.coinBannerBrush
     )
 }
@@ -516,7 +683,7 @@ private fun ActiveMissionCard(
 
     VicePopCard(
         headerTitle = headerLabel,
-        headerBadge = "+1 ❤️",
+        headerBadge = if (mission.type == MissionType.SOLO) "+1 💰" else "+1 ❤️",
         headerBrush = if (mission.type == MissionType.SOLO) palette.coinBannerBrush else palette.bannerBrush,
         accentColor = palette.primary
     ) {
@@ -543,7 +710,7 @@ private fun ActiveMissionCard(
                     text = "${mission.locationLabel ?: "GPS"} • ${stringResource(R.string.gps_required_radius, mission.radiusMeters)}",
                     color = palette.primary,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp
+                    fontSize = 13.sp
                 )
             }
         }
@@ -552,7 +719,7 @@ private fun ActiveMissionCard(
             Text(
                 text = gpsFeedback.message,
                 color = if (gpsFeedback.isInRange) palette.ecoGreen else palette.goldAccent,
-                fontSize = 12.sp,
+                fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold
             )
         }
@@ -567,7 +734,7 @@ private fun ActiveMissionCard(
                     text = stringResource(R.string.status_sent),
                     color = palette.goldAccent,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp
+                    fontSize = 13.sp
                 )
                 VicePopOutlinedButton(
                     text = stringResource(R.string.btn_resend_sms),
@@ -620,8 +787,8 @@ private fun SoloSuggestionCard(
     val durationLabel = GameRules.formatDurationShort(template.durationSeconds)
     VicePopCard(
         headerTitle = stringResource(template.category.labelRes).uppercase(),
-        headerBadge = "⏱ $durationLabel • +1 ❤️",
-        headerBrush = palette.progressBannerBrush,
+        headerBadge = "⏱ $durationLabel • +1 💰",
+        headerBrush = palette.coinBannerBrush,
         accentColor = palette.secondary
     ) {
         Text(
@@ -635,7 +802,7 @@ private fun SoloSuggestionCard(
             color = palette.textMuted
         )
         VicePopOutlinedButton(
-            text = stringResource(R.string.btn_accept_solo_timed, durationLabel),
+            text = stringResource(R.string.btn_accept_solo_timed_currency, durationLabel),
             onClick = onAccept,
             borderColor = palette.secondary,
             modifier = Modifier.fillMaxWidth()
@@ -663,22 +830,23 @@ private fun HistoryMissionCard(
                     text = mission.title,
                     color = palette.textPrimary,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp
+                    fontSize = 15.sp
                 )
                 val statusLabel = if (mission.status == MissionStatus.CONFIRMED) {
                     stringResource(R.string.status_confirmed)
                 } else {
                     stringResource(R.string.status_completed)
                 }
+                val rewardTag = if (mission.type == MissionType.SOLO) "+1 💰" else "+1 ❤️"
                 Text(
-                    text = "$statusLabel • +1 ❤️",
+                    text = "$statusLabel • $rewardTag",
                     color = palette.goldAccent,
-                    fontSize = 12.sp
+                    fontSize = 13.sp
                 )
             }
             if (mission.ackUrl != null) {
                 TextButton(onClick = onResendAckSms) {
-                    Text(stringResource(R.string.btn_send_ack_sms), color = palette.primary, fontSize = 11.sp)
+                    Text(stringResource(R.string.btn_send_ack_sms), color = palette.primary, fontSize = 12.sp)
                 }
             }
         }

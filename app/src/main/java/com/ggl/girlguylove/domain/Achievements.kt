@@ -6,6 +6,7 @@ import com.ggl.girlguylove.R
 enum class AchievementCategory {
     HEARTS,
     MISSIONS,
+    RELATIONSHIPS_AND_JEWELRY,
     GIFTS_AND_SOLO,
     SECRET
 }
@@ -127,7 +128,93 @@ enum class GglAchievement(
         isIncrementalPlay = true
     ),
 
-    // 3. Gifts, Solo Coins & Bromance
+    // 3. Relationships, Loyalty, Streaks & Jewelry
+    FIRST_PAIR(
+        id = "ach_first_pair",
+        category = AchievementCategory.RELATIONSHIPS_AND_JEWELRY,
+        emoji = "💑",
+        titleRes = R.string.ach_first_pair_title,
+        descRes = R.string.ach_first_pair_desc,
+        targetSteps = 1
+    ),
+    LOYAL_HEART(
+        id = "ach_loyal_heart",
+        category = AchievementCategory.RELATIONSHIPS_AND_JEWELRY,
+        emoji = "💞",
+        titleRes = R.string.ach_loyal_heart_title,
+        descRes = R.string.ach_loyal_heart_desc,
+        targetSteps = 7,
+        isIncrementalPlay = true
+    ),
+    STREAK_7(
+        id = "ach_streak_7",
+        category = AchievementCategory.RELATIONSHIPS_AND_JEWELRY,
+        emoji = "🔥",
+        titleRes = R.string.ach_streak_7_title,
+        descRes = R.string.ach_streak_7_desc,
+        targetSteps = 7,
+        isIncrementalPlay = true
+    ),
+    STREAK_30(
+        id = "ach_streak_30",
+        category = AchievementCategory.RELATIONSHIPS_AND_JEWELRY,
+        emoji = "💥",
+        titleRes = R.string.ach_streak_30_title,
+        descRes = R.string.ach_streak_30_desc,
+        targetSteps = 30,
+        isIncrementalPlay = true
+    ),
+    STREAK_SAVED(
+        id = "ach_streak_saved",
+        category = AchievementCategory.RELATIONSHIPS_AND_JEWELRY,
+        emoji = "🛟",
+        titleRes = R.string.ach_streak_saved_title,
+        descRes = R.string.ach_streak_saved_desc,
+        targetSteps = 1
+    ),
+    JEWELRY_NECKLACE(
+        id = "ach_jewelry_necklace",
+        category = AchievementCategory.RELATIONSHIPS_AND_JEWELRY,
+        emoji = "📿",
+        titleRes = R.string.ach_jewelry_necklace_title,
+        descRes = R.string.ach_jewelry_necklace_desc,
+        targetSteps = 1
+    ),
+    JEWELRY_GOLD_RING(
+        id = "ach_jewelry_gold_ring",
+        category = AchievementCategory.RELATIONSHIPS_AND_JEWELRY,
+        emoji = "💍",
+        titleRes = R.string.ach_jewelry_gold_ring_title,
+        descRes = R.string.ach_jewelry_gold_ring_desc,
+        targetSteps = 1
+    ),
+    JEWELRY_DIAMOND_RING(
+        id = "ach_jewelry_diamond_ring",
+        category = AchievementCategory.RELATIONSHIPS_AND_JEWELRY,
+        emoji = "💎",
+        titleRes = R.string.ach_jewelry_diamond_ring_title,
+        descRes = R.string.ach_jewelry_diamond_ring_desc,
+        targetSteps = 1
+    ),
+    FAMILY_BOND(
+        id = "ach_family_bond",
+        category = AchievementCategory.RELATIONSHIPS_AND_JEWELRY,
+        emoji = "🏡",
+        titleRes = R.string.ach_family_bond_title,
+        descRes = R.string.ach_family_bond_desc,
+        targetSteps = 1
+    ),
+    BONUS_HERO(
+        id = "ach_bonus_hero",
+        category = AchievementCategory.RELATIONSHIPS_AND_JEWELRY,
+        emoji = "🌟",
+        titleRes = R.string.ach_bonus_hero_title,
+        descRes = R.string.ach_bonus_hero_desc,
+        targetSteps = 5,
+        isIncrementalPlay = true
+    ),
+
+    // 4. Gifts, Solo Coins & Bromance
     VIP_ACCESS(
         id = "ach_vip_access",
         category = AchievementCategory.GIFTS_AND_SOLO,
@@ -147,7 +234,7 @@ enum class GglAchievement(
     BIG_SPENDER(
         id = "ach_big_spender",
         category = AchievementCategory.GIFTS_AND_SOLO,
-        emoji = "💎",
+        emoji = "🏅",
         titleRes = R.string.ach_big_spender_title,
         descRes = R.string.ach_big_spender_desc,
         targetSteps = 13
@@ -159,6 +246,15 @@ enum class GglAchievement(
         titleRes = R.string.ach_self_made_title,
         descRes = R.string.ach_self_made_desc,
         targetSteps = 10,
+        isIncrementalPlay = true
+    ),
+    CURRENCY_TYCOON(
+        id = "ach_currency_tycoon",
+        category = AchievementCategory.GIFTS_AND_SOLO,
+        emoji = "🏦",
+        titleRes = R.string.ach_currency_tycoon_title,
+        descRes = R.string.ach_currency_tycoon_desc,
+        targetSteps = 100,
         isIncrementalPlay = true
     ),
     ZERO_HANGOVER(
@@ -179,7 +275,7 @@ enum class GglAchievement(
         isIncrementalPlay = true
     ),
 
-    // 4. Secret Achievements
+    // 5. Secret Achievements
     NIGHT_OWL(
         id = "ach_night_owl",
         category = AchievementCategory.SECRET,
@@ -222,6 +318,24 @@ object AchievementEvaluator {
         GglAchievement.entries.filter { it.isRankTitle }.sortedBy { it.targetSteps }
 
     fun evaluate(achievement: GglAchievement, progress: PlayerProgress): AchievementStatus {
+        val maxRelStreak = progress.relationships.maxOfOrNull { maxOf(it.currentStreakDays, it.bestStreakDays) } ?: 0
+        val pairedCount = progress.relationships.count { it.paired }
+        val activeRel = progress.activeRelationship()
+        val loyalStreak = maxOf(
+            progress.maxLoyalStreakDays,
+            if (GameRules.hasLoyaltyBonus(progress)) {
+                progress.relationships
+                    .filter { it.kind == RelationshipKind.PARTNER && (it.mode == UserRole.GIRL || it.mode == UserRole.GUY) }
+                    .maxOfOrNull { maxOf(it.currentStreakDays, it.bestStreakDays) } ?: 0
+            } else {
+                0
+            }
+        )
+        val familyPairedCount = progress.relationships.count { it.kind.isFamily && it.paired }
+        val familyMissionsTotal = progress.relationships
+            .filter { it.kind.isFamily }
+            .sumOf { it.missionsCompleted + it.missionsGivenConfirmed }
+
         val rawSteps = when (achievement) {
             GglAchievement.NEON_SPARK,
             GglAchievement.VICE_CHARMER,
@@ -234,10 +348,20 @@ object AchievementEvaluator {
             GglAchievement.GPS_SNIPER -> progress.gpsMissionsCompleted
             GglAchievement.VICE_BOSS -> progress.girlGivenConfirmedMissions
             GglAchievement.STREET_VETERAN -> progress.totalCompletedMissions
+            GglAchievement.FIRST_PAIR -> pairedCount
+            GglAchievement.LOYAL_HEART -> loyalStreak
+            GglAchievement.STREAK_7, GglAchievement.STREAK_30 -> maxRelStreak
+            GglAchievement.STREAK_SAVED -> progress.totalStreaksRestored
+            GglAchievement.JEWELRY_NECKLACE -> if (progress.relationships.any { JewelryTier.NECKLACE in it.ownedJewelry }) 1 else 0
+            GglAchievement.JEWELRY_GOLD_RING -> if (progress.relationships.any { JewelryTier.GOLD_RING in it.ownedJewelry }) 1 else 0
+            GglAchievement.JEWELRY_DIAMOND_RING -> if (progress.relationships.any { JewelryTier.DIAMOND_RING in it.ownedJewelry }) 1 else 0
+            GglAchievement.FAMILY_BOND -> familyPairedCount
+            GglAchievement.BONUS_HERO -> familyMissionsTotal
             GglAchievement.VIP_ACCESS -> if (GameRules.isFlowersUnlocked(
                     progress.role,
                     progress.totalCompletedMissions,
-                    progress.girlGivenConfirmedMissions
+                    progress.girlGivenConfirmedMissions,
+                    activeRel
                 )
             ) {
                 achievement.targetSteps
@@ -245,12 +369,14 @@ object AchievementEvaluator {
                 GameRules.flowerUnlockProgress(
                     progress.role,
                     progress.totalCompletedMissions,
-                    progress.girlGivenConfirmedMissions
+                    progress.girlGivenConfirmedMissions,
+                    activeRel
                 ).first
             }
             GglAchievement.ECO_FLORIST -> progress.flowersGiftedCount
             GglAchievement.BIG_SPENDER -> progress.maxFlowersInSingleOrder
             GglAchievement.SELF_MADE -> progress.soloMissionsCompleted
+            GglAchievement.CURRENCY_TYCOON -> maxOf(progress.totalCurrencyEarned, progress.currencyBalance)
             GglAchievement.ZERO_HANGOVER -> progress.pintsGiftedCount
             GglAchievement.IRON_BRO -> progress.bromanceWorkoutsCompleted
             GglAchievement.NIGHT_OWL -> if (progress.completedNightOwlMission) 1 else 0

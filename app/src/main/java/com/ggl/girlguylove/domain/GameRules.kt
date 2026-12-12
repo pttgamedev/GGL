@@ -10,10 +10,16 @@ import kotlin.math.sqrt
 
 object GameRules {
     const val MISSION_HEART_REWARD = 1
+    const val SOLO_CURRENCY_REWARD = 1
+    const val CURRENCY_PER_GIFT_UNIT = 10
+    const val CURRENCY_PACK_SIZE = 10
+    const val STREAK_EXPIRY_MILLIS = 48L * 60L * 60L * 1000L
+    const val STREAK_RESTORE_CURRENCY_COST = 50
+    const val LOYALTY_BONUS_MISSION_INTERVAL = 3
+
     const val MAX_COMPLETED_MISSIONS_PER_DAY = 3
     const val MAX_FLOWER_PURCHASES_PER_DAY = 3
     const val FLOWER_UNLOCK_THRESHOLD = 5
-    const val SOLO_MISSIONS_PER_COIN = 10
     const val DEFAULT_GPS_RADIUS_METERS = 100
     const val MIN_GPS_RADIUS_METERS = 50
     const val MAX_GPS_RADIUS_METERS = 300
@@ -27,21 +33,34 @@ object GameRules {
     fun isFlowersUnlocked(
         role: UserRole,
         totalCompletedMissions: Int,
-        girlGivenConfirmedMissions: Int
-    ): Boolean = when (role) {
-        UserRole.GIRL -> girlGivenConfirmedMissions >= FLOWER_UNLOCK_THRESHOLD
-        UserRole.GUY, UserRole.GAY, UserRole.SINGLE, UserRole.BROMANCE ->
+        girlGivenConfirmedMissions: Int,
+        activeRelationship: Relationship? = null
+    ): Boolean = when {
+        activeRelationship != null && role == UserRole.FAMILY ->
+            (activeRelationship.missionsCompleted + activeRelationship.missionsGivenConfirmed) >= FLOWER_UNLOCK_THRESHOLD
+        activeRelationship != null && role == UserRole.GIRL ->
+            activeRelationship.missionsGivenConfirmed >= FLOWER_UNLOCK_THRESHOLD
+        activeRelationship != null && role != UserRole.SINGLE ->
+            activeRelationship.missionsCompleted >= FLOWER_UNLOCK_THRESHOLD
+        role == UserRole.GIRL ->
+            girlGivenConfirmedMissions >= FLOWER_UNLOCK_THRESHOLD
+        else ->
             totalCompletedMissions >= FLOWER_UNLOCK_THRESHOLD
     }
 
     fun flowerUnlockProgress(
         role: UserRole,
         totalCompletedMissions: Int,
-        girlGivenConfirmedMissions: Int
+        girlGivenConfirmedMissions: Int,
+        activeRelationship: Relationship? = null
     ): Pair<Int, Int> {
-        val current = when (role) {
-            UserRole.GIRL -> girlGivenConfirmedMissions
-            UserRole.GUY, UserRole.GAY, UserRole.SINGLE, UserRole.BROMANCE -> totalCompletedMissions
+        val current = when {
+            activeRelationship != null && role == UserRole.FAMILY ->
+                activeRelationship.missionsCompleted + activeRelationship.missionsGivenConfirmed
+            activeRelationship != null && role == UserRole.GIRL -> activeRelationship.missionsGivenConfirmed
+            activeRelationship != null && role != UserRole.SINGLE -> activeRelationship.missionsCompleted
+            role == UserRole.GIRL -> girlGivenConfirmedMissions
+            else -> totalCompletedMissions
         }
         return current.coerceAtMost(FLOWER_UNLOCK_THRESHOLD) to FLOWER_UNLOCK_THRESHOLD
     }
@@ -52,17 +71,84 @@ object GameRules {
     fun canBuyFlowersToday(purchasesToday: Int): Boolean =
         purchasesToday < MAX_FLOWER_PURCHASES_PER_DAY
 
-    fun availableCoins(soloMissionsCompleted: Int, spentCoins: Int): Int =
-        ((soloMissionsCompleted / SOLO_MISSIONS_PER_COIN) - spentCoins).coerceAtLeast(0)
+    fun currencyCostForGifts(quantity: Int): Int =
+        quantity.coerceAtLeast(1) * CURRENCY_PER_GIFT_UNIT
 
-    fun soloProgressTowardNextCoin(soloMissionsCompleted: Int): Pair<Int, Int> =
-        (soloMissionsCompleted % SOLO_MISSIONS_PER_COIN) to SOLO_MISSIONS_PER_COIN
+    fun canBuyWithCoins(currencyBalance: Int, quantity: Int): Boolean =
+        quantity > 0 && currencyBalance >= currencyCostForGifts(quantity)
 
-    fun earnedCoinOnSoloCompletion(previousSoloCount: Int, newSoloCount: Int): Boolean =
-        (newSoloCount / SOLO_MISSIONS_PER_COIN) > (previousSoloCount / SOLO_MISSIONS_PER_COIN)
+    /**
+     * Loyalty bonus activates when the player maintains strictly ONE Girl/Guy partner relationship.
+     * Family (Parent-Child / Stepdad/Stepmom) and Bromance bonds never break romantic Loyalty Bonus.
+     */
+    fun hasLoyaltyBonus(progress: PlayerProgress): Boolean =
+        progress.relationships.count {
+            it.kind == RelationshipKind.PARTNER && (it.mode == UserRole.GIRL || it.mode == UserRole.GUY)
+        } == 1
 
-    fun canBuyWithCoins(availableCoins: Int, quantity: Int): Boolean =
-        quantity > 0 && availableCoins >= quantity
+    fun normalizeRelationshipStreak(rel: Relationship, nowMillis: Long): Relationship {
+        if (rel.currentStreakDays > 0 && rel.lastActivityAtMillis > 0L &&
+            (nowMillis - rel.lastActivityAtMillis) > STREAK_EXPIRY_MILLIS
+        ) {
+            return rel.copy(
+                brokenStreakDays = maxOf(rel.brokenStreakDays, rel.currentStreakDays),
+                currentStreakDays = 0
+            )
+        }
+        return rel
+    }
+
+    fun recordRelationshipActivity(
+        rel: Relationship,
+        nowMillis: Long,
+        todayKey: String
+    ): Relationship {
+        val normalized = normalizeRelationshipStreak(rel, nowMillis)
+        val nextStreak = when {
+            normalized.currentStreakDays <= 0 -> 1
+            normalized.lastStreakDayKey.isBlank() || todayKey > normalized.lastStreakDayKey ->
+                normalized.currentStreakDays + 1
+            else -> normalized.currentStreakDays
+        }
+        return normalized.copy(
+            currentStreakDays = nextStreak,
+            bestStreakDays = maxOf(normalized.bestStreakDays, nextStreak),
+            lastActivityAtMillis = nowMillis,
+            lastStreakDayKey = maxOf(normalized.lastStreakDayKey, todayKey),
+            brokenStreakDays = 0
+        )
+    }
+
+    fun restoreBrokenStreak(
+        rel: Relationship,
+        nowMillis: Long,
+        todayKey: String
+    ): Relationship {
+        val restoredDays = maxOf(rel.brokenStreakDays, 1)
+        return rel.copy(
+            currentStreakDays = restoredDays,
+            bestStreakDays = maxOf(rel.bestStreakDays, restoredDays),
+            brokenStreakDays = 0,
+            lastActivityAtMillis = nowMillis,
+            lastStreakDayKey = todayKey,
+            streakRestoredCount = rel.streakRestoredCount + 1
+        )
+    }
+
+    fun streakRemainingMillis(rel: Relationship, nowMillis: Long): Long {
+        if (rel.currentStreakDays <= 0 || rel.lastActivityAtMillis <= 0L) return 0L
+        return ((rel.lastActivityAtMillis + STREAK_EXPIRY_MILLIS) - nowMillis).coerceAtLeast(0L)
+    }
+
+    fun canBuyJewelry(
+        rel: Relationship,
+        tier: JewelryTier,
+        currencyBalance: Int
+    ): Boolean =
+        rel.kind == RelationshipKind.PARTNER &&
+            tier !in rel.ownedJewelry &&
+            maxOf(rel.currentStreakDays, rel.bestStreakDays) >= tier.streakDaysRequired &&
+            currencyBalance >= tier.currencyCost
 
     fun formatDurationShort(seconds: Int): String {
         val safe = seconds.coerceAtLeast(0)
@@ -71,6 +157,13 @@ object GameRules {
             safe % 60 == 0 -> "${safe / 60} min"
             else -> "%d:%02d".format(safe / 60, safe % 60)
         }
+    }
+
+    fun formatCountdownHoursMinutes(millis: Long): String {
+        val totalMinutes = (millis / 60_000L).coerceAtLeast(0L)
+        val hours = totalMinutes / 60L
+        val mins = totalMinutes % 60L
+        return "%dh %02dm".format(hours, mins)
     }
 
     fun remainingLockSeconds(lock: ActiveSoloLock, nowMillis: Long): Int =
@@ -150,6 +243,39 @@ object GameRules {
         }
     }
 
+    private fun mergeRelationships(
+        local: List<Relationship>,
+        remote: List<Relationship>
+    ): List<Relationship> {
+        val byId = LinkedHashMap<String, Relationship>()
+        local.forEach { byId[it.id] = it }
+        remote.forEach { rem ->
+            val existing = byId[rem.id]
+            byId[rem.id] = if (existing == null) {
+                rem
+            } else {
+                existing.copy(
+                    partnerName = existing.partnerName.ifBlank { rem.partnerName },
+                    kind = if (existing.kind != RelationshipKind.PARTNER) existing.kind else rem.kind,
+                    myFamilyRole = if (existing.myFamilyRole != FamilyMemberRole.NONE) existing.myFamilyRole else rem.myFamilyRole,
+                    hearts = maxOf(existing.hearts, rem.hearts),
+                    missionsCompleted = maxOf(existing.missionsCompleted, rem.missionsCompleted),
+                    missionsGivenConfirmed = maxOf(existing.missionsGivenConfirmed, rem.missionsGivenConfirmed),
+                    flowersExchanged = maxOf(existing.flowersExchanged, rem.flowersExchanged),
+                    currentStreakDays = maxOf(existing.currentStreakDays, rem.currentStreakDays),
+                    bestStreakDays = maxOf(existing.bestStreakDays, rem.bestStreakDays),
+                    lastActivityAtMillis = maxOf(existing.lastActivityAtMillis, rem.lastActivityAtMillis),
+                    lastStreakDayKey = maxOf(existing.lastStreakDayKey, rem.lastStreakDayKey),
+                    brokenStreakDays = maxOf(existing.brokenStreakDays, rem.brokenStreakDays),
+                    streakRestoredCount = maxOf(existing.streakRestoredCount, rem.streakRestoredCount),
+                    ownedJewelry = existing.ownedJewelry + rem.ownedJewelry,
+                    paired = existing.paired || rem.paired
+                )
+            }
+        }
+        return byId.values.toList()
+    }
+
     /**
      * Merges local progress with a remote Google Play Saved Games snapshot.
      */
@@ -181,6 +307,8 @@ object GameRules {
             totalHearts = maxOf(local.totalHearts, remote.totalHearts),
             totalCompletedMissions = maxOf(local.totalCompletedMissions, remote.totalCompletedMissions),
             soloMissionsCompleted = maxOf(local.soloMissionsCompleted, remote.soloMissionsCompleted),
+            currencyBalance = maxOf(local.currencyBalance, remote.currencyBalance),
+            totalCurrencyEarned = maxOf(local.totalCurrencyEarned, remote.totalCurrencyEarned),
             spentCoins = maxOf(local.spentCoins, remote.spentCoins),
             girlGivenConfirmedMissions = maxOf(local.girlGivenConfirmedMissions, remote.girlGivenConfirmedMissions),
             guyLeaderboardScore = maxOf(local.guyLeaderboardScore, remote.guyLeaderboardScore),
@@ -188,6 +316,7 @@ object GameRules {
             gayLeaderboardScore = maxOf(local.gayLeaderboardScore, remote.gayLeaderboardScore),
             singleLeaderboardScore = maxOf(local.singleLeaderboardScore, remote.singleLeaderboardScore),
             bromanceLeaderboardScore = maxOf(local.bromanceLeaderboardScore, remote.bromanceLeaderboardScore),
+            familyLeaderboardScore = maxOf(local.familyLeaderboardScore, remote.familyLeaderboardScore),
             lastActiveDayKey = newerDay,
             completedMissionsToday = completedToday,
             completedMissionsTodayByRole = completedTodayByRole,
@@ -205,7 +334,12 @@ object GameRules {
             completedNightOwlMission = local.completedNightOwlMission || remote.completedNightOwlMission,
             completedDoubleLifeDay = local.completedDoubleLifeDay || remote.completedDoubleLifeDay,
             listenedRadioStations = local.listenedRadioStations + remote.listenedRadioStations,
-            unlockedAchievementIds = local.unlockedAchievementIds + remote.unlockedAchievementIds
+            unlockedAchievementIds = local.unlockedAchievementIds + remote.unlockedAchievementIds,
+            relationships = mergeRelationships(local.relationships, remote.relationships),
+            activeRelationshipIdByMode = remote.activeRelationshipIdByMode + local.activeRelationshipIdByMode,
+            missionRelationshipMap = remote.missionRelationshipMap + local.missionRelationshipMap,
+            totalStreaksRestored = maxOf(local.totalStreaksRestored, remote.totalStreaksRestored),
+            maxLoyalStreakDays = maxOf(local.maxLoyalStreakDays, remote.maxLoyalStreakDays)
         )
     }
 }

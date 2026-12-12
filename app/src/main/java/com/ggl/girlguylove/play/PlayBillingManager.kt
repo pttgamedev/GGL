@@ -12,6 +12,7 @@ import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryPurchasesParams
 import com.ggl.girlguylove.BuildConfig
 import com.ggl.girlguylove.config.AppConfig
 import com.ggl.girlguylove.domain.GiftKind
@@ -24,12 +25,20 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+enum class BillingActionKind {
+    FLOWER,
+    PINT,
+    CURRENCY_PACK_10,
+    STREAK_RESTORE
+}
+
 sealed class FlowerPurchaseOutcome {
     data class Success(
         val orderId: String,
         val quantity: Int,
         val giftKind: GiftKind,
-        val isDemo: Boolean
+        val isDemo: Boolean,
+        val actionKind: BillingActionKind = BillingActionKind.FLOWER
     ) : FlowerPurchaseOutcome()
 
     data object Cancelled : FlowerPurchaseOutcome()
@@ -39,11 +48,11 @@ sealed class FlowerPurchaseOutcome {
 class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    private val _events = MutableSharedFlow<FlowerPurchaseOutcome>(extraBufferCapacity = 4)
+    private val _events = MutableSharedFlow<FlowerPurchaseOutcome>(extraBufferCapacity = 6)
     val events: SharedFlow<FlowerPurchaseOutcome> = _events.asSharedFlow()
 
     private val productDetailsMap = mutableMapOf<String, ProductDetails>()
-    private var activeGiftKind: GiftKind = GiftKind.FLOWER
+    private var activeActionKind: BillingActionKind = BillingActionKind.FLOWER
 
     private val billingClient: BillingClient = BillingClient.newBuilder(context.applicationContext)
         .setListener(this)
@@ -58,12 +67,14 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
         if (!AppConfig.isBillingConfigured()) return
         if (billingClient.isReady) {
             queryGiftProducts()
+            queryPendingPurchases()
             return
         }
         billingClient.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                     queryGiftProducts()
+                    queryPendingPurchases()
                 }
             }
 
@@ -75,8 +86,28 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
         runCatching { billingClient.endConnection() }
     }
 
+    private fun queryPendingPurchases() {
+        val params = QueryPurchasesParams.newBuilder()
+            .setProductType(BillingClient.ProductType.INAPP)
+            .build()
+        billingClient.queryPurchasesAsync(params) { result, purchases ->
+            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                purchases.forEach { purchase ->
+                    if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
+                        consumeAndGrant(purchase)
+                    }
+                }
+            }
+        }
+    }
+
     private fun queryGiftProducts() {
-        val products = listOf(AppConfig.FLOWER_PRODUCT_ID, AppConfig.PINT_PRODUCT_ID).map { sku ->
+        val products = listOf(
+            AppConfig.FLOWER_PRODUCT_ID,
+            AppConfig.PINT_PRODUCT_ID,
+            AppConfig.CURRENCY_PACK_10_PRODUCT_ID,
+            AppConfig.STREAK_RESTORE_PRODUCT_ID
+        ).map { sku ->
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(sku)
                 .setProductType(BillingClient.ProductType.INAPP)
@@ -100,12 +131,39 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
         desiredQuantity: Int,
         giftKind: GiftKind = GiftKind.FLOWER
     ) {
-        val safeQty = desiredQuantity.coerceAtLeast(1)
-        activeGiftKind = giftKind
-        val targetSku = when (giftKind) {
-            GiftKind.FLOWER -> AppConfig.FLOWER_PRODUCT_ID
-            GiftKind.PINT -> AppConfig.PINT_PRODUCT_ID
-        }
+        val action = if (giftKind == GiftKind.PINT) BillingActionKind.PINT else BillingActionKind.FLOWER
+        val sku = if (giftKind == GiftKind.PINT) AppConfig.PINT_PRODUCT_ID else AppConfig.FLOWER_PRODUCT_ID
+        launchSkuPurchase(activity, sku, action, desiredQuantity.coerceAtLeast(1), giftKind)
+    }
+
+    fun launchCurrencyPackPurchase(activity: Activity?) {
+        launchSkuPurchase(
+            activity = activity,
+            targetSku = AppConfig.CURRENCY_PACK_10_PRODUCT_ID,
+            action = BillingActionKind.CURRENCY_PACK_10,
+            desiredQuantity = 1,
+            giftKind = GiftKind.FLOWER
+        )
+    }
+
+    fun launchStreakRestorePurchase(activity: Activity?) {
+        launchSkuPurchase(
+            activity = activity,
+            targetSku = AppConfig.STREAK_RESTORE_PRODUCT_ID,
+            action = BillingActionKind.STREAK_RESTORE,
+            desiredQuantity = 1,
+            giftKind = GiftKind.FLOWER
+        )
+    }
+
+    private fun launchSkuPurchase(
+        activity: Activity?,
+        targetSku: String,
+        action: BillingActionKind,
+        desiredQuantity: Int,
+        giftKind: GiftKind
+    ) {
+        activeActionKind = action
 
         if (!AppConfig.isBillingConfigured()) {
             if (BuildConfig.DEBUG) {
@@ -113,9 +171,10 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
                     _events.emit(
                         FlowerPurchaseOutcome.Success(
                             orderId = "demo_${UUID.randomUUID().toString().take(8)}",
-                            quantity = safeQty,
+                            quantity = desiredQuantity,
                             giftKind = giftKind,
-                            isDemo = true
+                            isDemo = true,
+                            actionKind = action
                         )
                     )
                 }
@@ -176,11 +235,15 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
     private fun consumeAndGrant(purchase: Purchase) {
         val qty = purchase.quantity.coerceAtLeast(1)
         val orderId = purchase.orderId ?: purchase.purchaseToken.take(16)
-        val kind = if (purchase.products.contains(AppConfig.PINT_PRODUCT_ID)) {
-            GiftKind.PINT
-        } else {
-            activeGiftKind
+        val action = when {
+            purchase.products.contains(AppConfig.CURRENCY_PACK_10_PRODUCT_ID) -> BillingActionKind.CURRENCY_PACK_10
+            purchase.products.contains(AppConfig.STREAK_RESTORE_PRODUCT_ID) -> BillingActionKind.STREAK_RESTORE
+            purchase.products.contains(AppConfig.PINT_PRODUCT_ID) -> BillingActionKind.PINT
+            purchase.products.contains(AppConfig.FLOWER_PRODUCT_ID) -> BillingActionKind.FLOWER
+            else -> activeActionKind
         }
+        val giftKind = if (action == BillingActionKind.PINT) GiftKind.PINT else GiftKind.FLOWER
+
         val consumeParams = ConsumeParams.newBuilder()
             .setPurchaseToken(purchase.purchaseToken)
             .build()
@@ -192,8 +255,9 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
                         FlowerPurchaseOutcome.Success(
                             orderId = orderId,
                             quantity = qty,
-                            giftKind = kind,
-                            isDemo = false
+                            giftKind = giftKind,
+                            isDemo = false,
+                            actionKind = action
                         )
                     )
                 } else {

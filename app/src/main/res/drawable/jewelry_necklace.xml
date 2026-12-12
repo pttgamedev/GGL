@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <!-- Dark Neon Twilight backdrop -->
+    <path
+        android:fillColor="#1A0D2E"
+        android:pathData="M0,0h200v200h-200z" />
+    <!-- Ambient sunset halo -->
+    <path
+        android:fillColor="#33FF4DA6"
+        android:pathData="M100,100m-72,0a72,72 0,1 1,144 0a72,72 0,1 1,-144 0" />
+    <!-- Gold Chain -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M34,32 C34,88 70,104 100,106 C130,104 166,88 166,32"
+        android:strokeWidth="6"
+        android:strokeColor="#FFD166"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M42,32 C42,84 74,99 100,101 C126,99 158,84 158,32"
+        android:strokeWidth="2.5"
+        android:strokeColor="#FFF4CC"
+        android:strokeLineCap="round" />
+    <!-- Gold bail loop -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M100,98m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0" />
+    <!-- Glowing Neon Pink Heart Pendant -->
+    <path
+        android:fillColor="#FF3E9D"
+        android:pathData="M100,162 C64,136 52,112 72,102 C85,95 95,104 100,113 C105,104 115,95 128,102 C148,112 136,136 100,162 Z"
+        android:strokeWidth="4"
+        android:strokeColor="#FFD166"
+        android:strokeLineJoin="round" />
+    <!-- Glossy highlight on pendant -->
+    <path
+        android:fillColor="#88FFFFFF"
+        android:pathData="M73,112 C78,107 85,107 88,112 C84,116 78,119 73,112 Z" />
+    <!-- Sparkles -->
+    <path
+        android:fillColor="#72D6FF"
+        android:pathData="M148,128 L151,136 L159,139 L151,142 L148,150 L145,142 L137,139 L145,136 Z" />
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M54,134 L56,140 L62,142 L56,144 L54,150 L52,144 L46,142 L52,140 Z" />
+</vector>

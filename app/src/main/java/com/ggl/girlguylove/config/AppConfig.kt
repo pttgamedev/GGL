@@ -20,8 +20,9 @@ object AppConfig {
     const val LEADERBOARD_GAY_ID = "CgkI_REPLACE_GAY_LEADERBOARD"
     const val LEADERBOARD_SINGLE_ID = "CgkI_REPLACE_SINGLE_LEADERBOARD"
     const val LEADERBOARD_BROMANCE_ID = "CgkI_REPLACE_BROMANCE_LEADERBOARD"
+    const val LEADERBOARD_FAMILY_ID = "CgkI_REPLACE_FAMILY_LEADERBOARD"
 
-    // Google Play Games Achievements (replace with Play Console achievement IDs before release)
+    // Google Play Games Achievements (31 total — replace with Play Console IDs before release)
     const val ACHIEVEMENT_FIRST_MISSION_ID = "CgkI_REPLACE_FIRST_MISSION"
     const val ACHIEVEMENT_FLOWERS_UNLOCKED_ID = "CgkI_REPLACE_FLOWERS_UNLOCKED"
     const val ACHIEVEMENT_ECO_BOUQUET_ID = "CgkI_REPLACE_ECO_BOUQUET"
@@ -35,17 +36,30 @@ object AppConfig {
     const val ACHIEVEMENT_GPS_SNIPER_ID = "CgkI_REPLACE_GPS_SNIPER"
     const val ACHIEVEMENT_VICE_BOSS_ID = "CgkI_REPLACE_VICE_BOSS"
     const val ACHIEVEMENT_STREET_VETERAN_ID = "CgkI_REPLACE_STREET_VETERAN"
+    const val ACHIEVEMENT_FIRST_PAIR_ID = "CgkI_REPLACE_FIRST_PAIR"
+    const val ACHIEVEMENT_LOYAL_HEART_ID = "CgkI_REPLACE_LOYAL_HEART"
+    const val ACHIEVEMENT_STREAK_7_ID = "CgkI_REPLACE_STREAK_7"
+    const val ACHIEVEMENT_STREAK_30_ID = "CgkI_REPLACE_STREAK_30"
+    const val ACHIEVEMENT_STREAK_SAVED_ID = "CgkI_REPLACE_STREAK_SAVED"
+    const val ACHIEVEMENT_JEWELRY_NECKLACE_ID = "CgkI_REPLACE_JEWELRY_NECKLACE"
+    const val ACHIEVEMENT_JEWELRY_GOLD_RING_ID = "CgkI_REPLACE_JEWELRY_GOLD_RING"
+    const val ACHIEVEMENT_JEWELRY_DIAMOND_RING_ID = "CgkI_REPLACE_JEWELRY_DIAMOND_RING"
+    const val ACHIEVEMENT_FAMILY_BOND_ID = "CgkI_REPLACE_FAMILY_BOND"
+    const val ACHIEVEMENT_BONUS_HERO_ID = "CgkI_REPLACE_BONUS_HERO"
     const val ACHIEVEMENT_BIG_SPENDER_ID = "CgkI_REPLACE_BIG_SPENDER"
     const val ACHIEVEMENT_SELF_MADE_ID = "CgkI_REPLACE_SELF_MADE"
+    const val ACHIEVEMENT_CURRENCY_TYCOON_ID = "CgkI_REPLACE_CURRENCY_TYCOON"
     const val ACHIEVEMENT_ZERO_HANGOVER_ID = "CgkI_REPLACE_ZERO_HANGOVER"
     const val ACHIEVEMENT_IRON_BRO_ID = "CgkI_REPLACE_IRON_BRO"
     const val ACHIEVEMENT_NIGHT_OWL_ID = "CgkI_REPLACE_NIGHT_OWL"
     const val ACHIEVEMENT_RADIO_DJ_ID = "CgkI_REPLACE_RADIO_DJ"
     const val ACHIEVEMENT_DOUBLE_LIFE_ID = "CgkI_REPLACE_DOUBLE_LIFE"
 
-    // Google Play Billing multi-quantity consumable SKUs (1.00 EUR each)
+    // Google Play Billing consumable SKUs (1.00 EUR each)
     const val FLOWER_PRODUCT_ID = "digital_flower_1eur"
     const val PINT_PRODUCT_ID = "digital_pint_1eur"
+    const val CURRENCY_PACK_10_PRODUCT_ID = "currency_pack_10_1eur"
+    const val STREAK_RESTORE_PRODUCT_ID = "streak_restore_1eur"
 
     fun leaderboardIdFor(role: UserRole): String = when (role) {
         UserRole.GUY -> LEADERBOARD_GUY_ID
@@ -53,6 +67,7 @@ object AppConfig {
         UserRole.GAY -> LEADERBOARD_GAY_ID
         UserRole.SINGLE -> LEADERBOARD_SINGLE_ID
         UserRole.BROMANCE -> LEADERBOARD_BROMANCE_ID
+        UserRole.FAMILY -> LEADERBOARD_FAMILY_ID
     }
 
     fun achievementPlayIdFor(achievement: GglAchievement): String = when (achievement) {
@@ -67,10 +82,21 @@ object AppConfig {
         GglAchievement.GPS_SNIPER -> ACHIEVEMENT_GPS_SNIPER_ID
         GglAchievement.VICE_BOSS -> ACHIEVEMENT_VICE_BOSS_ID
         GglAchievement.STREET_VETERAN -> ACHIEVEMENT_STREET_VETERAN_ID
+        GglAchievement.FIRST_PAIR -> ACHIEVEMENT_FIRST_PAIR_ID
+        GglAchievement.LOYAL_HEART -> ACHIEVEMENT_LOYAL_HEART_ID
+        GglAchievement.STREAK_7 -> ACHIEVEMENT_STREAK_7_ID
+        GglAchievement.STREAK_30 -> ACHIEVEMENT_STREAK_30_ID
+        GglAchievement.STREAK_SAVED -> ACHIEVEMENT_STREAK_SAVED_ID
+        GglAchievement.JEWELRY_NECKLACE -> ACHIEVEMENT_JEWELRY_NECKLACE_ID
+        GglAchievement.JEWELRY_GOLD_RING -> ACHIEVEMENT_JEWELRY_GOLD_RING_ID
+        GglAchievement.JEWELRY_DIAMOND_RING -> ACHIEVEMENT_JEWELRY_DIAMOND_RING_ID
+        GglAchievement.FAMILY_BOND -> ACHIEVEMENT_FAMILY_BOND_ID
+        GglAchievement.BONUS_HERO -> ACHIEVEMENT_BONUS_HERO_ID
         GglAchievement.VIP_ACCESS -> ACHIEVEMENT_FLOWERS_UNLOCKED_ID
         GglAchievement.ECO_FLORIST -> ACHIEVEMENT_ECO_BOUQUET_ID
         GglAchievement.BIG_SPENDER -> ACHIEVEMENT_BIG_SPENDER_ID
         GglAchievement.SELF_MADE -> ACHIEVEMENT_SELF_MADE_ID
+        GglAchievement.CURRENCY_TYCOON -> ACHIEVEMENT_CURRENCY_TYCOON_ID
         GglAchievement.ZERO_HANGOVER -> ACHIEVEMENT_ZERO_HANGOVER_ID
         GglAchievement.IRON_BRO -> ACHIEVEMENT_IRON_BRO_ID
         GglAchievement.NIGHT_OWL -> ACHIEVEMENT_NIGHT_OWL_ID

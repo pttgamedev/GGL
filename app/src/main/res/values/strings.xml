@@ -26,7 +26,8 @@
     <!-- Bottom Navigation -->
     <string name="nav_intro">Intro</string>
     <string name="nav_missions">Missions</string>
-    <string name="nav_flowers">Flowers</string>
+    <string name="nav_flowers">Couple</string>
+    <string name="nav_flowers_solo">Flowers</string>
     <string name="nav_pints">Pints</string>
     <string name="nav_radio">Radio</string>
     <string name="nav_leaderboard">League</string>
@@ -101,7 +102,6 @@
     <string name="flowers_locked_title">FLOWER SHOP LOCKED</string>
     <string name="flowers_locked_desc_completed">Complete %1$d more mission(s) (%2$d/5) to unlock buying digital bouquets.</string>
     <string name="flowers_locked_desc_given">Have %1$d more given mission(s) confirmed (%2$d/5) to unlock buying digital bouquets.</string>
-    <string name="flowers_price_rule">1 flower = 1 € • Both receive +N ❤️ • Max 3 purchases/day</string>
     <string name="flowers_daily_counter">Flower purchases today: %1$d/3</string>
     <string name="flowers_quantity_label">Number of Flowers (1 € each)</string>
     <string name="flowers_note_label">Short Message (Optional)</string>
@@ -266,7 +266,6 @@
     <string name="pints_eco_badge">0 hangovers caused</string>
     <string name="pints_locked_title">TAPROOM LOCKED</string>
     <string name="pints_locked_desc">Complete %1$d more workout/mission(s) (%2$d/5) to unlock digital pints.</string>
-    <string name="pints_price_rule">1 pint = 1 € • Both receive +N ❤️ • Max 3 purchases/day</string>
     <string name="pints_daily_counter">Pint rounds today: %1$d/3</string>
     <string name="pints_quantity_label">Number of Pints (1 € each)</string>
     <string name="pints_buy_gift_btn">Buy %1$d Pint(s) (%1$d €) &amp; Share Clink</string>
@@ -290,9 +289,6 @@
     <string name="solo_coin_progress">Solo bonus: %1$d/10 → +1 💰 (Balance: %2$d 💰)</string>
     <string name="mission_passed_coin_bonus">+1 💰 Earned (10 Solo missions)!</string>
     <string name="shop_coin_balance">Earned balance: %1$d 💰 • Solo: %2$d/10 → +1 💰</string>
-    <string name="flowers_buy_coins_btn">Buy %1$d Flower(s) with %1$d 💰 &amp; Send SMS</string>
-    <string name="flowers_buy_self_coins_btn">Buy %1$d Flower(s) for Yourself (%1$d 💰)</string>
-    <string name="pints_buy_coins_btn">Buy %1$d Pint(s) with %1$d 💰 &amp; Clink SMS</string>
     <string name="msg_not_enough_coins">Need %1$d 💰 (complete Solo missions: 10 = 1 💰).</string>
 
     <!-- Vice Radio -->
@@ -338,6 +334,7 @@
     <string name="radio_station_flashback_rock_desc">80s Stadium Guitar Anthems &amp; Open-Highway Rock</string>
     <string name="radio_station_liquid_sky_name">108.0 • LIQUID SKY DNB</string>
     <string name="radio_station_liquid_sky_desc">Atmospheric Liquid Drum &amp; Bass Night Cruise</string>
+    <!-- Radio, Currency, Solo Lock & New Release Strings -->
     <string name="radio_station_off_name">Radio OFF</string>
     <string name="radio_station_off_desc">Silence background music (sound effects remain optional)</string>
     <string name="radio_volume_label">Radio Volume: %1$d%%</string>
@@ -419,4 +416,154 @@
     <string name="ach_radio_dj_desc">Tune into at least 5 different Vice Radio stations.</string>
     <string name="ach_double_life_title">Double Life</string>
     <string name="ach_double_life_desc">Complete missions in at least 2 different game modes on the same day.</string>
+
+    <!-- Streamlined Onboarding -->
+    <string name="onboarding_girl_duties">• Create missions with custom GPS spots\n• Pick quick ideas like chocolate or foot massage\n• Track relationship streak, bouquets &amp; jewelry</string>
+    <string name="onboarding_guy_duties">• Complete partner missions for +❤️ &amp; Loyalty Bonus\n• Do Solo self-improvement missions for 💰 currency\n• Surprise your partner with bouquets &amp; jewelry</string>
+    <string name="onboarding_vibe_clean">Choose your role to get started — extra modes can always be unlocked later in Profile.</string>
+
+    <!-- Rebalanced Economy (Solo -> 💰, 10 💰 -> 1 Flower/Pint = +1 ❤️) -->
+    <string name="solo_currency_banner">Currency balance: %1$d 💰 • Earn +1 💰 per Solo • 10 💰 = 1 gift (+1 ❤️)</string>
+    <string name="section_solo_while_waiting">IMPROVE YOURSELF WHILE WAITING (+1 💰)</string>
+    <string name="btn_accept_solo_timed_currency">Start Lock (⏱ %1$s • +1 💰)</string>
+    <string name="create_solo_reward_note">Solo reward: +1 💰 currency upon completion</string>
+    <string name="mission_passed_currency_reward">+1 💰 Currency Earned!</string>
+    <string name="mission_passed_loyalty_reward">+%1$d ❤️ (Loyalty Bonus!)</string>
+    <string name="flowers_price_rule">10 💰 (or 1 €) each • +1 ❤️ per gift • Max 3 purchases/day</string>
+    <string name="pints_price_rule">10 💰 (or 1 €) each • +1 ❤️ per pint • Max 3 purchases/day</string>
+    <string name="flowers_buy_coins_btn">Send %1$d Flower(s) (%2$d 💰)</string>
+    <string name="flowers_buy_self_coins_btn">Buy %1$d Flower(s) (%2$d 💰)</string>
+    <string name="pints_buy_coins_btn">Clink %1$d Pint(s) (%2$d 💰)</string>
+    <string name="msg_not_enough_currency">Need %1$d 💰 currency (complete Solo missions: +1 💰 each).</string>
+    <string name="shop_currency_pack_subtle">Optional: Get +10 💰 currency (1 €)</string>
+    <string name="msg_currency_pack_added">+%1$d 💰 currency added!</string>
+
+    <!-- Fullscreen Searchable Map -->
+    <string name="btn_open_fullscreen_map">🗺️ Open Full-Screen Map &amp; Search</string>
+    <string name="map_search_hint">Search address, café, post office…</string>
+    <string name="map_searching">Searching locations…</string>
+    <string name="map_confirm_btn">✅ Confirm Target Location</string>
+
+    <!-- Partner Quick Mission Ideas -->
+    <string name="section_partner_ideas">💡 QUICK MISSION IDEAS FOR PARTNER</string>
+    <string name="btn_send_now">Send Now</string>
+    <string name="btn_customize_gps">+GPS / Edit</string>
+    <string name="partner_idea_1_title">Bring me chocolate</string>
+    <string name="partner_idea_1_desc">Pick up my favorite chocolate bar on your way over.</string>
+    <string name="partner_idea_2_title">Foot massage (15 min)</string>
+    <string name="partner_idea_2_desc">Give me a relaxing 15-minute foot or shoulder massage tonight.</string>
+    <string name="partner_idea_3_title">Pick up package from post office</string>
+    <string name="partner_idea_3_desc">Grab the parcel from the parcel locker or post office.</string>
+    <string name="partner_idea_4_title">Coffee in bed</string>
+    <string name="partner_idea_4_desc">Brew a fresh cup of coffee or tea and bring it with a smile.</string>
+    <string name="partner_idea_5_title">Surprise dinner</string>
+    <string name="partner_idea_5_desc">Cook something delicious or bring home tasty takeaway.</string>
+    <string name="partner_idea_6_title">Pick up my favorite coffee</string>
+    <string name="partner_idea_6_desc">Swing by a café and grab an iced latte or cappuccino.</string>
+    <string name="partner_idea_7_title">Take out trash &amp; tidy kitchen</string>
+    <string name="partner_idea_7_desc">Clear the kitchen counter and take out the recycling.</string>
+    <string name="partner_idea_8_title">Movie night &amp; snacks</string>
+    <string name="partner_idea_8_desc">Pick a movie and prepare cozy evening snacks.</string>
+
+    <!-- Relationships, Pairing, 48h Streak, Loyalty & Jewelry -->
+    <string name="rel_hub_title">RELATIONSHIPS &amp; GIFTS</string>
+    <string name="rel_none_banner">No relationship paired yet — create one to collect ❤️ &amp; streaks!</string>
+    <string name="rel_active_banner">💑 %1$s • 🔥 %2$d d streak</string>
+    <string name="rel_new_btn">+ New Relationship</string>
+    <string name="rel_create_title">START A RELATIONSHIP</string>
+    <string name="rel_create_subtitle">No phone contacts permission needed! Send an invite link via WhatsApp or SMS — your hearts stay strictly separate for this couple.</string>
+    <string name="rel_partner_name_label">Partner / Bro Name</string>
+    <string name="rel_partner_name_hint">e.g. Emma</string>
+    <string name="rel_send_invite_btn">Create &amp; Send Invite Link</string>
+    <string name="rel_paired_badge">Paired ✓</string>
+    <string name="rel_pending_badge">Invite Sent</string>
+    <string name="rel_loyalty_active">💎 Loyalty Bonus Active (+1 extra ❤️ every 3rd mission)</string>
+    <string name="rel_loyalty_inactive">Multiple Girl/Guy relationships active — Loyalty Bonus is off</string>
+    <string name="rel_streak_label">🔥 Streak: %1$d d (Best: %2$d d)</string>
+    <string name="rel_streak_window">⏳ 48h window left: %1$s</string>
+    <string name="rel_streak_broken_title">🔥 %1$d-DAY STREAK EXPIRED (48h)</string>
+    <string name="rel_streak_restore_coins">Restore (%1$d 💰)</string>
+    <string name="rel_streak_restore_euro">Restore (1 €)</string>
+    <string name="msg_streak_restored">🔥 Streak restored!</string>
+    <string name="msg_need_relationship">Create or select a relationship first to collect hearts &amp; jewelry.</string>
+    <string name="msg_pair_confirmed">💑 Paired cleanly with %1$s! Separate hearts &amp; streak are active.</string>
+    <string name="incoming_pair_invite_title">RELATIONSHIP INVITE</string>
+    <string name="incoming_pair_invite_body">%1$s wants to start a separate GGL relationship with you! Accept to share private ❤️ &amp; streaks.</string>
+    <string name="incoming_pair_accept_title">PARTNER PAIRED</string>
+    <string name="incoming_pair_accept_body">%1$s accepted your relationship link!</string>
+    <string name="incoming_jewelry_gift_title">JEWELRY MILESTONE GIFT</string>
+    <string name="incoming_jewelry_gift_body">%1$s gifted you: %2$s!</string>
+    <string name="sms_pair_invite_body">Start our private GGL relationship! Zero servers, our own ❤️ &amp; streak. Open in GGL: %1$s</string>
+    <string name="sms_pair_accept_body">I accepted our GGL relationship, %1$s! Tap to confirm pairing: %2$s</string>
+    <string name="sms_jewelry_gift_body">GGL Milestone Jewelry from %1$s: %2$s! Claim in GGL: %3$s</string>
+
+    <string name="jewelry_section_title">💎 COUPLE JEWELRY BOUTIQUE</string>
+    <string name="jewelry_necklace_title">Neon Heart Necklace</string>
+    <string name="jewelry_necklace_desc">Unlocks after 30-day streak • Costs 250 💰</string>
+    <string name="jewelry_gold_ring_title">Golden Vice Ring</string>
+    <string name="jewelry_gold_ring_desc">Unlocks after 60-day streak • Costs 500 💰</string>
+    <string name="jewelry_diamond_ring_title">Grand Diamond Ring</string>
+    <string name="jewelry_diamond_ring_desc">Unlocks after 90-day streak • Costs 1000 💰</string>
+    <string name="jewelry_owned_badge">Gifted ✓</string>
+    <string name="jewelry_need_streak">Need %1$d-day streak (%2$d/%1$d)</string>
+    <string name="jewelry_buy_btn">Buy &amp; Gift (%1$d 💰)</string>
+    <string name="jewelry_reveal_title">💎 GIFTED: %1$s</string>
+
+    <!-- 9 New Achievements -->
+    <string name="ach_first_pair_title">Power Couple</string>
+    <string name="ach_first_pair_desc">Pair your first private relationship via invite link.</string>
+    <string name="ach_loyal_heart_title">Loyal Heart</string>
+    <string name="ach_loyal_heart_desc">Reach a 7-day streak while keeping Loyalty Bonus active.</string>
+    <string name="ach_streak_7_title">Week on Fire</string>
+    <string name="ach_streak_7_desc">Reach a 7-day relationship streak.</string>
+    <string name="ach_streak_30_title">Unbreakable Month</string>
+    <string name="ach_streak_30_desc">Reach a 30-day relationship streak.</string>
+    <string name="ach_streak_saved_title">Second Chance</string>
+    <string name="ach_streak_saved_desc">Restore an expired 48h streak.</string>
+    <string name="ach_jewelry_necklace_title">First Sparkle</string>
+    <string name="ach_jewelry_necklace_desc">Gift or receive the 30-day Necklace (250 💰).</string>
+    <string name="ach_jewelry_gold_ring_title">Golden Promise</string>
+    <string name="ach_jewelry_gold_ring_desc">Gift or receive the 60-day Gold Ring (500 💰).</string>
+    <string name="ach_jewelry_diamond_ring_title">Forever Diamond</string>
+    <string name="ach_jewelry_diamond_ring_desc">Gift or receive the 90-day Grand Diamond Ring (1000 💰).</string>
+    <string name="ach_currency_tycoon_title">Vice Tycoon</string>
+    <string name="ach_currency_tycoon_desc">Earn 100 💰 total currency from Solo missions.</string>
+
+    <!-- Family Mode: Parent-Child & Stepdad/Stepmom -->
+    <string name="mission_passed_loyalty_bonus">Loyalty Bonus! (+1 extra ❤️)</string>
+    <string name="role_family">Family (Parent–Child &amp; Stepdad/Mom)</string>
+    <string name="role_family_desc">Family chores, favors &amp; kind missions for Parent–Child or Stepdad/Mom.</string>
+    <string name="family_hub_title">FAMILY BONDS &amp; GIFTS</string>
+    <string name="family_streak_note">🏡 Family Bond active — share appreciation, chores &amp; streaks.</string>
+    <string name="flowers_locked_desc_family">Complete or confirm %1$d more family missions (%2$d/5) to unlock digital thank-you flowers.</string>
+    <string name="rel_kind_section_label">Relationship Type</string>
+    <string name="rel_kind_parent_child">👨‍👧 Parent–Child</string>
+    <string name="rel_kind_stepparent">🏡 Stepdad/Mom</string>
+    <string name="family_role_section_label">Your Role</string>
+    <string name="family_role_parent">Parent</string>
+    <string name="family_role_child">Child / Teen</string>
+    <string name="family_role_stepdad">Stepdad</string>
+    <string name="family_role_stepmom">Stepmom</string>
+    <string name="family_role_you_tag">You: %1$s</string>
+    <string name="section_family_ideas">🏡 FAMILY MISSION IDEAS (1-TAP SEND)</string>
+    <string name="family_idea_1_title">Tidy up your room</string>
+    <string name="family_idea_1_desc">Make the bed, clear the desk and put clothes away.</string>
+    <string name="family_idea_2_title">Take out trash &amp; recycling</string>
+    <string name="family_idea_2_desc">Empty the kitchen bins and take recycling out.</string>
+    <string name="family_idea_3_title">Finish homework first</string>
+    <string name="family_idea_3_desc">Complete today’s schoolwork or reading before screen time.</string>
+    <string name="family_idea_4_title">Empty the dishwasher</string>
+    <string name="family_idea_4_desc">Unload clean dishes and wipe the kitchen table.</string>
+    <string name="family_idea_5_title">Help cook dinner together</string>
+    <string name="family_idea_5_desc">Join in chopping veggies or setting the dinner table.</string>
+    <string name="family_idea_6_title">20-min outdoor walk</string>
+    <string name="family_idea_6_desc">Get some fresh air with a walk around the neighborhood.</string>
+    <string name="family_idea_7_title">Fetch milk &amp; bread from store</string>
+    <string name="family_idea_7_desc">Pick up essentials from the nearest grocery store.</string>
+    <string name="family_idea_8_title">Read 20 minutes</string>
+    <string name="family_idea_8_desc">Spend 20 quiet minutes reading a book of your choice.</string>
+    <string name="ach_family_bond_title">Family Team</string>
+    <string name="ach_family_bond_desc">Pair your first Parent–Child or Stepdad/Mom relationship.</string>
+    <string name="ach_bonus_hero_title">Bonus Hero</string>
+    <string name="ach_bonus_hero_desc">Complete or confirm 5 missions in Family mode.</string>
 </resources>

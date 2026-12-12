@@ -58,7 +58,6 @@ fun SoloMissionLockScreen(
     onCompleteLockedSolo: () -> Unit,
     onAbandonLockedSolo: () -> Unit
 ) {
-    // Hardware/gesture back stays locked while the Solo challenge clock runs
     BackHandler(enabled = true) {}
 
     val palette = LocalGglPalette.current
@@ -99,9 +98,8 @@ fun SoloMissionLockScreen(
                 borderColor = if (isFinished) palette.ecoGreen else palette.goldAccent
             )
 
-            // Circular Neon Twilight Countdown Clock
             Box(
-                modifier = Modifier.size(216.dp),
+                modifier = Modifier.size(220.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
@@ -141,14 +139,14 @@ fun SoloMissionLockScreen(
                         text = stringResource(R.string.solo_lock_remaining).uppercase(),
                         color = palette.textMuted,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         letterSpacing = 1.sp
                     )
                     Text(
                         text = formattedClock,
                         color = if (isFinished) palette.ecoGreen else palette.textPrimary,
                         fontWeight = FontWeight.Black,
-                        fontSize = 50.sp,
+                        fontSize = 52.sp,
                         letterSpacing = 2.sp
                     )
                 }
@@ -170,7 +168,7 @@ fun SoloMissionLockScreen(
 
             VicePopCard(
                 headerTitle = stringResource(R.string.solo_lock_challenge_header),
-                headerBadge = "+1 ❤️",
+                headerBadge = "+1 💰",
                 headerBrush = palette.coinBannerBrush,
                 accentColor = palette.primary
             ) {
@@ -195,7 +193,7 @@ fun SoloMissionLockScreen(
                             text = gpsFeedback.message,
                             color = if (gpsFeedback.isInRange) palette.ecoGreen else palette.goldAccent,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 12.sp
+                            fontSize = 13.sp
                         )
                     }
                     Row(
@@ -221,7 +219,7 @@ fun SoloMissionLockScreen(
             val gpsBlocked = lock.hasGps && gpsFeedback?.isInRange == false
             VicePopButton(
                 text = if (isFinished) {
-                    stringResource(R.string.solo_lock_complete_btn)
+                    stringResource(R.string.solo_lock_complete_btn).replace("+1 ❤️", "+1 💰")
                 } else {
                     stringResource(R.string.solo_lock_locked_btn, formattedClock)
                 },
@@ -236,7 +234,7 @@ fun SoloMissionLockScreen(
             )
 
             VicePopOutlinedButton(
-                text = stringResource(R.string.solo_lock_abandon_btn),
+                text = stringResource(R.string.solo_lock_abandon_btn).replace("❤️", "💰"),
                 onClick = { showAbandonConfirm = true },
                 borderColor = palette.textMuted.copy(alpha = 0.6f),
                 textColor = palette.textMuted,
@@ -260,7 +258,7 @@ fun SoloMissionLockScreen(
                 accentColor = palette.goldAccent
             ) {
                 Text(
-                    text = stringResource(R.string.solo_lock_abandon_confirm_body),
+                    text = stringResource(R.string.solo_lock_abandon_confirm_body).replace("❤️", "💰"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.textPrimary
                 )
@@ -269,7 +267,7 @@ fun SoloMissionLockScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     VicePopOutlinedButton(
-                        text = stringResource(R.string.solo_lock_abandon_confirm_yes),
+                        text = stringResource(R.string.solo_lock_abandon_confirm_yes).replace("❤️", "💰"),
                         onClick = {
                             showAbandonConfirm = false
                             onAbandonLockedSolo()

@@ -1,0 +1,58 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <path
+        android:fillColor="#120B24"
+        android:pathData="M0,0h200v200h-200z" />
+    <!-- Cyan & Pink Halo -->
+    <path
+        android:fillColor="#3072D6FF"
+        android:pathData="M100,98m-74,0a74,74 0,1 1,148 0a74,74 0,1 1,-148 0" />
+    <!-- Platinum / White Gold Band -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M100,122m-44,0a44,44 0,1 1,88 0a44,44 0,1 1,-88 0"
+        android:strokeWidth="14"
+        android:strokeColor="#FFD166" />
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M100,122m-44,0a44,44 0,1 1,88 0a44,44 0,1 1,-88 0"
+        android:strokeWidth="7"
+        android:strokeColor="#FFF6D6" />
+    <!-- Diamond Prongs -->
+    <path
+        android:fillColor="#FFD166"
+        android:pathData="M78,74 L122,74 L112,86 L88,86 Z" />
+    <!-- Huge Faceted Diamond Crown -->
+    <path
+        android:fillColor="#72D6FF"
+        android:pathData="M80,44 L120,44 L138,62 L100,92 L62,62 Z"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round" />
+    <!-- Top Diamond Facets -->
+    <path
+        android:fillColor="#E0F7FF"
+        android:pathData="M80,44 L120,44 L112,62 L88,62 Z" />
+    <path
+        android:fillColor="#B8EEFF"
+        android:pathData="M62,62 L88,62 L100,92 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M88,62 L112,62 L100,92 Z" />
+    <path
+        android:fillColor="#48B8FF"
+        android:pathData="M112,62 L138,62 L100,92 Z" />
+    <!-- Neon Sparkles -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M148,40 L152,50 L162,54 L152,58 L148,68 L144,58 L134,54 L144,50 Z" />
+    <path
+        android:fillColor="#FF4DA6"
+        android:pathData="M48,50 L51,58 L59,61 L51,64 L48,72 L45,64 L37,61 L45,58 Z" />
+    <path
+        android:fillColor="#72D6FF"
+        android:pathData="M156,118 L158,124 L164,126 L158,128 L156,134 L154,128 L148,126 L154,124 Z" />
+</vector>

@@ -14,13 +14,19 @@ import com.ggl.girlguylove.domain.AchievementEvaluator
 import com.ggl.girlguylove.domain.ActiveSoloLock
 import com.ggl.girlguylove.domain.DeepLinkCodec
 import com.ggl.girlguylove.domain.DeepLinkPayload
+import com.ggl.girlguylove.domain.FamilyMemberRole
 import com.ggl.girlguylove.domain.FlowerDirection
 import com.ggl.girlguylove.domain.GameRules
 import com.ggl.girlguylove.domain.GiftKind
+import com.ggl.girlguylove.domain.JewelryTier
 import com.ggl.girlguylove.domain.MissionStatus
 import com.ggl.girlguylove.domain.MissionType
+import com.ggl.girlguylove.domain.PartnerMissionLibrary
+import com.ggl.girlguylove.domain.PartnerMissionTemplate
 import com.ggl.girlguylove.domain.PlayerProgress
 import com.ggl.girlguylove.domain.RadioStation
+import com.ggl.girlguylove.domain.Relationship
+import com.ggl.girlguylove.domain.RelationshipKind
 import com.ggl.girlguylove.domain.SoloMissionLibrary
 import com.ggl.girlguylove.domain.SoloMissionTemplate
 import com.ggl.girlguylove.domain.ThemeChoice
@@ -28,6 +34,7 @@ import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.domain.WorkoutMissionLibrary
 import com.ggl.girlguylove.domain.WorkoutMissionTemplate
 import com.ggl.girlguylove.location.LocationCheckResult
+import com.ggl.girlguylove.play.BillingActionKind
 import com.ggl.girlguylove.play.FlowerPurchaseOutcome
 import com.ggl.girlguylove.share.SmsShareHelper
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -50,7 +57,8 @@ data class GpsVerificationFeedback(
 data class MissionPassedModal(
     val missionTitle: String,
     val ackSmsText: String?,
-    val earnedCoinBonus: Boolean = false
+    val rewardText: String,
+    val isLoyaltyBonus: Boolean = false
 )
 
 data class BouquetRevealModal(
@@ -61,15 +69,25 @@ data class BouquetRevealModal(
     val giftSmsText: String?
 )
 
+data class JewelryRevealModal(
+    val tier: JewelryTier,
+    val partnerName: String,
+    val note: String,
+    val giftShareText: String?
+)
+
 data class GglUiState(
     val progress: PlayerProgress = PlayerProgress(),
     val missions: List<MissionEntity> = emptyList(),
     val flowers: List<FlowerRecordEntity> = emptyList(),
     val soloSuggestions: List<SoloMissionTemplate> = emptyList(),
     val workoutSuggestions: List<WorkoutMissionTemplate> = emptyList(),
+    val partnerIdeas: List<PartnerMissionTemplate> = emptyList(),
+    val familyIdeas: List<PartnerMissionTemplate> = emptyList(),
     val incomingPayload: DeepLinkPayload? = null,
     val missionPassedModal: MissionPassedModal? = null,
     val bouquetRevealModal: BouquetRevealModal? = null,
+    val jewelryRevealModal: JewelryRevealModal? = null,
     val gpsFeedback: GpsVerificationFeedback? = null,
     val prefillFlowerQty: Int? = null,
     val showDailyLimitDialog: Boolean = false,
@@ -89,15 +107,19 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
 
     private val soloShuffleOffset = MutableStateFlow(0)
     private val workoutShuffleOffset = MutableStateFlow(0)
+    private val partnerIdeaShuffleOffset = MutableStateFlow(0)
+    private val familyIdeaShuffleOffset = MutableStateFlow(0)
     private val incomingPayload = MutableStateFlow<DeepLinkPayload?>(null)
     private val missionPassedModal = MutableStateFlow<MissionPassedModal?>(null)
     private val bouquetRevealModal = MutableStateFlow<BouquetRevealModal?>(null)
+    private val jewelryRevealModal = MutableStateFlow<JewelryRevealModal?>(null)
     private val gpsFeedback = MutableStateFlow<GpsVerificationFeedback?>(null)
     private val prefillFlowerQty = MutableStateFlow<Int?>(null)
     private val showDailyLimitDialog = MutableStateFlow(false)
 
     private var pendingFlowerNote: String = ""
     private var pendingFlowerIsSelf: Boolean = false
+    private var pendingStreakRestoreRelId: String? = null
     private var currentActivityProvider: () -> Activity? = { null }
 
     private val _toastMessages = MutableSharedFlow<String>(extraBufferCapacity = 12)
@@ -106,21 +128,43 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
     private val _navigateToFlowersEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 2)
     val navigateToFlowersEvent = _navigateToFlowersEvent.asSharedFlow()
 
+    private data class DailySuggestions(
+        val solo: List<SoloMissionTemplate>,
+        val workout: List<WorkoutMissionTemplate>,
+        val partner: List<PartnerMissionTemplate>,
+        val family: List<PartnerMissionTemplate>
+    )
+
+    private val suggestionsFlow = combine(
+        soloShuffleOffset,
+        workoutShuffleOffset,
+        partnerIdeaShuffleOffset,
+        familyIdeaShuffleOffset
+    ) { soloOffset, woOffset, partnerOffset, familyOffset ->
+        val dayKey = GameRules.todayKey()
+        DailySuggestions(
+            solo = SoloMissionLibrary.dailySuggestions(dayKey, soloOffset),
+            workout = WorkoutMissionLibrary.dailyWorkouts(dayKey, woOffset),
+            partner = PartnerMissionLibrary.dailyIdeas(dayKey, partnerOffset),
+            family = PartnerMissionLibrary.dailyFamilyIdeas(dayKey, familyOffset)
+        )
+    }
+
     val uiState: StateFlow<GglUiState> = combine(
         prefsRepo.progressFlow,
         missionDao.observeAll(),
         flowerDao.observeAll(),
-        soloShuffleOffset,
-        workoutShuffleOffset
-    ) { progress, missions, flowers, soloOffset, woOffset ->
+        suggestionsFlow
+    ) { progress, missions, flowers, suggestions ->
         soundManager.isEnabled = progress.soundEnabled
-        val dayKey = GameRules.todayKey()
         GglUiState(
             progress = progress,
             missions = missions,
             flowers = flowers,
-            soloSuggestions = SoloMissionLibrary.dailySuggestions(dayKey, soloOffset),
-            workoutSuggestions = WorkoutMissionLibrary.dailyWorkouts(dayKey, woOffset),
+            soloSuggestions = suggestions.solo,
+            workoutSuggestions = suggestions.workout,
+            partnerIdeas = suggestions.partner,
+            familyIdeas = suggestions.family,
             isPlayGamesConfigured = playGames.isConfigured(),
             isBillingConfigured = AppConfig.isBillingConfigured()
         )
@@ -130,6 +174,8 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         state.copy(missionPassedModal = passed)
     }.combine(bouquetRevealModal) { state, bouquet ->
         state.copy(bouquetRevealModal = bouquet)
+    }.combine(jewelryRevealModal) { state, jewelry ->
+        state.copy(jewelryRevealModal = jewelry)
     }.combine(gpsFeedback) { state, gps ->
         state.copy(gpsFeedback = gps)
     }.combine(prefillFlowerQty) { state, prefill ->
@@ -144,12 +190,22 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
+            val now = System.currentTimeMillis()
             val current = prefsRepo.getSnapshot()
             missionDao.deleteStalePendingByType(
                 type = MissionType.SOLO,
                 status = MissionStatus.PENDING,
                 keepId = current.activeSoloLock?.missionId ?: ""
             )
+            // Normalize expired 48h streaks on startup
+            val normalizedRels = current.relationships.map {
+                GameRules.normalizeRelationshipStreak(it, now)
+            }
+            if (normalizedRels != current.relationships) {
+                prefsRepo.updateProgress { p ->
+                    p.copy(relationships = p.relationships.map { GameRules.normalizeRelationshipStreak(it, now) })
+                }
+            }
         }
         viewModelScope.launch {
             billing.events.collect { outcome ->
@@ -232,6 +288,22 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
     fun shuffleWorkouts() {
         soundManager.playTap()
         workoutShuffleOffset.value += 1
+    }
+
+    fun shufflePartnerIdeas() {
+        soundManager.playTap()
+        partnerIdeaShuffleOffset.value += 1
+    }
+
+    fun shuffleFamilyIdeas() {
+        soundManager.playTap()
+        familyIdeaShuffleOffset.value += 1
+    }
+
+    fun sendPartnerTemplateNow(template: PartnerMissionTemplate) {
+        val title = app.getString(template.titleRes)
+        val desc = app.getString(template.descriptionRes)
+        createAndSendPartnerMission(title, desc, null, null, null, GameRules.DEFAULT_GPS_RADIUS_METERS)
     }
 
     fun acceptSoloTemplate(template: SoloMissionTemplate) {
@@ -375,7 +447,9 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         val cleanTitle = title.trim()
         if (cleanTitle.isEmpty()) return
         soundManager.playMissionStart()
-        val senderName = uiState.value.progress.displayName
+        val progress = uiState.value.progress
+        val senderName = progress.displayName
+        val activeRel = progress.activeRelationship()
         val id = UUID.randomUUID().toString().take(8)
         val payload = DeepLinkPayload.MissionOffer(
             id = id,
@@ -385,7 +459,8 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
             lat = lat,
             lng = lng,
             loc = locationLabel?.trim()?.takeIf { it.isNotEmpty() },
-            rad = radiusMeters
+            rad = radiusMeters,
+            relId = activeRel?.id
         )
         val url = DeepLinkCodec.encodeToUrl(payload)
         val shareBody = app.getString(R.string.sms_mission_body, senderName, cleanTitle, url)
@@ -407,6 +482,11 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                     createdAtMillis = System.currentTimeMillis()
                 )
             )
+            if (activeRel != null) {
+                prefsRepo.updateProgress { p ->
+                    p.copy(missionRelationshipMap = p.missionRelationshipMap + (id to activeRel.id))
+                }
+            }
         }
         shareText(shareBody)
     }
@@ -516,11 +596,15 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
 
+            val linkedRelId = current.missionRelationshipMap[mission.id]
+                ?: current.activeRelationship()?.id
+
             val ackSms = if (mission.type == MissionType.PARTNER) {
                 val ackPayload = DeepLinkPayload.MissionAck(
                     missionId = mission.id,
                     title = mission.title,
-                    by = current.displayName
+                    by = current.displayName,
+                    relId = linkedRelId
                 )
                 val ackUrl = DeepLinkCodec.encodeToUrl(ackPayload)
                 app.getString(R.string.sms_ack_body, mission.title, ackUrl)
@@ -535,44 +619,93 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                 ackUrl = ackSms
             )
 
-            val previousSoloCount = current.soloMissionsCompleted
             val isSolo = mission.type == MissionType.SOLO
             val hasGps = mission.targetLat != null && mission.targetLng != null
             val currentHour = LocalTime.now().hour
             val isNightOwl = currentHour >= 23 || currentHour < 5
+            val nowMillis = System.currentTimeMillis()
+            val todayKey = GameRules.todayKey()
+
+            var earnedHeartReward = 0
+            var loyaltyTriggered = false
 
             val updated = prefsRepo.updateProgress { p ->
                 val incremented = p.incrementCompletedToday(p.role)
-                    .incrementRoleScore(p.role, GameRules.MISSION_HEART_REWARD)
                 val activeModesTodayCount = incremented.completedMissionsTodayByRole.values.count { it > 0 }
-                incremented.copy(
-                    totalHearts = p.totalHearts + GameRules.MISSION_HEART_REWARD,
-                    totalCompletedMissions = p.totalCompletedMissions + 1,
-                    soloMissionsCompleted = if (isSolo) p.soloMissionsCompleted + 1 else p.soloMissionsCompleted,
-                    redeemedMissionIds = p.redeemedMissionIds + mission.id,
-                    gpsMissionsCompleted = if (hasGps) p.gpsMissionsCompleted + 1 else p.gpsMissionsCompleted,
-                    bromanceWorkoutsCompleted = if (p.role == UserRole.BROMANCE) {
-                        p.bromanceWorkoutsCompleted + 1
-                    } else {
-                        p.bromanceWorkoutsCompleted
-                    },
-                    hitDailyHatTrick = p.hitDailyHatTrick ||
-                        incremented.completedTodayFor(p.role) >= GameRules.MAX_COMPLETED_MISSIONS_PER_DAY,
-                    completedNightOwlMission = p.completedNightOwlMission || isNightOwl,
-                    completedDoubleLifeDay = p.completedDoubleLifeDay || activeModesTodayCount >= 2,
-                    activeSoloLock = if (p.activeSoloLock?.missionId == mission.id) null else p.activeSoloLock
-                )
+
+                if (isSolo) {
+                    incremented.copy(
+                        totalCompletedMissions = p.totalCompletedMissions + 1,
+                        soloMissionsCompleted = p.soloMissionsCompleted + 1,
+                        currencyBalance = p.currencyBalance + GameRules.SOLO_CURRENCY_REWARD,
+                        totalCurrencyEarned = p.totalCurrencyEarned + GameRules.SOLO_CURRENCY_REWARD,
+                        redeemedMissionIds = p.redeemedMissionIds + mission.id,
+                        gpsMissionsCompleted = if (hasGps) p.gpsMissionsCompleted + 1 else p.gpsMissionsCompleted,
+                        bromanceWorkoutsCompleted = if (p.role == UserRole.BROMANCE) {
+                            p.bromanceWorkoutsCompleted + 1
+                        } else {
+                            p.bromanceWorkoutsCompleted
+                        },
+                        hitDailyHatTrick = p.hitDailyHatTrick ||
+                            incremented.completedTodayFor(p.role) >= GameRules.MAX_COMPLETED_MISSIONS_PER_DAY,
+                        completedNightOwlMission = p.completedNightOwlMission || isNightOwl,
+                        completedDoubleLifeDay = p.completedDoubleLifeDay || activeModesTodayCount >= 2,
+                        activeSoloLock = if (p.activeSoloLock?.missionId == mission.id) null else p.activeSoloLock
+                    )
+                } else {
+                    val targetRel = p.relationships.firstOrNull { it.id == linkedRelId } ?: p.activeRelationship()
+                    val loyalBonusActive = GameRules.hasLoyaltyBonus(p)
+                    val nextCompletedRel = (targetRel?.missionsCompleted ?: p.totalCompletedMissions) + 1
+                    loyaltyTriggered = loyalBonusActive && (nextCompletedRel % GameRules.LOYALTY_BONUS_MISSION_INTERVAL == 0)
+                    earnedHeartReward = GameRules.MISSION_HEART_REWARD + if (loyaltyTriggered) 1 else 0
+
+                    var nextState = incremented
+                        .incrementRoleScore(p.role, earnedHeartReward)
+                        .copy(
+                            totalHearts = p.totalHearts + earnedHeartReward,
+                            totalCompletedMissions = p.totalCompletedMissions + 1,
+                            redeemedMissionIds = p.redeemedMissionIds + mission.id,
+                            gpsMissionsCompleted = if (hasGps) p.gpsMissionsCompleted + 1 else p.gpsMissionsCompleted,
+                            bromanceWorkoutsCompleted = if (p.role == UserRole.BROMANCE) {
+                                p.bromanceWorkoutsCompleted + 1
+                            } else {
+                                p.bromanceWorkoutsCompleted
+                            },
+                            hitDailyHatTrick = p.hitDailyHatTrick ||
+                                incremented.completedTodayFor(p.role) >= GameRules.MAX_COMPLETED_MISSIONS_PER_DAY,
+                            completedNightOwlMission = p.completedNightOwlMission || isNightOwl,
+                            completedDoubleLifeDay = p.completedDoubleLifeDay || activeModesTodayCount >= 2,
+                            activeSoloLock = if (p.activeSoloLock?.missionId == mission.id) null else p.activeSoloLock
+                        )
+
+                    if (targetRel != null) {
+                        val updatedRel = GameRules.recordRelationshipActivity(targetRel, nowMillis, todayKey).copy(
+                            hearts = targetRel.hearts + earnedHeartReward,
+                            missionsCompleted = targetRel.missionsCompleted + 1
+                        )
+                        nextState = nextState.withUpdatedRelationship(updatedRel)
+                        if (loyalBonusActive) {
+                            nextState = nextState.copy(
+                                maxLoyalStreakDays = maxOf(nextState.maxLoyalStreakDays, updatedRel.currentStreakDays)
+                            )
+                        }
+                    }
+                    nextState
+                }
             }
 
             gpsFeedback.value = null
             soundManager.playMissionPassed()
+            val rewardText = when {
+                isSolo -> app.getString(R.string.mission_passed_currency_reward)
+                loyaltyTriggered -> app.getString(R.string.mission_passed_loyalty_reward, earnedHeartReward)
+                else -> app.getString(R.string.mission_passed_reward)
+            }
             missionPassedModal.value = MissionPassedModal(
                 missionTitle = mission.title,
                 ackSmsText = ackSms,
-                earnedCoinBonus = isSolo && GameRules.earnedCoinOnSoloCompletion(
-                    previousSoloCount,
-                    updated.soloMissionsCompleted
-                )
+                rewardText = rewardText,
+                isLoyaltyBonus = loyaltyTriggered
             )
 
             val activity = currentActivityProvider()
@@ -589,12 +722,188 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         shareText(smsText)
     }
 
+    // --- Relationship Creation, Pairing, Streaks & Jewelry ---
+
+    fun createRelationshipAndInvite(
+        partnerName: String,
+        kind: RelationshipKind = RelationshipKind.PARTNER,
+        myFamilyRole: FamilyMemberRole = FamilyMemberRole.NONE
+    ) {
+        val cleanName = partnerName.trim().ifBlank { return }
+        soundManager.playTap()
+        viewModelScope.launch {
+            val current = prefsRepo.getSnapshot()
+            val relId = "rel_${UUID.randomUUID().toString().take(8)}"
+            val now = System.currentTimeMillis()
+            val effectiveKind = when {
+                kind.isFamily || current.role == UserRole.FAMILY ->
+                    if (kind.isFamily) kind else RelationshipKind.PARENT_CHILD
+                current.role == UserRole.BROMANCE -> RelationshipKind.BROMANCE
+                else -> RelationshipKind.PARTNER
+            }
+            val effectiveFamRole = if (effectiveKind.isFamily) {
+                if (myFamilyRole != FamilyMemberRole.NONE) myFamilyRole
+                else if (effectiveKind == RelationshipKind.STEPPARENT) FamilyMemberRole.STEPDAD
+                else FamilyMemberRole.PARENT
+            } else {
+                FamilyMemberRole.NONE
+            }
+            val relMode = when {
+                effectiveKind.isFamily || current.role == UserRole.FAMILY -> UserRole.FAMILY
+                current.role == UserRole.BROMANCE -> UserRole.BROMANCE
+                current.role == UserRole.GAY -> UserRole.GAY
+                else -> current.effectivePrimaryGender()
+            }
+            val newRel = Relationship(
+                id = relId,
+                partnerName = cleanName,
+                mode = relMode,
+                kind = effectiveKind,
+                myFamilyRole = effectiveFamRole,
+                paired = false,
+                createdAtMillis = now
+            )
+            val prevAchieved = current.unlockedAchievementIds
+            val updated = prefsRepo.updateProgress { p ->
+                val nextExtras = if (relMode.isExtraMode) {
+                    p.enabledExtraModes.filter { it.isExtraMode }.toSet() + relMode
+                } else {
+                    p.enabledExtraModes
+                }
+                p.copy(enabledExtraModes = nextExtras)
+                    .withUpdatedRelationship(newRel)
+                    .setActiveRelationship(relId, relMode)
+            }
+            val payload = DeepLinkPayload.PairInvite(
+                relId = relId,
+                from = current.displayName,
+                fromRole = relMode.name,
+                relKind = effectiveKind.name,
+                fromFamilyRole = effectiveFamRole.name
+            )
+            val url = DeepLinkCodec.encodeToUrl(payload)
+            val msg = app.getString(R.string.sms_pair_invite_body, current.displayName, url)
+            shareText(msg)
+            evaluateAndRecordAchievements(prevAchieved, updated)
+        }
+    }
+
+    fun selectActiveRelationship(relId: String) {
+        soundManager.playTap()
+        viewModelScope.launch {
+            prefsRepo.updateProgress { p -> p.setActiveRelationship(relId, p.role) }
+        }
+    }
+
+    fun restoreStreakWithCurrency(relId: String) {
+        viewModelScope.launch {
+            val current = prefsRepo.getSnapshot()
+            val rel = current.relationships.firstOrNull { it.id == relId } ?: return@launch
+            if (rel.brokenStreakDays <= 0) return@launch
+            if (current.currencyBalance < GameRules.STREAK_RESTORE_CURRENCY_COST) {
+                _toastMessages.emit(
+                    app.getString(R.string.msg_not_enough_currency, GameRules.STREAK_RESTORE_CURRENCY_COST)
+                )
+                return@launch
+            }
+            val now = System.currentTimeMillis()
+            val today = GameRules.todayKey()
+            val updated = prefsRepo.updateProgress { p ->
+                val target = p.relationships.firstOrNull { it.id == relId } ?: return@updateProgress p
+                val restored = GameRules.restoreBrokenStreak(target, now, today)
+                p.copy(
+                    currencyBalance = (p.currencyBalance - GameRules.STREAK_RESTORE_CURRENCY_COST).coerceAtLeast(0),
+                    totalStreaksRestored = p.totalStreaksRestored + 1
+                ).withUpdatedRelationship(restored)
+            }
+            soundManager.playBouquetReveal()
+            _toastMessages.emit(app.getString(R.string.msg_streak_restored))
+            evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
+        }
+    }
+
+    fun restoreStreakWithEuro(relId: String) {
+        pendingStreakRestoreRelId = relId
+        billing.launchStreakRestorePurchase(currentActivityProvider())
+    }
+
+    fun buyCurrencyPack10() {
+        billing.launchCurrencyPackPurchase(currentActivityProvider())
+    }
+
+    fun buyJewelry(tier: JewelryTier, note: String) {
+        viewModelScope.launch {
+            val current = prefsRepo.getSnapshot()
+            val rel = current.activeRelationship() ?: run {
+                _toastMessages.emit(app.getString(R.string.msg_need_relationship))
+                return@launch
+            }
+            if (!GameRules.canBuyJewelry(rel, tier, current.currencyBalance)) {
+                _toastMessages.emit(app.getString(R.string.msg_not_enough_currency, tier.currencyCost))
+                return@launch
+            }
+            val cleanNote = note.trim()
+            val orderId = "jew_${UUID.randomUUID().toString().take(8)}"
+            val now = System.currentTimeMillis()
+            val today = GameRules.todayKey()
+
+            val updated = prefsRepo.updateProgress { p ->
+                val target = p.relationships.firstOrNull { it.id == rel.id } ?: return@updateProgress p
+                val nextRel = GameRules.recordRelationshipActivity(target, now, today).copy(
+                    ownedJewelry = target.ownedJewelry + tier
+                )
+                var nextState = p.copy(
+                    currencyBalance = (p.currencyBalance - tier.currencyCost).coerceAtLeast(0),
+                    redeemedFlowerIds = p.redeemedFlowerIds + orderId
+                ).withUpdatedRelationship(nextRel)
+                if (GameRules.hasLoyaltyBonus(nextState)) {
+                    nextState = nextState.copy(
+                        maxLoyalStreakDays = maxOf(nextState.maxLoyalStreakDays, nextRel.currentStreakDays)
+                    )
+                }
+                nextState
+            }
+
+            val payload = DeepLinkPayload.JewelryGift(
+                orderId = orderId,
+                relId = rel.id,
+                from = current.displayName,
+                tier = tier.name,
+                note = cleanNote
+            )
+            val url = DeepLinkCodec.encodeToUrl(payload)
+            val tierTitle = app.getString(tier.titleRes)
+            val shareMsg = app.getString(R.string.sms_jewelry_gift_body, current.displayName, tierTitle, url)
+
+            soundManager.playBouquetReveal()
+            jewelryRevealModal.value = JewelryRevealModal(
+                tier = tier,
+                partnerName = rel.partnerName,
+                note = cleanNote,
+                giftShareText = shareMsg
+            )
+            evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
+        }
+    }
+
+    fun shareJewelryGiftSms(shareTextBody: String) {
+        shareText(shareTextBody)
+    }
+
+    fun dismissJewelryReveal() {
+        jewelryRevealModal.value = null
+    }
+
+    // --- Flowers & Pints ---
+
     fun buyDigitalGift(quantity: Int, note: String, giftKind: GiftKind, isSelfGift: Boolean) {
         val current = uiState.value.progress
+        val activeRel = current.activeRelationship()
         val unlocked = GameRules.isFlowersUnlocked(
             current.role,
             current.totalCompletedMissions,
-            current.girlGivenConfirmedMissions
+            current.girlGivenConfirmedMissions,
+            activeRel
         )
         if (!unlocked) return
         if (!GameRules.canBuyFlowersToday(current.flowerPurchasesToday)) return
@@ -607,14 +916,17 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
     fun buyDigitalGiftWithCoins(quantity: Int, note: String, giftKind: GiftKind, isSelfGift: Boolean) {
         viewModelScope.launch {
             val current = prefsRepo.getSnapshot()
+            val activeRel = current.activeRelationship()
             val unlocked = GameRules.isFlowersUnlocked(
                 current.role,
                 current.totalCompletedMissions,
-                current.girlGivenConfirmedMissions
+                current.girlGivenConfirmedMissions,
+                activeRel
             )
             if (!unlocked || !GameRules.canBuyFlowersToday(current.flowerPurchasesToday)) return@launch
-            if (!GameRules.canBuyWithCoins(current.availableCoins, quantity)) {
-                _toastMessages.emit(app.getString(R.string.msg_not_enough_coins, quantity))
+            val cost = GameRules.currencyCostForGifts(quantity)
+            if (!GameRules.canBuyWithCoins(current.currencyBalance, quantity)) {
+                _toastMessages.emit(app.getString(R.string.msg_not_enough_currency, cost))
                 return@launch
             }
             val orderId = "coin_${UUID.randomUUID().toString().take(8)}"
@@ -624,7 +936,7 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                 note = note.trim(),
                 giftKind = giftKind,
                 isSelfGift = isSelfGift,
-                coinsSpent = quantity
+                currencySpent = cost
             )
         }
     }
@@ -632,20 +944,55 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
     private suspend fun handleBillingOutcome(outcome: FlowerPurchaseOutcome) {
         when (outcome) {
             is FlowerPurchaseOutcome.Cancelled -> {
+                pendingStreakRestoreRelId = null
                 _toastMessages.emit(app.getString(R.string.msg_billing_cancelled))
             }
             is FlowerPurchaseOutcome.Failed -> {
+                pendingStreakRestoreRelId = null
                 _toastMessages.emit(app.getString(R.string.msg_billing_error, outcome.message))
             }
             is FlowerPurchaseOutcome.Success -> {
-                grantPurchasedGift(
-                    orderId = outcome.orderId,
-                    quantity = outcome.quantity,
-                    note = pendingFlowerNote,
-                    giftKind = outcome.giftKind,
-                    isSelfGift = pendingFlowerIsSelf,
-                    coinsSpent = 0
-                )
+                when (outcome.actionKind) {
+                    BillingActionKind.CURRENCY_PACK_10 -> {
+                        val current = prefsRepo.getSnapshot()
+                        val updated = prefsRepo.updateProgress { p ->
+                            p.copy(
+                                currencyBalance = p.currencyBalance + GameRules.CURRENCY_PACK_SIZE,
+                                totalCurrencyEarned = p.totalCurrencyEarned + GameRules.CURRENCY_PACK_SIZE
+                            )
+                        }
+                        soundManager.playTap()
+                        _toastMessages.emit(app.getString(R.string.msg_currency_pack_added, GameRules.CURRENCY_PACK_SIZE))
+                        evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
+                    }
+                    BillingActionKind.STREAK_RESTORE -> {
+                        val relId = pendingStreakRestoreRelId ?: prefsRepo.getSnapshot().activeRelationship()?.id
+                        pendingStreakRestoreRelId = null
+                        if (relId != null) {
+                            val current = prefsRepo.getSnapshot()
+                            val now = System.currentTimeMillis()
+                            val today = GameRules.todayKey()
+                            val updated = prefsRepo.updateProgress { p ->
+                                val target = p.relationships.firstOrNull { it.id == relId } ?: return@updateProgress p
+                                p.copy(totalStreaksRestored = p.totalStreaksRestored + 1)
+                                    .withUpdatedRelationship(GameRules.restoreBrokenStreak(target, now, today))
+                            }
+                            soundManager.playBouquetReveal()
+                            _toastMessages.emit(app.getString(R.string.msg_streak_restored))
+                            evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
+                        }
+                    }
+                    BillingActionKind.FLOWER, BillingActionKind.PINT -> {
+                        grantPurchasedGift(
+                            orderId = outcome.orderId,
+                            quantity = outcome.quantity,
+                            note = pendingFlowerNote,
+                            giftKind = outcome.giftKind,
+                            isSelfGift = pendingFlowerIsSelf,
+                            currencySpent = 0
+                        )
+                    }
+                }
             }
         }
     }
@@ -656,11 +1003,14 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         note: String,
         giftKind: GiftKind,
         isSelfGift: Boolean,
-        coinsSpent: Int
+        currencySpent: Int
     ) {
         val current = prefsRepo.getSnapshot()
         if (orderId in current.redeemedFlowerIds) return
         val kindToken = if (giftKind == GiftKind.PINT) "pint" else "flower"
+        val activeRel = current.activeRelationship()
+        val now = System.currentTimeMillis()
+        val today = GameRules.todayKey()
 
         val giftSms = if (isSelfGift) {
             null
@@ -670,7 +1020,8 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                 from = current.displayName,
                 qty = quantity,
                 note = note,
-                kind = kindToken
+                kind = kindToken,
+                relId = activeRel?.id
             )
             val url = DeepLinkCodec.encodeToUrl(giftPayload)
             val templateRes = if (giftKind == GiftKind.PINT) {
@@ -685,19 +1036,20 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
             FlowerRecordEntity(
                 orderId = orderId,
                 quantity = quantity,
-                counterpartyName = if (isSelfGift) current.displayName else "Partner",
+                counterpartyName = activeRel?.partnerName ?: if (isSelfGift) current.displayName else "Partner",
                 note = note,
                 direction = if (isSelfGift) FlowerDirection.SELF else FlowerDirection.SENT,
                 giftKind = giftKind,
                 shareUrl = giftSms,
-                createdAtMillis = System.currentTimeMillis()
+                createdAtMillis = now
             )
         )
 
         val updated = prefsRepo.updateProgress { p ->
-            p.copy(
+            var next = p.copy(
                 totalHearts = p.totalHearts + quantity,
-                spentCoins = p.spentCoins + coinsSpent,
+                currencyBalance = (p.currencyBalance - currencySpent).coerceAtLeast(0),
+                spentCoins = p.spentCoins + currencySpent,
                 flowerPurchasesToday = p.flowerPurchasesToday + 1,
                 redeemedFlowerIds = p.redeemedFlowerIds + orderId,
                 flowersGiftedCount = if (giftKind == GiftKind.FLOWER) p.flowersGiftedCount + 1 else p.flowersGiftedCount,
@@ -708,6 +1060,19 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                 },
                 pintsGiftedCount = if (giftKind == GiftKind.PINT) p.pintsGiftedCount + 1 else p.pintsGiftedCount
             ).incrementRoleScore(p.role, quantity)
+
+            if (!isSelfGift && activeRel != null) {
+                val target = next.relationships.firstOrNull { it.id == activeRel.id } ?: activeRel
+                val updatedRel = GameRules.recordRelationshipActivity(target, now, today).copy(
+                    hearts = target.hearts + quantity,
+                    flowersExchanged = target.flowersExchanged + quantity
+                )
+                next = next.withUpdatedRelationship(updatedRel)
+                if (GameRules.hasLoyaltyBonus(next)) {
+                    next = next.copy(maxLoyalStreakDays = maxOf(next.maxLoyalStreakDays, updatedRel.currentStreakDays))
+                }
+            }
+            next
         }
 
         prefillFlowerQty.value = null
@@ -734,12 +1099,14 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         val current = uiState.value.progress
         val safeQty = quantity.coerceIn(1, GameRules.MAX_FLOWER_QUANTITY_PER_ORDER)
         val kindToken = if (giftKind == GiftKind.PINT) "pint" else "flower"
+        val activeRel = current.activeRelationship()
         val payload = DeepLinkPayload.FlowerRequest(
             id = UUID.randomUUID().toString().take(8),
             from = current.displayName,
             qty = safeQty,
             note = note.trim(),
-            kind = kindToken
+            kind = kindToken,
+            relId = activeRel?.id
         )
         val url = DeepLinkCodec.encodeToUrl(payload)
         val templateRes = if (giftKind == GiftKind.PINT) {
@@ -776,7 +1143,106 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
     fun acceptIncomingPayload(payload: DeepLinkPayload) {
         viewModelScope.launch {
             val current = prefsRepo.getSnapshot()
+            val now = System.currentTimeMillis()
+            val today = GameRules.todayKey()
+
             when (payload) {
+                is DeepLinkPayload.PairInvite -> {
+                    val parsedKind = runCatching { RelationshipKind.valueOf(payload.relKind) }
+                        .getOrDefault(
+                            if (payload.fromRole == UserRole.BROMANCE.name) RelationshipKind.BROMANCE
+                            else RelationshipKind.PARTNER
+                        )
+                    val senderFamRole = runCatching { FamilyMemberRole.valueOf(payload.fromFamilyRole) }
+                        .getOrDefault(FamilyMemberRole.NONE)
+                    val relMode = when {
+                        parsedKind.isFamily || payload.fromRole == UserRole.FAMILY.name -> UserRole.FAMILY
+                        payload.fromRole == UserRole.BROMANCE.name -> UserRole.BROMANCE
+                        payload.fromRole == UserRole.GAY.name -> UserRole.GAY
+                        else -> current.effectivePrimaryGender()
+                    }
+                    val myFamRole = if (relMode == UserRole.FAMILY) {
+                        senderFamRole.reciprocal(parsedKind)
+                    } else {
+                        FamilyMemberRole.NONE
+                    }
+                    val existing = current.relationships.firstOrNull { it.id == payload.relId }
+                    val newRel = existing?.copy(
+                        partnerName = payload.from,
+                        mode = relMode,
+                        kind = parsedKind,
+                        myFamilyRole = myFamRole,
+                        paired = true
+                    ) ?: Relationship(
+                        id = payload.relId,
+                        partnerName = payload.from,
+                        mode = relMode,
+                        kind = parsedKind,
+                        myFamilyRole = myFamRole,
+                        paired = true,
+                        createdAtMillis = now
+                    )
+                    val updated = prefsRepo.updateProgress { p ->
+                        val nextExtras = if (relMode.isExtraMode) {
+                            p.enabledExtraModes.filter { it.isExtraMode }.toSet() + relMode
+                        } else {
+                            p.enabledExtraModes
+                        }
+                        val nextRole = if (relMode == UserRole.FAMILY) UserRole.FAMILY else p.role
+                        p.copy(role = nextRole, enabledExtraModes = nextExtras)
+                            .withUpdatedRelationship(newRel)
+                            .setActiveRelationship(payload.relId, relMode)
+                    }
+                    val ackPayload = DeepLinkPayload.PairAccept(
+                        relId = payload.relId,
+                        from = current.displayName,
+                        fromRole = relMode.name,
+                        relKind = parsedKind.name,
+                        fromFamilyRole = myFamRole.name
+                    )
+                    val ackUrl = DeepLinkCodec.encodeToUrl(ackPayload)
+                    shareText(app.getString(R.string.sms_pair_accept_body, current.displayName, ackUrl))
+                    evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
+                }
+                is DeepLinkPayload.PairAccept -> {
+                    val parsedKind = runCatching { RelationshipKind.valueOf(payload.relKind) }
+                        .getOrDefault(
+                            if (payload.fromRole == UserRole.BROMANCE.name) RelationshipKind.BROMANCE
+                            else RelationshipKind.PARTNER
+                        )
+                    val senderFamRole = runCatching { FamilyMemberRole.valueOf(payload.fromFamilyRole) }
+                        .getOrDefault(FamilyMemberRole.NONE)
+                    val existing = current.relationships.firstOrNull { it.id == payload.relId }
+                    val relMode = existing?.mode ?: when {
+                        parsedKind.isFamily || payload.fromRole == UserRole.FAMILY.name -> UserRole.FAMILY
+                        payload.fromRole == UserRole.BROMANCE.name -> UserRole.BROMANCE
+                        payload.fromRole == UserRole.GAY.name -> UserRole.GAY
+                        else -> current.effectivePrimaryGender()
+                    }
+                    val myFamRole = existing?.myFamilyRole?.takeIf { it != FamilyMemberRole.NONE }
+                        ?: if (relMode == UserRole.FAMILY) senderFamRole.reciprocal(parsedKind) else FamilyMemberRole.NONE
+                    val targetRel = existing?.copy(partnerName = payload.from, paired = true) ?: Relationship(
+                        id = payload.relId,
+                        partnerName = payload.from,
+                        mode = relMode,
+                        kind = parsedKind,
+                        myFamilyRole = myFamRole,
+                        paired = true,
+                        createdAtMillis = now
+                    )
+                    val updated = prefsRepo.updateProgress { p ->
+                        val nextExtras = if (relMode.isExtraMode) {
+                            p.enabledExtraModes.filter { it.isExtraMode }.toSet() + relMode
+                        } else {
+                            p.enabledExtraModes
+                        }
+                        p.copy(enabledExtraModes = nextExtras)
+                            .withUpdatedRelationship(targetRel)
+                            .setActiveRelationship(payload.relId, targetRel.mode)
+                    }
+                    _toastMessages.emit(app.getString(R.string.msg_pair_confirmed, payload.from))
+                    evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
+                }
                 is DeepLinkPayload.MissionOffer -> {
                     if (payload.id in current.redeemedMissionIds || missionDao.getById(payload.id) != null) {
                         _toastMessages.emit(app.getString(R.string.msg_already_redeemed))
@@ -794,9 +1260,27 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                                 targetLng = payload.lng,
                                 locationLabel = payload.loc,
                                 radiusMeters = payload.rad,
-                                createdAtMillis = System.currentTimeMillis()
+                                createdAtMillis = now
                             )
                         )
+                        val relId = payload.relId ?: current.activeRelationship()?.id
+                        if (relId != null) {
+                            prefsRepo.updateProgress { p ->
+                                var next = p.copy(missionRelationshipMap = p.missionRelationshipMap + (payload.id to relId))
+                                if (p.relationships.none { it.id == relId }) {
+                                    next = next.withUpdatedRelationship(
+                                        Relationship(
+                                            id = relId,
+                                            partnerName = payload.from,
+                                            mode = p.effectivePrimaryGender(),
+                                            paired = true,
+                                            createdAtMillis = now
+                                        )
+                                    ).setActiveRelationship(relId, p.role)
+                                }
+                                next
+                            }
+                        }
                     }
                 }
                 is DeepLinkPayload.MissionAck -> {
@@ -805,12 +1289,32 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                     } else {
                         soundManager.playMissionPassed()
                         missionDao.updateStatus(payload.missionId, MissionStatus.CONFIRMED)
+                        val relId = payload.relId ?: current.missionRelationshipMap[payload.missionId]
+                            ?: current.activeRelationship()?.id
+
                         val updated = prefsRepo.updateProgress { p ->
-                            p.copy(
+                            var next = p.copy(
                                 girlGivenConfirmedMissions = p.girlGivenConfirmedMissions + 1,
                                 totalHearts = p.totalHearts + GameRules.MISSION_HEART_REWARD,
                                 redeemedCompletionIds = p.redeemedCompletionIds + payload.missionId
                             ).incrementRoleScore(p.role, GameRules.MISSION_HEART_REWARD)
+
+                            val targetRel = next.relationships.firstOrNull { it.id == relId }
+                                ?: next.activeRelationship()
+                            if (targetRel != null) {
+                                val updatedRel = GameRules.recordRelationshipActivity(targetRel, now, today).copy(
+                                    hearts = targetRel.hearts + GameRules.MISSION_HEART_REWARD,
+                                    missionsGivenConfirmed = targetRel.missionsGivenConfirmed + 1,
+                                    paired = true
+                                )
+                                next = next.withUpdatedRelationship(updatedRel)
+                                if (GameRules.hasLoyaltyBonus(next)) {
+                                    next = next.copy(
+                                        maxLoyalStreakDays = maxOf(next.maxLoyalStreakDays, updatedRel.currentStreakDays)
+                                    )
+                                }
+                            }
+                            next
                         }
                         val activity = currentActivityProvider()
                         playGames.submitRoleScore(activity, updated.role, updated.scoreFor(updated.role))
@@ -818,6 +1322,9 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
                 is DeepLinkPayload.FlowerRequest -> {
+                    payload.relId?.let { relId ->
+                        prefsRepo.updateProgress { p -> p.setActiveRelationship(relId, p.role) }
+                    }
                     prefillFlowerQty.value = payload.qty.coerceIn(1, GameRules.MAX_FLOWER_QUANTITY_PER_ORDER)
                     _navigateToFlowersEvent.emit(Unit)
                 }
@@ -834,16 +1341,29 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                                 note = payload.note,
                                 direction = FlowerDirection.RECEIVED,
                                 giftKind = kind,
-                                createdAtMillis = System.currentTimeMillis()
+                                createdAtMillis = now
                             )
                         )
+                        val relId = payload.relId ?: current.activeRelationship()?.id
                         val updated = prefsRepo.updateProgress { p ->
-                            p.copy(
+                            var next = p.copy(
                                 totalHearts = p.totalHearts + payload.qty,
                                 redeemedFlowerIds = p.redeemedFlowerIds + payload.orderId,
                                 flowersGiftedCount = if (kind == GiftKind.FLOWER) p.flowersGiftedCount + 1 else p.flowersGiftedCount,
                                 pintsGiftedCount = if (kind == GiftKind.PINT) p.pintsGiftedCount + 1 else p.pintsGiftedCount
                             ).incrementRoleScore(p.role, payload.qty)
+
+                            val targetRel = next.relationships.firstOrNull { it.id == relId }
+                                ?: next.activeRelationship()
+                            if (targetRel != null) {
+                                val updatedRel = GameRules.recordRelationshipActivity(targetRel, now, today).copy(
+                                    hearts = targetRel.hearts + payload.qty,
+                                    flowersExchanged = targetRel.flowersExchanged + payload.qty,
+                                    paired = true
+                                )
+                                next = next.withUpdatedRelationship(updatedRel)
+                            }
+                            next
                         }
                         if (kind == GiftKind.PINT) {
                             soundManager.playPintClink()
@@ -859,6 +1379,39 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                         )
                         val activity = currentActivityProvider()
                         playGames.submitRoleScore(activity, updated.role, updated.scoreFor(updated.role))
+                        evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
+                    }
+                }
+                is DeepLinkPayload.JewelryGift -> {
+                    val tier = runCatching { JewelryTier.valueOf(payload.tier) }.getOrNull()
+                    if (tier == null || payload.orderId in current.redeemedFlowerIds) {
+                        _toastMessages.emit(app.getString(R.string.msg_already_redeemed))
+                    } else {
+                        val relId = payload.relId ?: current.activeRelationship()?.id
+                        val updated = prefsRepo.updateProgress { p ->
+                            var next = p.copy(redeemedFlowerIds = p.redeemedFlowerIds + payload.orderId)
+                            val targetRel = next.relationships.firstOrNull { it.id == relId }
+                                ?: next.activeRelationship()
+                                ?: Relationship(
+                                    id = relId ?: "rel_${UUID.randomUUID().toString().take(8)}",
+                                    partnerName = payload.from,
+                                    mode = p.effectivePrimaryGender(),
+                                    paired = true,
+                                    createdAtMillis = now
+                                )
+                            val updatedRel = GameRules.recordRelationshipActivity(targetRel, now, today).copy(
+                                ownedJewelry = targetRel.ownedJewelry + tier,
+                                paired = true
+                            )
+                            next.withUpdatedRelationship(updatedRel).setActiveRelationship(updatedRel.id, p.role)
+                        }
+                        soundManager.playBouquetReveal()
+                        jewelryRevealModal.value = JewelryRevealModal(
+                            tier = tier,
+                            partnerName = payload.from,
+                            note = payload.note,
+                            giftShareText = null
+                        )
                         evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
                     }
                 }
