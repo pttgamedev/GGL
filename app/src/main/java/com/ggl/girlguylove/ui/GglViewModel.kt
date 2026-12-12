@@ -3,6 +3,9 @@ package com.ggl.girlguylove.ui
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ggl.girlguylove.GglApplication
@@ -37,6 +40,7 @@ import com.ggl.girlguylove.location.LocationCheckResult
 import com.ggl.girlguylove.play.BillingActionKind
 import com.ggl.girlguylove.play.FlowerPurchaseOutcome
 import com.ggl.girlguylove.share.SmsShareHelper
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,6 +49,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
 import java.time.LocalTime
 import java.util.UUID
 
@@ -792,6 +799,63 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         soundManager.playTap()
         viewModelScope.launch {
             prefsRepo.updateProgress { p -> p.setActiveRelationship(relId, p.role) }
+        }
+    }
+
+    fun setRelationshipAvatar(relId: String, uri: Uri) {
+        soundManager.playTap()
+        viewModelScope.launch {
+            val savedPath = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    app.contentResolver.openInputStream(uri)?.use { stream ->
+                        BitmapFactory.decodeStream(stream, null, bounds)
+                    }
+                    val maxDim = maxOf(bounds.outWidth, bounds.outHeight)
+                    var sampleSize = 1
+                    while (maxDim / sampleSize > 1024) {
+                        sampleSize *= 2
+                    }
+                    val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+                    val decoded = app.contentResolver.openInputStream(uri)?.use { stream ->
+                        BitmapFactory.decodeStream(stream, null, decodeOpts)
+                    } ?: return@runCatching null
+
+                    val largest = maxOf(decoded.width, decoded.height)
+                    val finalBmp = if (largest > 512) {
+                        val ratio = 512f / largest.toFloat()
+                        val scaled = Bitmap.createScaledBitmap(
+                            decoded,
+                            (decoded.width * ratio).toInt().coerceAtLeast(1),
+                            (decoded.height * ratio).toInt().coerceAtLeast(1),
+                            true
+                        )
+                        if (scaled != decoded) decoded.recycle()
+                        scaled
+                    } else {
+                        decoded
+                    }
+
+                    val dir = File(app.filesDir, "rel_avatars").apply { mkdirs() }
+                    dir.listFiles { f -> f.name.startsWith("${relId}_") }?.forEach { it.delete() }
+                    val outFile = File(dir, "${relId}_${System.currentTimeMillis()}.jpg")
+                    FileOutputStream(outFile).use { fos ->
+                        finalBmp.compress(Bitmap.CompressFormat.JPEG, 88, fos)
+                    }
+                    finalBmp.recycle()
+                    outFile.absolutePath
+                }.getOrNull()
+            }
+
+            if (savedPath != null) {
+                prefsRepo.updateProgress { p ->
+                    val target = p.relationships.firstOrNull { it.id == relId } ?: return@updateProgress p
+                    p.withUpdatedRelationship(target.copy(avatarPath = savedPath))
+                }
+                _toastMessages.emit(app.getString(R.string.msg_avatar_updated))
+            } else {
+                _toastMessages.emit(app.getString(R.string.msg_avatar_failed))
+            }
         }
     }
 

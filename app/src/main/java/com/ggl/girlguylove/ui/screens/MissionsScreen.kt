@@ -47,6 +47,7 @@ import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.domain.WorkoutMissionTemplate
 import com.ggl.girlguylove.ui.GglUiState
 import com.ggl.girlguylove.ui.GpsVerificationFeedback
+import com.ggl.girlguylove.ui.components.RelationshipAvatar
 import com.ggl.girlguylove.ui.components.TropicalTwilightBackdrop
 import com.ggl.girlguylove.ui.components.VicePopButton
 import com.ggl.girlguylove.ui.components.VicePopCard
@@ -109,7 +110,7 @@ fun MissionsScreen(
     TropicalTwilightBackdrop {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 140.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
@@ -125,18 +126,76 @@ fun MissionsScreen(
                 )
             }
 
+            if (!isSingleMode) {
+                item {
+                    if (activeRel == null) {
+                        VicePopCard(
+                            headerTitle = "💑 " + stringResource(R.string.rel_hero_cta_title),
+                            headerBrush = palette.bannerBrush,
+                            accentColor = palette.primary
+                        ) {
+                            Text(
+                                text = stringResource(R.string.rel_hero_cta_body),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = palette.textPrimary
+                            )
+                            VicePopButton(
+                                text = stringResource(R.string.rel_hero_cta_btn),
+                                onClick = onOpenRelationshipTab,
+                                brush = palette.bannerBrush,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    } else {
+                        val relIcon = when (activeRel.kind) {
+                            RelationshipKind.PARENT_CHILD -> "👨‍👧"
+                            RelationshipKind.STEPPARENT -> "🏡"
+                            RelationshipKind.BROMANCE -> "🍻"
+                            RelationshipKind.PARTNER -> "💑"
+                        }
+                        VicePopCard(
+                            headerTitle = "$relIcon ${activeRel.partnerName} • ${activeRel.hearts} ❤️",
+                            headerBadge = "🔥 ${activeRel.currentStreakDays} d" +
+                                if (loyaltyActive && (progress.role == UserRole.GIRL || progress.role == UserRole.GUY)) " • 💎" else "",
+                            headerBrush = palette.bannerBrush,
+                            accentColor = palette.primary
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RelationshipAvatar(
+                                    avatarPath = activeRel.avatarPath,
+                                    kind = activeRel.kind,
+                                    size = 56.dp,
+                                    onClick = onOpenRelationshipTab
+                                )
+                                Text(
+                                    text = stringResource(R.string.rel_streak_label, activeRel.currentStreakDays, activeRel.bestStreakDays),
+                                    color = palette.goldAccent,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 14.sp,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            VicePopOutlinedButton(
+                                text = stringResource(R.string.rel_new_or_manage_btn),
+                                onClick = onOpenRelationshipTab,
+                                borderColor = palette.primary,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+            }
+
             item {
                 FlowerUnlockCard(
                     role = progress.role,
                     current = unlockCur,
                     target = unlockTarget,
                     isUnlocked = isUnlocked
-                )
-            }
-
-            item {
-                SoloCurrencyBannerCard(
-                    currencyBalance = progress.currencyBalance
                 )
             }
 
@@ -171,30 +230,16 @@ fun MissionsScreen(
                 }
             }
 
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    if (canGivePartnerMissions) {
-                        VicePopButton(
-                            text = stringResource(R.string.btn_new_partner_mission),
-                            onClick = onCreatePartnerMission,
-                            brush = palette.bannerBrush,
-                            leadingContent = {
-                                Icon(Icons.Default.Add, contentDescription = null, tint = palette.inkOutline)
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    VicePopOutlinedButton(
-                        text = stringResource(R.string.btn_new_custom_solo),
-                        onClick = onCreateCustomSoloMission,
-                        borderColor = palette.secondary,
+            if (canGivePartnerMissions) {
+                item {
+                    VicePopButton(
+                        text = stringResource(R.string.btn_new_partner_mission),
+                        onClick = onCreatePartnerMission,
+                        brush = palette.bannerBrush,
                         leadingContent = {
-                            Icon(Icons.Default.Add, contentDescription = null, tint = palette.secondary)
+                            Icon(Icons.Default.Add, contentDescription = null, tint = palette.inkOutline)
                         },
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
@@ -344,6 +389,12 @@ fun MissionsScreen(
             }
 
             item {
+                SoloCurrencyBannerCard(
+                    currencyBalance = progress.currencyBalance
+                )
+            }
+
+            item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -379,6 +430,22 @@ fun MissionsScreen(
                     template = template,
                     onAccept = { onAcceptSoloTemplate(template) }
                 )
+            }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    TextButton(onClick = onCreateCustomSoloMission) {
+                        Text(
+                            text = stringResource(R.string.btn_custom_solo_subtle),
+                            color = palette.textMuted,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
             }
 
             if (historyMissions.isNotEmpty()) {

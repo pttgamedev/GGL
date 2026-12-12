@@ -269,7 +269,8 @@ object GameRules {
                     brokenStreakDays = maxOf(existing.brokenStreakDays, rem.brokenStreakDays),
                     streakRestoredCount = maxOf(existing.streakRestoredCount, rem.streakRestoredCount),
                     ownedJewelry = existing.ownedJewelry + rem.ownedJewelry,
-                    paired = existing.paired || rem.paired
+                    paired = existing.paired || rem.paired,
+                    avatarPath = existing.avatarPath ?: rem.avatarPath
                 )
             }
         }

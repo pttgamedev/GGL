@@ -52,6 +52,7 @@ import com.ggl.girlguylove.domain.Relationship
 import com.ggl.girlguylove.domain.RelationshipKind
 import com.ggl.girlguylove.domain.UserRole
 import com.ggl.girlguylove.ui.GglUiState
+import com.ggl.girlguylove.ui.components.RelationshipAvatar
 import com.ggl.girlguylove.ui.components.TropicalTwilightBackdrop
 import com.ggl.girlguylove.ui.components.VicePopButton
 import com.ggl.girlguylove.ui.components.VicePopCard
@@ -66,6 +67,7 @@ fun FlowersScreen(
     uiState: GglUiState,
     onCreateRelationship: (partnerName: String, kind: RelationshipKind, myFamilyRole: FamilyMemberRole) -> Unit,
     onSelectRelationship: (relId: String) -> Unit,
+    onPickRelationshipAvatar: (relId: String) -> Unit,
     onRestoreStreakCoins: (relId: String) -> Unit,
     onRestoreStreakEuro: (relId: String) -> Unit,
     onBuyJewelry: (tier: JewelryTier, note: String) -> Unit,
@@ -122,7 +124,7 @@ fun FlowersScreen(
     TropicalTwilightBackdrop {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 140.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
@@ -167,7 +169,6 @@ fun FlowersScreen(
                         modeRelationships.forEach { rel ->
                             val selected = activeRel?.id == rel.id
                             val shape = RoundedCornerShape(14.dp)
-                            val relIcon = relationshipIcon(rel.kind)
                             Box(
                                 modifier = Modifier
                                     .clip(shape)
@@ -178,22 +179,36 @@ fun FlowersScreen(
                                         shape = shape
                                     )
                                     .clickable { onSelectRelationship(rel.id) }
-                                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
                             ) {
-                                Text(
-                                    text = "$relIcon ${rel.partnerName} (${rel.hearts} ❤️)",
-                                    color = if (selected) palette.inkOutline else palette.textPrimary,
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 13.sp
-                                )
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RelationshipAvatar(
+                                        avatarPath = rel.avatarPath,
+                                        kind = rel.kind,
+                                        size = 28.dp
+                                    )
+                                    Text(
+                                        text = "${rel.partnerName} (${rel.hearts} ❤️)",
+                                        color = if (selected) palette.inkOutline else palette.textPrimary,
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 13.sp
+                                    )
+                                }
                             }
                         }
+                    }
+                }
 
-                        VicePopOutlinedButton(
-                            text = stringResource(R.string.rel_new_btn),
+                if (modeRelationships.isNotEmpty()) {
+                    item {
+                        VicePopButton(
+                            text = stringResource(R.string.rel_hero_cta_btn),
                             onClick = { showCreateRelDialog = true },
-                            borderColor = palette.goldAccent,
-                            textColor = palette.goldAccent
+                            brush = palette.bannerBrush,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
@@ -216,7 +231,7 @@ fun FlowersScreen(
                                 fontSize = 13.sp
                             )
                             VicePopButton(
-                                text = stringResource(R.string.rel_send_invite_btn),
+                                text = stringResource(R.string.rel_hero_cta_btn),
                                 onClick = { showCreateRelDialog = true },
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -227,6 +242,7 @@ fun FlowersScreen(
                         RelationshipStatsCard(
                             rel = activeRel,
                             loyaltyBonusActive = loyaltyBonusActive && (progress.role == UserRole.GIRL || progress.role == UserRole.GUY),
+                            onPickAvatar = { onPickRelationshipAvatar(activeRel.id) },
                             onRestoreCoins = { onRestoreStreakCoins(activeRel.id) },
                             onRestoreEuro = { onRestoreStreakEuro(activeRel.id) }
                         )
@@ -499,6 +515,7 @@ private fun familyRoleLabel(role: FamilyMemberRole): String = when (role) {
 private fun RelationshipStatsCard(
     rel: Relationship,
     loyaltyBonusActive: Boolean,
+    onPickAvatar: () -> Unit,
     onRestoreCoins: () -> Unit,
     onRestoreEuro: () -> Unit
 ) {
@@ -517,41 +534,67 @@ private fun RelationshipStatsCard(
         headerBrush = palette.bannerBrush,
         accentColor = palette.primary
     ) {
-        if (rel.kind.isFamily) {
-            val kindText = stringResource(
-                if (rel.kind == RelationshipKind.STEPPARENT) R.string.rel_kind_stepparent
-                else R.string.rel_kind_parent_child
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RelationshipAvatar(
+                avatarPath = rel.avatarPath,
+                kind = rel.kind,
+                size = 72.dp,
+                showEditBadge = true,
+                onClick = onPickAvatar
             )
-            val roleText = familyRoleLabel(rel.myFamilyRole)
-            val tag = if (roleText.isNotBlank()) {
-                "$kindText • ${stringResource(R.string.family_role_you_tag, roleText)}"
-            } else {
-                kindText
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (rel.kind.isFamily) {
+                    val kindText = stringResource(
+                        if (rel.kind == RelationshipKind.STEPPARENT) R.string.rel_kind_stepparent
+                        else R.string.rel_kind_parent_child
+                    )
+                    val roleText = familyRoleLabel(rel.myFamilyRole)
+                    val tag = if (roleText.isNotBlank()) {
+                        "$kindText • ${stringResource(R.string.family_role_you_tag, roleText)}"
+                    } else {
+                        kindText
+                    }
+                    Text(
+                        text = tag,
+                        color = palette.secondary,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.rel_streak_label, normalized.currentStreakDays, normalized.bestStreakDays),
+                    color = palette.goldAccent,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 16.sp
+                )
+                if (normalized.currentStreakDays > 0 && remainingMillis > 0L) {
+                    Text(
+                        text = stringResource(
+                            R.string.rel_streak_window,
+                            GameRules.formatCountdownHoursMinutes(remainingMillis)
+                        ),
+                        color = palette.secondary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
-            Text(
-                text = tag,
-                color = palette.secondary,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp
-            )
         }
-        Text(
-            text = stringResource(R.string.rel_streak_label, normalized.currentStreakDays, normalized.bestStreakDays),
-            color = palette.goldAccent,
-            fontWeight = FontWeight.Black,
-            fontSize = 16.sp
+        VicePopOutlinedButton(
+            text = stringResource(
+                if (rel.avatarPath.isNullOrBlank()) R.string.rel_add_avatar_btn else R.string.rel_change_avatar_btn
+            ),
+            onClick = onPickAvatar,
+            borderColor = palette.secondary,
+            modifier = Modifier.fillMaxWidth()
         )
-        if (normalized.currentStreakDays > 0 && remainingMillis > 0L) {
-            Text(
-                text = stringResource(
-                    R.string.rel_streak_window,
-                    GameRules.formatCountdownHoursMinutes(remainingMillis)
-                ),
-                color = palette.secondary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
         if (rel.kind.isFamily) {
             Text(
                 text = stringResource(R.string.family_streak_note),

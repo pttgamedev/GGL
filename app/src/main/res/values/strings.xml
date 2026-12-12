@@ -567,4 +567,13 @@
     <string name="ach_bonus_hero_title">Bonus Hero</string>
     <string name="ach_bonus_hero_desc">Complete or confirm 5 missions in Family mode.</string>
     <string name="onboarding_choose_role_prompt">Choose Female (♀) or Male (♂) first</string>
+    <string name="rel_hero_cta_title">START A NEW RELATIONSHIP</string>
+    <string name="rel_hero_cta_body">Pair with your partner, bro, or family member via WhatsApp/SMS — private ❤️, 48h streak &amp; Loyalty Bonus!</string>
+    <string name="rel_hero_cta_btn">💑 + Start New Relationship</string>
+    <string name="rel_new_or_manage_btn">+ New Relationship / Switch</string>
+    <string name="btn_custom_solo_subtle">+ Create custom solo task (optional)</string>
+    <string name="rel_add_avatar_btn">📷 Add Profile Photo</string>
+    <string name="rel_change_avatar_btn">📷 Change Profile Photo</string>
+    <string name="msg_avatar_updated">Relationship photo updated!</string>
+    <string name="msg_avatar_failed">Could not load that image.</string>
 </resources>

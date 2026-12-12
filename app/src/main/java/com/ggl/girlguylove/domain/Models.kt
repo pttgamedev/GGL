@@ -208,7 +208,8 @@ data class Relationship(
     val streakRestoredCount: Int = 0,
     val ownedJewelry: Set<JewelryTier> = emptySet(),
     val paired: Boolean = false,
-    val createdAtMillis: Long = 0L
+    val createdAtMillis: Long = 0L,
+    val avatarPath: String? = null
 )
 
 /**

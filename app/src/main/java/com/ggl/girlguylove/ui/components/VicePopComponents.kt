@@ -1,6 +1,8 @@
 package com.ggl.girlguylove.ui.components
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,11 +20,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -35,14 +39,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ggl.girlguylove.domain.RelationshipKind
 import com.ggl.girlguylove.ui.theme.LocalGglPalette
 import kotlin.math.cos
 import kotlin.math.sin
@@ -485,5 +492,71 @@ fun ViceSectionHeader(
             fontSize = 12.sp,
             letterSpacing = 1.1.sp
         )
+    }
+}
+
+@Composable
+fun RelationshipAvatar(
+    avatarPath: String?,
+    kind: RelationshipKind,
+    size: Dp = 56.dp,
+    showEditBadge: Boolean = false,
+    onClick: (() -> Unit)? = null
+) {
+    val palette = LocalGglPalette.current
+    val imageBitmap = remember(avatarPath) {
+        if (avatarPath.isNullOrBlank()) null
+        else runCatching { BitmapFactory.decodeFile(avatarPath)?.asImageBitmap() }.getOrNull()
+    }
+    val fallbackEmoji = when (kind) {
+        RelationshipKind.PARENT_CHILD -> "👨‍👧"
+        RelationshipKind.STEPPARENT -> "🏡"
+        RelationshipKind.BROMANCE -> "🍻"
+        RelationshipKind.PARTNER -> "💑"
+    }
+
+    Box(
+        modifier = Modifier
+            .size(size)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(CircleShape)
+                .background(palette.cardBrush)
+                .border(2.dp, palette.primary, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            if (imageBitmap != null) {
+                Image(
+                    bitmap = imageBitmap,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                Text(
+                    text = fallbackEmoji,
+                    fontSize = (size.value * 0.44f).sp
+                )
+            }
+        }
+        if (showEditBadge) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .clip(CircleShape)
+                    .background(palette.goldAccent)
+                    .border(1.5.dp, palette.inkOutline, CircleShape)
+                    .padding(horizontal = 5.dp, vertical = 2.dp)
+            ) {
+                Text(
+                    text = "📷",
+                    fontSize = 10.sp
+                )
+            }
+        }
     }
 }

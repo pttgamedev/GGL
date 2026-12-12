@@ -566,4 +566,13 @@
     <string name="ach_bonus_hero_title">Bonussankari</string>
     <string name="ach_bonus_hero_desc">Suorita tai kuittaa 5 tehtävää Perhe-tilassa.</string>
     <string name="onboarding_choose_role_prompt">Valitse ensin Nainen (♀) tai Mies (♂)</string>
+    <string name="rel_hero_cta_title">ALOITA UUSI SUHDE</string>
+    <string name="rel_hero_cta_body">Parita kumppani, kaveri tai perheenjäsen WhatsApp/SMS-linkillä — täysin omat ❤️, 48 h streak ja uskollisuusbonus!</string>
+    <string name="rel_hero_cta_btn">💑 + Luo uusi suhde</string>
+    <string name="rel_new_or_manage_btn">+ Uusi suhde / Vaihda</string>
+    <string name="btn_custom_solo_subtle">+ Luo oma solo-keikka (valinnainen)</string>
+    <string name="rel_add_avatar_btn">📷 Lisää profiilikuva</string>
+    <string name="rel_change_avatar_btn">📷 Vaihda profiilikuva</string>
+    <string name="msg_avatar_updated">Suhteen profiilikuva päivitetty!</string>
+    <string name="msg_avatar_failed">Kuvan lataaminen epäonnistui.</string>
 </resources>

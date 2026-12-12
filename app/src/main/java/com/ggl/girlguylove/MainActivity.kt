@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
@@ -149,6 +150,17 @@ private fun GglRootApp(
     var createMode by remember { mutableStateOf(CreateMissionMode.NONE) }
     var prefillPartnerIdea by remember { mutableStateOf<PartnerMissionTemplate?>(null) }
     var pendingLocationAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var pendingAvatarRelId by remember { mutableStateOf<String?>(null) }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        val relId = pendingAvatarRelId
+        pendingAvatarRelId = null
+        if (uri != null && relId != null) {
+            viewModel.setRelationshipAvatar(relId, uri)
+        }
+    }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -367,6 +379,12 @@ private fun GglRootApp(
                                 viewModel.createRelationshipAndInvite(partnerName, kind, famRole)
                             },
                             onSelectRelationship = { viewModel.selectActiveRelationship(it) },
+                            onPickRelationshipAvatar = { relId ->
+                                pendingAvatarRelId = relId
+                                photoPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
                             onRestoreStreakCoins = { viewModel.restoreStreakWithCurrency(it) },
                             onRestoreStreakEuro = { viewModel.restoreStreakWithEuro(it) },
                             onBuyJewelry = { tier, note -> viewModel.buyJewelry(tier, note) },
