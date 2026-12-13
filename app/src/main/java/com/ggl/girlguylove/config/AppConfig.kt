@@ -1,5 +1,6 @@
 package com.ggl.girlguylove.config
 
+import com.ggl.girlguylove.BuildConfig
 import com.ggl.girlguylove.domain.GglAchievement
 import com.ggl.girlguylove.domain.UserRole
 
@@ -135,17 +136,25 @@ object AppConfig {
         return clean in ALL_BILLING_PRODUCT_IDS && validSkuRegex.matches(clean)
     }
 
+    fun isRealMoneyMonetizationEnabled(): Boolean = BuildConfig.REAL_MONEY_PURCHASES_ENABLED
+
     /**
-     * Billing SKU configuration check is strictly independent of Google Play Games IDs.
-     * Actual runtime store availability requires checking live BillingClient state & queried SKUs.
+     * Checks static SKU catalog validity independently of Play Games IDs and distribution flavor.
      */
-    fun isBillingConfigured(): Boolean =
+    fun isProductCatalogConfigured(): Boolean =
         ALL_BILLING_PRODUCT_IDS.all(::isValidProductId)
 
     /**
-     * Release builds never permit simulated demo purchases.
-     * Debug builds may opt in explicitly when BillingClient cannot connect.
+     * Billing is active only when the build explicitly enables real-money purchases AND
+     * all product SKUs are valid. Strictly independent of Google Play Games IDs.
+     */
+    fun isBillingConfigured(): Boolean =
+        isRealMoneyMonetizationEnabled() && isProductCatalogConfigured()
+
+    /**
+     * Free builds and release builds never permit simulated demo purchases.
+     * Debug monetized builds may opt in explicitly when BillingClient cannot connect.
      */
     fun allowDebugDemoPurchases(isDebugBuild: Boolean, explicitDemoEnabled: Boolean): Boolean =
-        isDebugBuild && explicitDemoEnabled
+        isRealMoneyMonetizationEnabled() && isDebugBuild && explicitDemoEnabled
 }

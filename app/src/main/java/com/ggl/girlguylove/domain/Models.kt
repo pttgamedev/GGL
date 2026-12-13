@@ -260,6 +260,7 @@ data class PlayerProgress(
     val redeemedMissionIds: Set<String> = emptySet(),
     val redeemedCompletionIds: Set<String> = emptySet(),
     val redeemedFlowerIds: Set<String> = emptySet(),
+    val redeemedBillingOrderIds: Set<String> = emptySet(),
     val enabledExtraModes: Set<UserRole> = emptySet(),
     val gpsMissionsCompleted: Int = 0,
     val bromanceWorkoutsCompleted: Int = 0,

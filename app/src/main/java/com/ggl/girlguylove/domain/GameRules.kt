@@ -377,6 +377,7 @@ object GameRules {
             redeemedMissionIds = local.redeemedMissionIds + remote.redeemedMissionIds,
             redeemedCompletionIds = local.redeemedCompletionIds + remote.redeemedCompletionIds,
             redeemedFlowerIds = local.redeemedFlowerIds + remote.redeemedFlowerIds,
+            redeemedBillingOrderIds = local.redeemedBillingOrderIds + remote.redeemedBillingOrderIds,
             enabledExtraModes = (local.enabledExtraModes + remote.enabledExtraModes).filter { it.isExtraMode }.toSet(),
             gpsMissionsCompleted = maxOf(local.gpsMissionsCompleted, remote.gpsMissionsCompleted),
             bromanceWorkoutsCompleted = maxOf(local.bromanceWorkoutsCompleted, remote.bromanceWorkoutsCompleted),

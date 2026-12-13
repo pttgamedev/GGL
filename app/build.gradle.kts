@@ -72,6 +72,23 @@ android {
         buildConfig = true
     }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("free") {
+            dimension = "distribution"
+            isDefault = true
+            buildConfigField("boolean", "REAL_MONEY_PURCHASES_ENABLED", "false")
+        }
+        create("monetized") {
+            dimension = "distribution"
+            buildConfigField("boolean", "REAL_MONEY_PURCHASES_ENABLED", "true")
+        }
+    }
+
+    sourceSets {
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -117,9 +134,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.1")
 
-    // Google Play Games Services v2, Billing 8.0.0, Location
+    // Google Play Games Services v2, Location (Billing 8.0.0 isolated to monetized flavor)
     implementation("com.google.android.gms:play-services-games-v2:21.0.0")
-    implementation("com.android.billingclient:billing-ktx:8.0.0")
+    "monetizedImplementation"("com.android.billingclient:billing-ktx:8.0.0")
     implementation("com.google.android.gms:play-services-location:21.3.0")
 
     // MapLibre Native Android
@@ -129,4 +146,12 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
     testImplementation("androidx.room:room-testing:2.7.1")
+
+    // Android instrumentation tests
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+    androidTestImplementation("androidx.room:room-testing:2.7.1")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
 }

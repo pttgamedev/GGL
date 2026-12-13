@@ -14,11 +14,13 @@ import kotlinx.coroutines.sync.withLock
  * Reliable, idempotent client-side purchase ledger processor.
  *
  * Processing lifecycle guarantees:
- * 1. Validates productId and purchased quantity before persisting or rewarding.
+ * 1. Rejects unsupported product IDs, invalid quantities, and unauthorized demo purchases.
  * 2. Stores PENDING purchases in Room ledger with zero rewards until state becomes PURCHASED.
- * 3. Grants in-app rewards and transitions state to REWARD_GRANTED BEFORE consuming on Google Play.
- * 4. Retries interrupted consumption safely without ever granting duplicate rewards.
- * 5. Never logs raw purchase tokens (keyed by SHA-256 hash).
+ * 3. Transitions ledger state to REWARD_GRANTED ONLY after [RewardGranter.grantPurchaseReward]
+ *    confirms [RewardDeliveryResult.Granted] or [RewardDeliveryResult.AlreadyGranted].
+ * 4. Never transitions to COMPLETED or consumes on MissingTarget / RetryableFailure.
+ * 5. Retries interrupted consumption safely without granting duplicate rewards.
+ * 6. Never logs complete purchase tokens (keyed by SHA-256 hash).
  *
  * Security limitation: Without a dedicated backend server querying Google Play Developer API,
  * purchase signatures are validated only on-device via Google Play Billing SDK & local Room ledger.
@@ -51,6 +53,10 @@ class PurchaseProcessor(
         fallbackAction: BillingActionKind? = null,
         metadataJson: String = ""
     ) = mutex.withLock {
+        if (record.isDemo && !AppConfig.isRealMoneyMonetizationEnabled()) {
+            _uiNotice.value = PurchaseUiNotice.Failed(BillingErrorCode.DEMO_DISABLED_IN_RELEASE)
+            return@withLock
+        }
         if (record.purchaseToken.isBlank() || record.quantity < 1) {
             _uiNotice.value = PurchaseUiNotice.Failed(BillingErrorCode.INVALID_PRODUCT)
             return@withLock
@@ -91,7 +97,6 @@ class PurchaseProcessor(
             return@withLock
         }
 
-        // Cross-token duplicate guard by orderId when non-demo orderId is present
         val existingByOrder = if (record.orderId.isNotBlank()) ledgerStore.getByOrderId(safeOrderId) else null
         if (existingByOrder != null && existingByOrder.purchaseTokenHash != tokenHash &&
             existingByOrder.state in setOf(
@@ -134,15 +139,36 @@ class PurchaseProcessor(
             ledgerEntry.state == PurchaseLedgerState.FAILED
         ) {
             val effectiveMeta = metadataJson.ifBlank { ledgerEntry.metadataJson }
-            rewardGranter.grantPurchaseReward(
+            val result = rewardGranter.grantPurchaseReward(
                 orderId = ledgerEntry.orderId,
                 productId = ledgerEntry.productId,
                 quantity = ledgerEntry.quantity,
                 actionKind = actionKind,
                 metadataJson = effectiveMeta
             )
-            ledgerStore.updateState(tokenHash, PurchaseLedgerState.REWARD_GRANTED, nowMillis())
-            newlyGranted = true
+            when (result) {
+                RewardDeliveryResult.Granted -> {
+                    ledgerStore.updateState(tokenHash, PurchaseLedgerState.REWARD_GRANTED, nowMillis())
+                    newlyGranted = true
+                }
+                RewardDeliveryResult.AlreadyGranted -> {
+                    ledgerStore.updateState(tokenHash, PurchaseLedgerState.REWARD_GRANTED, nowMillis())
+                }
+                is RewardDeliveryResult.MissingTarget -> {
+                    ledgerStore.updateState(tokenHash, PurchaseLedgerState.FAILED, nowMillis())
+                    _uiNotice.value = PurchaseUiNotice.Failed(BillingErrorCode.TARGET_MISSING, result.targetId)
+                    return@withLock
+                }
+                is RewardDeliveryResult.NeedsUserResolution -> {
+                    ledgerStore.updateState(tokenHash, PurchaseLedgerState.FAILED, nowMillis())
+                    _uiNotice.value = PurchaseUiNotice.Failed(BillingErrorCode.PLAY_ERROR, result.reason)
+                    return@withLock
+                }
+                is RewardDeliveryResult.RetryableFailure -> {
+                    _uiNotice.value = PurchaseUiNotice.Failed(BillingErrorCode.PLAY_ERROR, result.reason)
+                    return@withLock
+                }
+            }
         }
 
         ledgerStore.updateState(tokenHash, PurchaseLedgerState.CONSUMPTION_PENDING, nowMillis())
@@ -162,6 +188,7 @@ class PurchaseProcessor(
     }
 
     suspend fun recoverUnfinishedPurchases() = mutex.withLock {
+        if (!AppConfig.isRealMoneyMonetizationEnabled()) return@withLock
         val unfinished = ledgerStore.getUnfinished()
         for (entry in unfinished) {
             if ((entry.state == PurchaseLedgerState.CONSUMPTION_PENDING || entry.state == PurchaseLedgerState.REWARD_GRANTED) &&
@@ -176,6 +203,7 @@ class PurchaseProcessor(
     }
 
     suspend fun syncAndRecoverActivePurchases() {
+        if (!AppConfig.isRealMoneyMonetizationEnabled()) return
         val active = gateway.queryActivePurchases()
         for (record in active) {
             processPurchase(record)

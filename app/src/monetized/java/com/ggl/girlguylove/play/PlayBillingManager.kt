@@ -2,6 +2,7 @@ package com.ggl.girlguylove.play
 
 import android.app.Activity
 import android.content.Context
+import android.content.SharedPreferences
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
@@ -15,9 +16,10 @@ import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.ggl.girlguylove.BuildConfig
 import com.ggl.girlguylove.config.AppConfig
+import com.ggl.girlguylove.domain.AppBillingController
 import com.ggl.girlguylove.domain.BillingActionKind
+import com.ggl.girlguylove.domain.BillingConnectionState
 import com.ggl.girlguylove.domain.BillingErrorCode
-import com.ggl.girlguylove.domain.BillingGateway
 import com.ggl.girlguylove.domain.BillingPurchaseRecord
 import com.ggl.girlguylove.domain.PlatformPurchaseState
 import com.ggl.girlguylove.domain.PurchaseProcessor
@@ -36,16 +38,20 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 
 /**
- * Google Play Billing 8.0 wrapper implementing [BillingGateway].
+ * Google Play Billing 8.0 controller compiled exclusively into the `monetized` flavor.
  *
- * Responsibilities:
- * - Connects with exponential backoff and handles Play service disconnections safely.
- * - Exposes live connection state and queried SKU availability independently of Play Games.
- * - Routes every PURCHASED and PENDING transaction through durable [PurchaseProcessor].
- * - Never grants rewards directly and never logs complete purchase tokens.
+ * Enhancements for future monetized releases (Phase 14):
+ * - Reactive [BillingConnectionState] and localized Play [formattedPrices].
+ * - Bounded reconnect attempts (max 5) to avoid battery-draining reconnect loops.
+ * - Per-SKU persisted pending metadata in SharedPreferences so relationship IDs survive
+ *   process death and concurrent launches cannot clobber another SKU's target context.
+ * - Reconciles `ITEM_NOT_OWNED` via active purchase query instead of blindly assuming delivery.
  */
-class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGateway {
+class PlayBillingManager(context: Context) : PurchasesUpdatedListener, AppBillingController {
+    private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val pendingPrefs: SharedPreferences =
+        appContext.getSharedPreferences(PENDING_CONTEXT_PREFS, Context.MODE_PRIVATE)
 
     private val _isConnected = MutableStateFlow(false)
     override val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
@@ -53,22 +59,24 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
     private val _availableProductIds = MutableStateFlow<Set<String>>(emptySet())
     override val availableProductIds: StateFlow<Set<String>> = _availableProductIds.asStateFlow()
 
+    private val _connectionState = MutableStateFlow(BillingConnectionState.LOADING)
+    override val connectionState: StateFlow<BillingConnectionState> = _connectionState.asStateFlow()
+
+    private val _formattedPrices = MutableStateFlow<Map<String, String>>(emptyMap())
+    override val formattedPrices: StateFlow<Map<String, String>> = _formattedPrices.asStateFlow()
+
     private val productDetailsMap = ConcurrentHashMap<String, ProductDetails>()
-    private var pendingLaunchAction: BillingActionKind = BillingActionKind.FLOWER
-    private var pendingLaunchMetadata: String = ""
     private var reconnectJob: Job? = null
     private var reconnectAttempt = 0
+    private var queryInFlight = false
 
     @Volatile
     private var purchaseProcessor: PurchaseProcessor? = null
 
-    /**
-     * Explicit debug-only opt-in flag. Always ignored when BuildConfig.DEBUG is false.
-     */
     @Volatile
     var explicitDebugDemoPurchasesEnabled: Boolean = false
 
-    private val billingClient: BillingClient = BillingClient.newBuilder(context.applicationContext)
+    private val billingClient: BillingClient = BillingClient.newBuilder(appContext)
         .setListener(this)
         .enablePendingPurchases(
             PendingPurchasesParams.newBuilder()
@@ -77,48 +85,63 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
         )
         .build()
 
-    fun attachProcessor(processor: PurchaseProcessor) {
+    override fun attachProcessor(processor: PurchaseProcessor) {
         this.purchaseProcessor = processor
     }
 
-    fun startConnection() {
-        if (!AppConfig.isBillingConfigured()) return
+    override fun startConnection() {
+        if (!AppConfig.isBillingConfigured()) {
+            _connectionState.value = BillingConnectionState.DISCONNECTED
+            return
+        }
         if (billingClient.isReady) {
             _isConnected.value = true
+            _connectionState.value = BillingConnectionState.READY
             scope.launch {
                 queryGiftProducts()
                 purchaseProcessor?.syncAndRecoverActivePurchases()
             }
             return
         }
+        if (_connectionState.value == BillingConnectionState.CONNECTING) return
+        _connectionState.value = BillingConnectionState.CONNECTING
+
         runCatching {
             billingClient.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(result: BillingResult) {
                     if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                         reconnectAttempt = 0
                         _isConnected.value = true
+                        _connectionState.value = BillingConnectionState.READY
                         scope.launch {
                             queryGiftProducts()
                             purchaseProcessor?.syncAndRecoverActivePurchases()
                         }
                     } else {
                         _isConnected.value = false
+                        _connectionState.value = BillingConnectionState.ERROR
                         scheduleReconnect()
                     }
                 }
 
                 override fun onBillingServiceDisconnected() {
                     _isConnected.value = false
+                    _connectionState.value = BillingConnectionState.DISCONNECTED
                     scheduleReconnect()
                 }
             })
         }.onFailure {
             _isConnected.value = false
+            _connectionState.value = BillingConnectionState.ERROR
         }
     }
 
     private fun scheduleReconnect() {
         if (reconnectJob?.isActive == true) return
+        if (reconnectAttempt >= MAX_RECONNECT_ATTEMPTS) {
+            _connectionState.value = BillingConnectionState.DISCONNECTED
+            return
+        }
         val delayMs = (2_000L shl reconnectAttempt.coerceAtMost(4)).coerceAtMost(30_000L)
         reconnectAttempt += 1
         reconnectJob = scope.launch {
@@ -129,16 +152,16 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
         }
     }
 
-    fun endConnection() {
+    override fun endConnection() {
         reconnectJob?.cancel()
         _isConnected.value = false
+        _connectionState.value = BillingConnectionState.DISCONNECTED
         runCatching { billingClient.endConnection() }
     }
 
-    fun isProductReadyForPurchase(productId: String): Boolean =
-        _isConnected.value && productDetailsMap.containsKey(productId)
-
     private fun queryGiftProducts() {
+        if (queryInFlight || !billingClient.isReady) return
+        queryInFlight = true
         val products = AppConfig.ALL_BILLING_PRODUCT_IDS.map { sku ->
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(sku)
@@ -150,16 +173,29 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
             .build()
 
         billingClient.queryProductDetailsAsync(params) { result, queryResult ->
+            queryInFlight = false
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                val priceMap = LinkedHashMap<String, String>()
                 queryResult.productDetailsList.forEach { details ->
                     productDetailsMap[details.productId] = details
+                    details.oneTimePurchaseOfferDetails?.formattedPrice?.let { price ->
+                        priceMap[details.productId] = price
+                    }
                 }
                 _availableProductIds.value = productDetailsMap.keys.toSet()
+                _formattedPrices.value = priceMap
+                _connectionState.value = if (productDetailsMap.isEmpty()) {
+                    BillingConnectionState.PRODUCT_UNAVAILABLE
+                } else {
+                    BillingConnectionState.READY
+                }
+            } else {
+                _connectionState.value = BillingConnectionState.ERROR
             }
         }
     }
 
-    fun launchCurrencyPackPurchase(activity: Activity?, packs: Int = 1) {
+    override fun launchCurrencyPackPurchase(activity: Activity?, packs: Int) {
         launchSkuPurchase(
             activity = activity,
             targetSku = AppConfig.CURRENCY_PACK_10_PRODUCT_ID,
@@ -169,17 +205,22 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
         )
     }
 
-    fun launchStreakRestorePurchase(activity: Activity?, relId: String) {
+    override fun launchStreakRestorePurchase(activity: Activity?, relId: String) {
+        val cleanRelId = relId.trim()
+        if (cleanRelId.isBlank()) {
+            purchaseProcessor?.emitFailure(BillingErrorCode.TARGET_MISSING)
+            return
+        }
         launchSkuPurchase(
             activity = activity,
             targetSku = AppConfig.STREAK_RESTORE_PRODUCT_ID,
             action = BillingActionKind.STREAK_RESTORE,
             desiredQuantity = 1,
-            metadataJson = relId
+            metadataJson = cleanRelId
         )
     }
 
-    fun launchSupportDevPurchase(activity: Activity?) {
+    override fun launchSupportDevPurchase(activity: Activity?) {
         launchSkuPurchase(
             activity = activity,
             targetSku = AppConfig.SUPPORT_DEV_5EUR_PRODUCT_ID,
@@ -187,6 +228,17 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
             desiredQuantity = 1,
             metadataJson = ""
         )
+    }
+
+    private fun savePendingMetadata(productId: String, metadataJson: String) {
+        pendingPrefs.edit().putString(productId, metadataJson).apply()
+    }
+
+    private fun readPendingMetadata(productId: String): String =
+        pendingPrefs.getString(productId, "") ?: ""
+
+    private fun clearPendingMetadata(productId: String) {
+        pendingPrefs.edit().remove(productId).apply()
     }
 
     private fun launchSkuPurchase(
@@ -197,7 +249,7 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
         metadataJson: String
     ) {
         val processor = purchaseProcessor
-        if (!AppConfig.isValidProductId(targetSku)) {
+        if (!AppConfig.isBillingConfigured() || !AppConfig.isValidProductId(targetSku)) {
             processor?.emitFailure(BillingErrorCode.INVALID_PRODUCT, targetSku)
             return
         }
@@ -228,13 +280,14 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
 
         val details = productDetailsMap[targetSku]
         if (details == null) {
+            _connectionState.value = BillingConnectionState.PRODUCT_UNAVAILABLE
             queryGiftProducts()
             processor?.emitFailure(BillingErrorCode.PRODUCT_NOT_FOUND, targetSku)
             return
         }
 
-        pendingLaunchAction = action
-        pendingLaunchMetadata = metadataJson
+        savePendingMetadata(targetSku, metadataJson)
+        _connectionState.value = BillingConnectionState.PURCHASING
 
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
@@ -252,21 +305,30 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
             BillingClient.BillingResponseCode.OK -> {
                 purchases.orEmpty().forEach { purchase ->
                     val record = purchase.toRecord() ?: return@forEach
-                    val fallback = pendingLaunchAction
-                    val meta = pendingLaunchMetadata
+                    val meta = readPendingMetadata(record.productId)
+                    if (record.state == PlatformPurchaseState.PENDING) {
+                        _connectionState.value = BillingConnectionState.PENDING
+                    } else if (record.state == PlatformPurchaseState.PURCHASED) {
+                        _connectionState.value = BillingConnectionState.READY
+                    }
                     scope.launch {
                         processor.processPurchase(
                             record = record,
-                            fallbackAction = fallback,
+                            fallbackAction = PurchaseProcessor.actionKindForProduct(record.productId),
                             metadataJson = meta
                         )
+                        if (record.state == PlatformPurchaseState.PURCHASED) {
+                            clearPendingMetadata(record.productId)
+                        }
                     }
                 }
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
+                _connectionState.value = BillingConnectionState.READY
                 processor.emitCancelled()
             }
             else -> {
+                _connectionState.value = BillingConnectionState.ERROR
                 processor.emitFailure(BillingErrorCode.PLAY_ERROR, billingResult.debugMessage)
             }
         }
@@ -292,15 +354,24 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
 
     override suspend fun consumePurchase(purchaseToken: String): Boolean {
         if (!billingClient.isReady || purchaseToken.isBlank()) return false
-        return suspendCancellableCoroutine { cont ->
+        val code = suspendCancellableCoroutine { cont ->
             val consumeParams = ConsumeParams.newBuilder()
                 .setPurchaseToken(purchaseToken)
                 .build()
             billingClient.consumeAsync(consumeParams) { result, _ ->
                 if (cont.isActive) {
-                    cont.resume(result.responseCode == BillingClient.BillingResponseCode.OK)
+                    cont.resume(result.responseCode)
                 }
             }
+        }
+        return when (code) {
+            BillingClient.BillingResponseCode.OK -> true
+            BillingClient.BillingResponseCode.ITEM_NOT_OWNED -> {
+                // Reconcile against active Play inventory rather than assuming delivery blindly.
+                val stillOwned = queryActivePurchases().any { it.purchaseToken == purchaseToken }
+                !stillOwned
+            }
+            else -> false
         }
     }
 
@@ -319,5 +390,10 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGa
             state = mappedState,
             isDemo = false
         )
+    }
+
+    companion object {
+        private const val PENDING_CONTEXT_PREFS = "ggl_billing_pending_ctx"
+        private const val MAX_RECONNECT_ATTEMPTS = 5
     }
 }
