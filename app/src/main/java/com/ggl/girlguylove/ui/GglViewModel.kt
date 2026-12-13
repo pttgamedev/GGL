@@ -1046,6 +1046,11 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         billing.launchCurrencyPackPurchase(currentActivityProvider(), packs)
     }
 
+    fun purchaseSupportDev5Eur() {
+        soundManager.playTap()
+        billing.launchSupportDevPurchase(currentActivityProvider())
+    }
+
     fun buyJewelry(tier: JewelryTier, note: String) {
         viewModelScope.launch {
             val current = prefsRepo.getSnapshot()
@@ -1213,6 +1218,19 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                             _toastMessages.emit(app.getString(R.string.msg_streak_restored))
                             evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
                         }
+                    }
+                    BillingActionKind.SUPPORT_DEV_5EUR -> {
+                        val current = prefsRepo.getSnapshot()
+                        val bonusCoins = 50
+                        val updated = prefsRepo.updateProgress { p ->
+                            p.copy(
+                                currencyBalance = p.currencyBalance + bonusCoins,
+                                totalCurrencyEarned = p.totalCurrencyEarned + bonusCoins
+                            )
+                        }
+                        soundManager.playBouquetReveal()
+                        _toastMessages.emit(app.getString(R.string.msg_support_dev_thanks))
+                        evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
                     }
                     BillingActionKind.FLOWER, BillingActionKind.PINT -> {
                         grantPurchasedGift(

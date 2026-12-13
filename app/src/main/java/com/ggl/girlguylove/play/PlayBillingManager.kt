@@ -29,7 +29,8 @@ enum class BillingActionKind {
     FLOWER,
     PINT,
     CURRENCY_PACK_10,
-    STREAK_RESTORE
+    STREAK_RESTORE,
+    SUPPORT_DEV_5EUR
 }
 
 sealed class FlowerPurchaseOutcome {
@@ -106,7 +107,8 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
             AppConfig.FLOWER_PRODUCT_ID,
             AppConfig.PINT_PRODUCT_ID,
             AppConfig.CURRENCY_PACK_10_PRODUCT_ID,
-            AppConfig.STREAK_RESTORE_PRODUCT_ID
+            AppConfig.STREAK_RESTORE_PRODUCT_ID,
+            AppConfig.SUPPORT_DEV_5EUR_PRODUCT_ID
         ).map { sku ->
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(sku)
@@ -156,6 +158,16 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
         )
     }
 
+    fun launchSupportDevPurchase(activity: Activity?) {
+        launchSkuPurchase(
+            activity = activity,
+            targetSku = AppConfig.SUPPORT_DEV_5EUR_PRODUCT_ID,
+            action = BillingActionKind.SUPPORT_DEV_5EUR,
+            desiredQuantity = 1,
+            giftKind = GiftKind.FLOWER
+        )
+    }
+
     private fun launchSkuPurchase(
         activity: Activity?,
         targetSku: String,
@@ -193,7 +205,7 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
             return
         }
 
-        val details = productDetailsMap[targetSku] ?: productDetailsMap[AppConfig.FLOWER_PRODUCT_ID]
+        val details = productDetailsMap[targetSku]
         if (details == null) {
             queryGiftProducts()
             scope.launch {
@@ -238,6 +250,7 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
         val action = when {
             purchase.products.contains(AppConfig.CURRENCY_PACK_10_PRODUCT_ID) -> BillingActionKind.CURRENCY_PACK_10
             purchase.products.contains(AppConfig.STREAK_RESTORE_PRODUCT_ID) -> BillingActionKind.STREAK_RESTORE
+            purchase.products.contains(AppConfig.SUPPORT_DEV_5EUR_PRODUCT_ID) -> BillingActionKind.SUPPORT_DEV_5EUR
             purchase.products.contains(AppConfig.PINT_PRODUCT_ID) -> BillingActionKind.PINT
             purchase.products.contains(AppConfig.FLOWER_PRODUCT_ID) -> BillingActionKind.FLOWER
             else -> activeActionKind

@@ -60,6 +60,7 @@ object AppConfig {
     const val PINT_PRODUCT_ID = "digital_pint_1eur"
     const val CURRENCY_PACK_10_PRODUCT_ID = "currency_pack_10_1eur"
     const val STREAK_RESTORE_PRODUCT_ID = "streak_restore_1eur"
+    const val SUPPORT_DEV_5EUR_PRODUCT_ID = "support_dev_ios_5eur"
 
     fun leaderboardIdFor(role: UserRole): String = when (role) {
         UserRole.GUY -> LEADERBOARD_GUY_ID

@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.MaterialTheme
@@ -59,7 +60,8 @@ fun SettingsScreen(
         soundEnabled: Boolean,
         enabledExtraModes: Set<UserRole>
     ) -> Unit,
-    onInviteFriend: () -> Unit
+    onInviteFriend: () -> Unit,
+    onSupportDevelopment: () -> Unit
 ) {
     val palette = LocalGglPalette.current
     val progress = uiState.progress
@@ -318,6 +320,28 @@ fun SettingsScreen(
                     leadingIcon = Icons.Default.Share,
                     onClick = onInviteFriend,
                     borderColor = palette.secondary,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
+            VicePopCard(
+                headerTitle = "🚀 " + stringResource(R.string.support_dev_title),
+                headerBadge = "5 €",
+                headerBrush = palette.coinBannerBrush,
+                accentColor = palette.goldAccent,
+                headerTrailing = {
+                    ViceInfoIconButton(
+                        title = stringResource(R.string.support_dev_title),
+                        message = stringResource(R.string.support_dev_desc),
+                        onDarkHeader = true
+                    )
+                }
+            ) {
+                VicePopButton(
+                    text = stringResource(R.string.btn_support_dev_5eur),
+                    leadingIcon = Icons.Default.Favorite,
+                    onClick = onSupportDevelopment,
+                    brush = palette.coinBannerBrush,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

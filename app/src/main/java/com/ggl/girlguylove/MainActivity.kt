@@ -469,7 +469,8 @@ private fun GglRootApp(
                                     currentTab = GglTab.RELATIONSHIP
                                 }
                             },
-                            onInviteFriend = { viewModel.inviteFriendBySms() }
+                            onInviteFriend = { viewModel.inviteFriendBySms() },
+                            onSupportDevelopment = { viewModel.purchaseSupportDev5Eur() }
                         )
                     }
                 }

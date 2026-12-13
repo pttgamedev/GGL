@@ -652,4 +652,8 @@
     <string name="btn_save">Save</string>
     <string name="msg_rel_renamed">Relationship renamed.</string>
     <string name="role_family_short">Family</string>
+    <string name="support_dev_title">SUPPORT DEVELOPMENT</string>
+    <string name="support_dev_desc">Optional contribution toward Go Get Love development and building the iOS version. Includes +50 💰 coins as a thank-you!</string>
+    <string name="btn_support_dev_5eur">Support Development &amp; iOS (5 €)</string>
+    <string name="msg_support_dev_thanks">💖 Thank you for supporting GGL &amp; iOS development! (+50 💰 added)</string>
 </resources>

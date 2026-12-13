@@ -651,4 +651,8 @@
     <string name="btn_save">Tallenna</string>
     <string name="msg_rel_renamed">Suhteen nimi päivitetty.</string>
     <string name="role_family_short">Perhe</string>
+    <string name="support_dev_title">TUE KEHITYSTÄ</string>
+    <string name="support_dev_desc">Vapaaehtoinen tuki Go Get Loven kehitykselle ja iOS-version rakentamiseen. Sisältää +50 💰 kolikkoa kiitoksena!</string>
+    <string name="btn_support_dev_5eur">Tue kehitystä &amp; iOS-versiota (5 €)</string>
+    <string name="msg_support_dev_thanks">💖 Kiitos tuestasi GGL:lle &amp; iOS-kehitykselle! (+50 💰 lisätty)</string>
 </resources>
