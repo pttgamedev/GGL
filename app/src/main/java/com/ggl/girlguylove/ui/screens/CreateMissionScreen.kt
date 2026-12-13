@@ -20,10 +20,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -242,7 +242,7 @@ fun CreateMissionScreen(
                 } else {
                     stringResource(R.string.btn_send_mission_sms)
                 },
-                leadingIcon = if (isSoloMode) Icons.Default.PlayArrow else Icons.Default.Send,
+                leadingIcon = if (isSoloMode) Icons.Default.PlayArrow else Icons.AutoMirrored.Filled.Send,
                 onClick = {
                     onSubmit(
                         title,

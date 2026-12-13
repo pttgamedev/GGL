@@ -147,7 +147,7 @@
     <string name="intro_next_tip">Next tip</string>
     <string name="intro_cta_start">START MISSIONS →</string>
     <string name="intro_cta_continue">GO TO MISSIONS →</string>
-    <string name="intro_tip_1">Complete 10 Solo missions to earn +1 💰—spend coins on Digital Flowers or Pints instead of euros.</string>
+    <string name="intro_tip_1">Complete 10 Solo missions to earn 10 💰—spend your coins on Digital Flowers, Pints, or Jewelry!</string>
     <string name="intro_tip_2">Tag a GPS spot and radius (50–300 m) on partner or custom missions so they unlock on arrival.</string>
     <string name="intro_tip_3">Always send the "MISSION PASSED" SMS receipt back so your friend gets their League point!</string>
     <string name="intro_tip_4">All 5 modes (Girl, Guy, Gay, Single, Bromance) compete on their own Google Play Leaderboard.</string>
@@ -664,4 +664,10 @@
     <string name="msg_billing_invalid_product">Invalid product configuration.</string>
     <string name="solo_lock_complete_currency_btn">MISSION PASSED (+1 💰)</string>
     <string name="solo_lock_abandon_currency_btn">Abandon mission (no +1 💰)</string>
+    <string name="insufficient_coins_body_free">Not enough coins yet for %2$s (you have %3$d/%1$d 💰, need %4$d 💰 more)! Earn more coins by completing missions.</string>
+    <string name="btn_buy_coins_pack_price">Buy +%1$d 💰 (%2$s)</string>
+    <string name="incoming_flower_req_body_free">%1$s is wishing for %2$d digital flower(s).</string>
+    <string name="sms_flower_req_body_free">GGL Flower Wish from %1$s: %2$d digital flower(s). Open in GGL: %3$s</string>
+    <string name="incoming_pint_req_body_free">%1$s is calling a round of %2$d digital pint(s).</string>
+    <string name="sms_pint_req_body_free">GGL Bromance Round from %1$s: %2$d digital pint(s). Open in GGL: %3$s</string>
 </resources>

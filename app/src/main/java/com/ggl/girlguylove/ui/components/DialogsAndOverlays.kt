@@ -1,5 +1,6 @@
 package com.ggl.girlguylove.ui.components
 
+import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -41,6 +42,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ggl.girlguylove.R
+import com.ggl.girlguylove.config.AppConfig
 import com.ggl.girlguylove.domain.DeepLinkPayload
 import com.ggl.girlguylove.domain.FamilyMemberRole
 import com.ggl.girlguylove.domain.GameRules
@@ -205,10 +208,28 @@ private data class FireworkParticle(
 
 @Composable
 private fun MissionPassedFireworksOverlay(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val animatorScale = remember(context) {
+        runCatching {
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        }.getOrDefault(1f)
+    }
     var frameTick by remember { mutableLongStateOf(0L) }
     val particles = remember { mutableListOf<FireworkParticle>() }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(animatorScale) {
+        if (animatorScale <= 0f) {
+            particles.clear()
+            particles.addAll(
+                listOf(
+                    FireworkParticle(0.22f, 0.16f, 0f, 0f, Color(0xFFFFD166), 0.7f, 3.2f, 0f),
+                    FireworkParticle(0.78f, 0.16f, 0f, 0f, Color(0xFFFF3E9D), 0.7f, 3.2f, 0f),
+                    FireworkParticle(0.50f, 0.12f, 0f, 0f, Color(0xFF22D3EE), 0.7f, 3.6f, 0f)
+                )
+            )
+            frameTick = 1L
+            return@LaunchedEffect
+        }
         val rng = Random(System.currentTimeMillis())
         val palettes = listOf(
             listOf(Color(0xFFFFD166), Color(0xFFFFF3B0), Color(0xFFFFB703)),
@@ -553,12 +574,14 @@ fun IncomingDeepLinkDialog(
 
                 is DeepLinkPayload.FlowerRequest -> {
                     val isPint = payload.kind == "pint"
+                    val reqRes = when {
+                        !AppConfig.isRealMoneyMonetizationEnabled() && isPint -> R.string.incoming_pint_req_body_free
+                        !AppConfig.isRealMoneyMonetizationEnabled() -> R.string.incoming_flower_req_body_free
+                        isPint -> R.string.incoming_pint_req_body
+                        else -> R.string.incoming_flower_req_body
+                    }
                     Text(
-                        text = stringResource(
-                            if (isPint) R.string.incoming_pint_req_body else R.string.incoming_flower_req_body,
-                            payload.from,
-                            payload.qty
-                        ),
+                        text = stringResource(reqRes, payload.from, payload.qty),
                         color = palette.textPrimary,
                         style = MaterialTheme.typography.bodyLarge
                     )
@@ -802,13 +825,15 @@ fun InsufficientCoinsDialog(
     modal: InsufficientCoinsModal,
     onEarnSolo: () -> Unit,
     onBuyCoinPacks: (packs: Int) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    formattedPackPrice: String? = null
 ) {
     val palette = LocalGglPalette.current
     val missing = (modal.requiredCoins - modal.currentCoins).coerceAtLeast(1)
     val packsNeeded = ((missing + GameRules.CURRENCY_PACK_SIZE - 1) / GameRules.CURRENCY_PACK_SIZE)
         .coerceAtLeast(1)
     val packCoins = packsNeeded * GameRules.CURRENCY_PACK_SIZE
+    val showPaidOptions = AppConfig.isRealMoneyMonetizationEnabled()
 
     Dialog(onDismissRequest = onDismiss) {
         VicePopCard(
@@ -820,7 +845,7 @@ fun InsufficientCoinsDialog(
         ) {
             Text(
                 text = stringResource(
-                    R.string.insufficient_coins_body,
+                    if (showPaidOptions) R.string.insufficient_coins_body else R.string.insufficient_coins_body_free,
                     modal.requiredCoins,
                     modal.itemLabel,
                     modal.currentCoins,
@@ -836,22 +861,33 @@ fun InsufficientCoinsDialog(
                 borderColor = palette.secondary,
                 modifier = Modifier.fillMaxWidth()
             )
-            VicePopButton(
-                text = stringResource(R.string.btn_buy_coins_pack, packCoins, packsNeeded),
-                leadingIcon = Icons.Default.ShoppingCart,
-                onClick = { onBuyCoinPacks(packsNeeded) },
-                brush = palette.coinBannerBrush,
-                modifier = Modifier.fillMaxWidth()
-            )
-            if (packsNeeded > 1) {
-                VicePopOutlinedButton(
-                    text = stringResource(R.string.btn_buy_coins_pack, GameRules.CURRENCY_PACK_SIZE, 1),
+            if (showPaidOptions) {
+                val multiPriceLabel = formattedPackPrice?.let { "$packsNeeded × $it" }
+                VicePopButton(
+                    text = if (multiPriceLabel != null) {
+                        stringResource(R.string.btn_buy_coins_pack_price, packCoins, multiPriceLabel)
+                    } else {
+                        stringResource(R.string.btn_buy_coins_pack, packCoins, packsNeeded)
+                    },
                     leadingIcon = Icons.Default.ShoppingCart,
-                    onClick = { onBuyCoinPacks(1) },
-                    borderColor = palette.goldAccent,
-                    textColor = palette.goldAccent,
+                    onClick = { onBuyCoinPacks(packsNeeded) },
+                    brush = palette.coinBannerBrush,
                     modifier = Modifier.fillMaxWidth()
                 )
+                if (packsNeeded > 1) {
+                    VicePopOutlinedButton(
+                        text = if (formattedPackPrice != null) {
+                            stringResource(R.string.btn_buy_coins_pack_price, GameRules.CURRENCY_PACK_SIZE, formattedPackPrice)
+                        } else {
+                            stringResource(R.string.btn_buy_coins_pack, GameRules.CURRENCY_PACK_SIZE, 1)
+                        },
+                        leadingIcon = Icons.Default.ShoppingCart,
+                        onClick = { onBuyCoinPacks(1) },
+                        borderColor = palette.goldAccent,
+                        textColor = palette.goldAccent,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
             VicePopOutlinedButton(
                 text = stringResource(R.string.btn_close),

@@ -12,6 +12,7 @@ import com.ggl.girlguylove.config.AppConfig
 import com.ggl.girlguylove.data.local.FlowerRecordEntity
 import com.ggl.girlguylove.data.local.MissionEntity
 import com.ggl.girlguylove.domain.AppLanguage
+import com.ggl.girlguylove.domain.BillingConnectionState
 import com.ggl.girlguylove.domain.DeepLinkCodec
 import com.ggl.girlguylove.domain.DeepLinkPayload
 import com.ggl.girlguylove.domain.FamilyMemberRole
@@ -103,7 +104,9 @@ data class GglUiState(
     val prefillFlowerQty: Int? = null,
     val showDailyLimitDialog: Boolean = false,
     val isPlayGamesConfigured: Boolean = false,
-    val isBillingConfigured: Boolean = false
+    val isBillingConfigured: Boolean = false,
+    val billingConnectionState: BillingConnectionState = BillingConnectionState.DISCONNECTED,
+    val billingFormattedPrices: Map<String, String> = emptyMap()
 )
 
 /**
@@ -121,7 +124,7 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
     private val flowerDao = app.database.flowerDao()
     private val prefsRepo = app.preferencesRepository
     private val playGames = app.playGamesManager
-    private val billing = app.playBillingManager
+    private val billing = app.billingController
     private val purchaseProcessor = app.purchaseProcessor
     private val soundManager = app.soundManager
 
@@ -251,12 +254,27 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
+    private data class BillingUiSnapshot(
+        val connected: Boolean = false,
+        val state: BillingConnectionState = BillingConnectionState.DISCONNECTED,
+        val prices: Map<String, String> = emptyMap()
+    )
+
+    private val billingSnapshotFlow = combine(
+        billing.isConnected,
+        billing.connectionState,
+        billing.formattedPrices
+    ) { connected, state, prices ->
+        BillingUiSnapshot(connected = connected, state = state, prices = prices)
+    }
+
     val uiState: StateFlow<GglUiState> = combine(
         prefsRepo.progressFlow,
         missionDao.observeAll(),
         flowerDao.observeAll(),
-        suggestionsFlow
-    ) { progress, missions, flowers, suggestions ->
+        suggestionsFlow,
+        billingSnapshotFlow
+    ) { progress, missions, flowers, suggestions, billingSnap ->
         soundManager.isEnabled = progress.soundEnabled
         GglUiState(
             progress = progress,
@@ -267,7 +285,9 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
             partnerIdeas = suggestions.partner,
             familyIdeas = suggestions.family,
             isPlayGamesConfigured = playGames.isConfigured(),
-            isBillingConfigured = AppConfig.isBillingConfigured() && billing.isConnected.value
+            isBillingConfigured = AppConfig.isBillingConfigured() && billingSnap.connected,
+            billingConnectionState = billingSnap.state,
+            billingFormattedPrices = billingSnap.prices
         )
     }.combine(incomingPayload) { state, incoming ->
         state.copy(incomingPayload = incoming)
@@ -308,12 +328,16 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                     p.copy(relationships = p.relationships.map { GameRules.normalizeRelationshipStreak(it, now) })
                 }
             }
-            purchaseProcessor.recoverUnfinishedPurchases()
+            if (AppConfig.isRealMoneyMonetizationEnabled()) {
+                purchaseProcessor.recoverUnfinishedPurchases()
+            }
         }
-        viewModelScope.launch {
-            purchaseProcessor.uiNotice.collect { notice ->
-                if (notice != null) {
-                    shopCoordinator.handlePurchaseUiNotice(notice)
+        if (AppConfig.isRealMoneyMonetizationEnabled()) {
+            viewModelScope.launch {
+                purchaseProcessor.uiNotice.collect { notice ->
+                    if (notice != null) {
+                        shopCoordinator.handlePurchaseUiNotice(notice)
+                    }
                 }
             }
         }

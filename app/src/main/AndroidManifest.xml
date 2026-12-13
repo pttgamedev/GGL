@@ -30,19 +30,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Verified HTTPS Android App Links (GitHub Pages host) -->
+            <!-- Verified HTTPS Android App Links (GitHub Pages host, narrowed to /GGL/m and /ggl/m) -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="https"
-                    android:host="${appLinkHost}"
-                    android:pathPrefix="/GGL" />
-                <data
-                    android:scheme="https"
-                    android:host="${appLinkHost}"
-                    android:pathPrefix="/ggl" />
+                <data android:scheme="https" />
+                <data android:host="${appLinkHost}" />
+                <data android:pathPrefix="/GGL/m" />
+                <data android:pathPrefix="/ggl/m" />
             </intent-filter>
 
             <!-- Custom scheme fallback -->
@@ -50,9 +46,8 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:scheme="ggl"
-                    android:host="open" />
+                <data android:scheme="ggl" />
+                <data android:host="open" />
             </intent-filter>
         </activity>
     </application>

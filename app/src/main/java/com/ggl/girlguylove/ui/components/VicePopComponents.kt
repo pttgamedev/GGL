@@ -519,8 +519,8 @@ fun ViceStickerPill(
 @Composable
 fun ViceSectionHeader(
     text: String,
-    accentColor: Color? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    accentColor: Color? = null
 ) {
     val palette = LocalGglPalette.current
     val barColor = accentColor ?: palette.primary

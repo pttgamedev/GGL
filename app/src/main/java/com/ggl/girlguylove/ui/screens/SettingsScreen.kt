@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ggl.girlguylove.R
+import com.ggl.girlguylove.config.AppConfig
 import com.ggl.girlguylove.domain.AchievementEvaluator
 import com.ggl.girlguylove.domain.AppLanguage
 import com.ggl.girlguylove.domain.ThemeChoice
@@ -324,26 +325,28 @@ fun SettingsScreen(
                 )
             }
 
-            VicePopCard(
-                headerTitle = "🚀 " + stringResource(R.string.support_dev_title),
-                headerBadge = "5 €",
-                headerBrush = palette.coinBannerBrush,
-                accentColor = palette.goldAccent,
-                headerTrailing = {
-                    ViceInfoIconButton(
-                        title = stringResource(R.string.support_dev_title),
-                        message = stringResource(R.string.support_dev_desc),
-                        onDarkHeader = true
+            if (AppConfig.isRealMoneyMonetizationEnabled()) {
+                VicePopCard(
+                    headerTitle = "🚀 " + stringResource(R.string.support_dev_title),
+                    headerBadge = "5 €",
+                    headerBrush = palette.coinBannerBrush,
+                    accentColor = palette.goldAccent,
+                    headerTrailing = {
+                        ViceInfoIconButton(
+                            title = stringResource(R.string.support_dev_title),
+                            message = stringResource(R.string.support_dev_desc),
+                            onDarkHeader = true
+                        )
+                    }
+                ) {
+                    VicePopButton(
+                        text = stringResource(R.string.btn_support_dev_5eur),
+                        leadingIcon = Icons.Default.Favorite,
+                        onClick = onSupportDevelopment,
+                        brush = palette.coinBannerBrush,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-            ) {
-                VicePopButton(
-                    text = stringResource(R.string.btn_support_dev_5eur),
-                    leadingIcon = Icons.Default.Favorite,
-                    onClick = onSupportDevelopment,
-                    brush = palette.coinBannerBrush,
-                    modifier = Modifier.fillMaxWidth()
-                )
             }
         }
     }

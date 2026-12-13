@@ -147,7 +147,7 @@
     <string name="intro_next_tip">Seuraava vinkki</string>
     <string name="intro_cta_start">ALOITA KEIKAT →</string>
     <string name="intro_cta_continue">SIIRRY KEIKKOIHIN →</string>
-    <string name="intro_tip_1">Suorita 10 Solo-keikkaa ansaitaksesi +1 💰 — voit ostaa sillä digikukkia tai digituoppeja!</string>
+    <string name="intro_tip_1">Suorita 10 Solo-keikkaa ansaitaksesi 10 💰 — niillä voit hankkia digikukan, digituopin tai korun!</string>
     <string name="intro_tip_2">Tägää tehtävään GPS-sijainti ja säde (50–300 m), niin kuittaus aukeaa vasta kohteessa.</string>
     <string name="intro_tip_3">Lähetä "MISSION PASSED" -kuittaus SMS:llä takaisin, jotta keikan antaja saa liigapisteensä.</string>
     <string name="intro_tip_4">Kaikilla 5 moodilla (Girl, Guy, Gay, Single, Bromance) on oma Google Play Leaderboard.</string>
@@ -663,4 +663,10 @@
     <string name="msg_billing_invalid_product">Virheellinen tuotetunnus.</string>
     <string name="solo_lock_complete_currency_btn">MISSION PASSED (+1 💰)</string>
     <string name="solo_lock_abandon_currency_btn">Keskeytä keikka (ei +1 💰)</string>
+    <string name="insufficient_coins_body_free">Kolikot eivät vielä riitä kohteeseen %2$s (sinulla on %3$d/%1$d 💰, puuttuu %4$d 💰)! Ansaitse lisää kolikoita suorittamalla keikkoja.</string>
+    <string name="btn_buy_coins_pack_price">Osta +%1$d 💰 (%2$s)</string>
+    <string name="incoming_flower_req_body_free">%1$s toivoo %2$d digikukkaa.</string>
+    <string name="sms_flower_req_body_free">GGL-kukkatoive pelaajalta %1$s: %2$d digikukkaa. Avaa GGL-apissa: %3$s</string>
+    <string name="incoming_pint_req_body_free">%1$s toivoo %2$d digituopin kierrosta.</string>
+    <string name="sms_pint_req_body_free">GGL Bromance -kierros pelaajalta %1$s: %2$d digituoppia. Avaa GGL:ssä: %3$s</string>
 </resources>

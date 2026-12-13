@@ -4,6 +4,7 @@ import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.core.graphics.scale
 import com.ggl.girlguylove.R
 import com.ggl.girlguylove.audio.GglSoundManager
 import com.ggl.girlguylove.data.local.PreferencesRepository
@@ -139,8 +140,7 @@ class RelationshipCoordinator(
 
                 val scale = minOf(1f, 512f / maxOf(rawBmp.width, rawBmp.height).toFloat())
                 val finalBmp = if (scale < 1f) {
-                    Bitmap.createScaledBitmap(
-                        rawBmp,
+                    rawBmp.scale(
                         (rawBmp.width * scale).toInt().coerceAtLeast(1),
                         (rawBmp.height * scale).toInt().coerceAtLeast(1),
                         true

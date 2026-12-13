@@ -3,6 +3,7 @@ package com.ggl.girlguylove.config
 import android.content.Context
 import android.content.res.Configuration
 import android.os.LocaleList
+import androidx.core.content.edit
 import com.ggl.girlguylove.domain.AppLanguage
 import java.util.Locale
 
@@ -19,10 +20,9 @@ object LocaleHelper {
     }
 
     fun saveLanguage(context: Context, language: AppLanguage) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_LANG, language.name)
-            .apply()
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
+            putString(KEY_LANG, language.name)
+        }
     }
 
     fun wrapContext(base: Context): Context {

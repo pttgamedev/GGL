@@ -9,6 +9,7 @@ import android.location.Location
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
@@ -70,7 +71,7 @@ class LocationHelper(private val context: Context) {
 
     fun openMapsNavigation(lat: Double, lng: Double, label: String?) {
         val encodedLabel = Uri.encode(label ?: "GGL Target")
-        val uri = Uri.parse("geo:$lat,$lng?q=$lat,$lng($encodedLabel)")
+        val uri = "geo:$lat,$lng?q=$lat,$lng($encodedLabel)".toUri()
         val intent = Intent(Intent.ACTION_VIEW, uri).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }

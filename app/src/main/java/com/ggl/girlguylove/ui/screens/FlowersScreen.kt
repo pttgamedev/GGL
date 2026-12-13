@@ -39,7 +39,7 @@ import androidx.compose.material.icons.filled.LocalFlorist
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Send
+import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.SportsBar
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Visibility
@@ -1292,7 +1292,7 @@ private fun PendingDeletionStatusCard(
         if (!rel.deletionConfirmedByPartner) {
             VicePopButton(
                 text = stringResource(R.string.btn_resend_delete_link),
-                leadingIcon = Icons.Default.Send,
+                leadingIcon = Icons.AutoMirrored.Filled.Send,
                 onClick = onRequestDelete,
                 brush = palette.progressBannerBrush,
                 modifier = Modifier.fillMaxWidth()
@@ -1828,7 +1828,7 @@ private fun CreateRelationshipDialog(
                 )
                 VicePopButton(
                     text = stringResource(R.string.rel_send_invite_btn),
-                    leadingIcon = Icons.Default.Send,
+                    leadingIcon = Icons.AutoMirrored.Filled.Send,
                     onClick = { onConfirm(partnerName, selectedKind, selectedFamilyRole, selectedTargetMode) },
                     enabled = partnerName.trim().isNotEmpty(),
                     modifier = Modifier.weight(1f)

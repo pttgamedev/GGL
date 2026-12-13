@@ -2,7 +2,7 @@ package com.ggl.girlguylove.share
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 
 object SmsShareHelper {
     /**
@@ -27,7 +27,7 @@ object SmsShareHelper {
      */
     fun openSmsComposer(context: Context, messageBody: String) {
         val smsIntent = Intent(Intent.ACTION_SENDTO).apply {
-            data = Uri.parse("smsto:")
+            data = "smsto:".toUri()
             putExtra("sms_body", messageBody)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }

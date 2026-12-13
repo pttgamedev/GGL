@@ -4,9 +4,11 @@ import android.app.Activity
 import android.app.Application
 import com.ggl.girlguylove.R
 import com.ggl.girlguylove.audio.GglSoundManager
+import com.ggl.girlguylove.config.AppConfig
 import com.ggl.girlguylove.data.local.FlowerDao
 import com.ggl.girlguylove.data.local.FlowerRecordEntity
 import com.ggl.girlguylove.data.local.PreferencesRepository
+import com.ggl.girlguylove.domain.AppBillingController
 import com.ggl.girlguylove.domain.BillingActionKind
 import com.ggl.girlguylove.domain.BillingErrorCode
 import com.ggl.girlguylove.domain.DeepLinkCodec
@@ -18,7 +20,6 @@ import com.ggl.girlguylove.domain.JewelryTier
 import com.ggl.girlguylove.domain.PlayerProgress
 import com.ggl.girlguylove.domain.PurchaseProcessor
 import com.ggl.girlguylove.domain.PurchaseUiNotice
-import com.ggl.girlguylove.play.PlayBillingManager
 import com.ggl.girlguylove.play.PlayGamesManager
 import com.ggl.girlguylove.ui.BouquetRevealModal
 import com.ggl.girlguylove.ui.InsufficientCoinsModal
@@ -35,7 +36,7 @@ class ShopCoordinator(
     private val app: Application,
     private val flowerDao: FlowerDao,
     private val prefsRepo: PreferencesRepository,
-    private val billing: PlayBillingManager,
+    private val billing: AppBillingController,
     private val purchaseProcessor: PurchaseProcessor,
     private val playGames: PlayGamesManager,
     private val soundManager: GglSoundManager,
@@ -286,30 +287,38 @@ class ShopCoordinator(
             relId = activeRel?.id
         )
         val url = DeepLinkCodec.encodeToUrl(payload)
-        val templateRes = if (giftKind == GiftKind.PINT) {
-            R.string.sms_pint_req_body
-        } else {
-            R.string.sms_flower_req_body
+        val templateRes = when {
+            !AppConfig.isRealMoneyMonetizationEnabled() && giftKind == GiftKind.PINT -> R.string.sms_pint_req_body_free
+            !AppConfig.isRealMoneyMonetizationEnabled() -> R.string.sms_flower_req_body_free
+            giftKind == GiftKind.PINT -> R.string.sms_pint_req_body
+            else -> R.string.sms_flower_req_body
         }
         val shareBody = app.getString(templateRes, current.displayName, safeQty, url)
         shareText(shareBody)
     }
 
     fun launchCurrencyPack10(packs: Int = 1) {
+        if (!AppConfig.isRealMoneyMonetizationEnabled()) return
         insufficientCoinsModal.value = null
         billing.launchCurrencyPackPurchase(activityProvider(), packs)
     }
 
     fun launchStreakRestorePurchase(relId: String) {
+        if (!AppConfig.isRealMoneyMonetizationEnabled()) return
         billing.launchStreakRestorePurchase(activityProvider(), relId)
     }
 
     fun launchSupportDev5Eur() {
+        if (!AppConfig.isRealMoneyMonetizationEnabled()) return
         soundManager.playTap()
         billing.launchSupportDevPurchase(activityProvider())
     }
 
     suspend fun handlePurchaseUiNotice(notice: PurchaseUiNotice) {
+        if (!AppConfig.isRealMoneyMonetizationEnabled()) {
+            purchaseProcessor.dismissUiNotice()
+            return
+        }
         when (notice) {
             is PurchaseUiNotice.Pending -> {
                 emitToast(app.getString(R.string.msg_billing_pending))
@@ -321,6 +330,7 @@ class ShopCoordinator(
                 val msg = when (notice.errorCode) {
                     BillingErrorCode.UNAVAILABLE -> app.getString(R.string.msg_billing_unavailable)
                     BillingErrorCode.PRODUCT_NOT_FOUND -> app.getString(R.string.msg_billing_product_missing)
+                    BillingErrorCode.TARGET_MISSING -> app.getString(R.string.msg_need_relationship)
                     BillingErrorCode.INVALID_PRODUCT,
                     BillingErrorCode.DEMO_DISABLED_IN_RELEASE -> app.getString(R.string.msg_billing_invalid_product)
                     BillingErrorCode.CONSUMPTION_DEFERRED,

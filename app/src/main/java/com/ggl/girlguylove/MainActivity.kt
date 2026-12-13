@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ggl.girlguylove.config.AppConfig
 import com.ggl.girlguylove.config.LocaleHelper
 import com.ggl.girlguylove.data.local.MissionEntity
 import com.ggl.girlguylove.domain.PartnerMissionTemplate
@@ -487,7 +488,8 @@ private fun GglRootApp(
                 onBuyCoinPacks = { packs ->
                     viewModel.buyCurrencyPack10(packs)
                 },
-                onDismiss = { viewModel.dismissInsufficientCoinsModal() }
+                onDismiss = { viewModel.dismissInsufficientCoinsModal() },
+                formattedPackPrice = uiState.billingFormattedPrices[AppConfig.CURRENCY_PACK_10_PRODUCT_ID]
             )
         }
 
