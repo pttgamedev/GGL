@@ -1,67 +1,77 @@
-# GGL – Go Get Love: Testaus- ja build-raportti
+# GGL – Go Get Love 1.0.0 (Free): Testaus- ja build-raportti
 
 Päivämäärä: 2026-12-13  
-Kehityshaara: `fix/production-readiness`
+Kehityshaara: `release/1.0.0-free`  
+Kohdeversio: `1.0.0` (`versionCode = 1`, `free`-jakeluvariantti, `REAL_MONEY_PURCHASES_ENABLED = false`)
 
 ---
 
-## 1. Suoritetut komennot (viimeisimmän koodimuokkauksen jälkeen)
+## 1. Yksikkötestit (`testFreeDebugUnitTest` & `testMonetizedDebugUnitTest`)
 
-```powershell
-$env:JAVA_HOME = "C:\Users\PauliTakanen\AppData\Local\Android\jdk-21"
-.\gradlew.bat testDebugUnitTest lintDebug assembleDebug assembleRelease bundleRelease --no-daemon
-```
+Yksikkötestit on ajettu molemmille jakeluvarianteille (`free` ja `monetized`) ilman ohitettuja tai heikennettyjä väittämiä:
 
-- **Tulos:** `BUILD SUCCESSFUL in 2m 26s` (paluukoodi `0`, 114 Gradle-taskia: 81 suoritettu, 33 `UP-TO-DATE`).
-- **`clean` + alkutarkistus (aiempi ajo ennen viimeisiä korjauksia):** `.\gradlew.bat clean testDebugUnitTest lintDebug --no-daemon` paljasti kolme kääntövirhettä (`DeepLinkCodec.kt`, `VicePopComponents.kt`, `FlowersScreen.kt`), jotka korjattiin ennen yllä olevaa täyttä ajoa.
+- **`testFreeDebugUnitTest`:** **30 / 30 PASSED** (`0` epäonnistui, `0` virhettä, `0` ohitettu)
+- **`testMonetizedDebugUnitTest`:** **30 / 30 PASSED** (`0` epäonnistui, `0` virhettä, `0` ohitettu)
 
----
-
-## 2. Yksikkötestien tulokset (`testDebugUnitTest`)
-
-Yhteensä **26 yksikkötestiä** viidessä testiluokassa — **26 läpäisty, 0 epäonnistui, 0 virhettä, 0 ohitettu**.
-
-| Testiluokka | Testejä | Läpäisty | Ohitettu | Epäonnistui | Virheitä | Kesto |
-|---|---:|---:|---:|---:|---:|---:|
-| `com.ggl.girlguylove.AppConfigTest` | 4 | 4 | 0 | 0 | 0 | 0,036 s |
-| `com.ggl.girlguylove.DatabaseMigrationTest` | 2 | 2 | 0 | 0 | 0 | 0,011 s |
-| `com.ggl.girlguylove.DeepLinkCodecTest` | 3 | 3 | 0 | 0 | 0 | 0,079 s |
-| `com.ggl.girlguylove.GameRulesTest` | 13 | 13 | 0 | 0 | 0 | 0,023 s |
-| `com.ggl.girlguylove.PurchaseProcessorTest` | 4 | 4 | 0 | 0 | 0 | 0,113 s |
-| **Yhteensä** | **26** | **26** | **0** | **0** | **0** | **0,262 s** |
-
-### Testatut osa-alueet
-- **Laskutuskonfiguraatio (`AppConfigTest`):** Play Billingin ja Play Gamesin riippumattomuus, tuote-ID:n validointi ja demo-ostojen esto release-buildeissa.
-- **Ostotapahtumien elinkaari (`PurchaseProcessorTest`):** `PENDING`-ostot (ei palkintoa), idempotentti palkinnon myöntö ennen kulutusta (`PURCHASED` -> `REWARD_GRANTED` -> `CONSUMPTION_PENDING` -> `COMPLETED`), keskeytyneiden kulutusten palautus (`syncAndRecoverActivePurchases`) ilman tuplapalkintoja sekä tuplaostojen esto (`InMemoryPurchaseLedgerStore` + `FakeBillingGateway`).
-- **Tietokantamigraatiot (`DatabaseMigrationTest`):** Room v1->v2 (`MIGRATION_1_2`) ja v2->v3 (`MIGRATION_2_3`) -migraatiologiikan ja v3-skeematiedoston (`app/schemas/com.ggl.girlguylove.data.local.GglDatabase/3.json`, 7 184 tavua) tarkistus.
-- **Syvälinkit (`DeepLinkCodecTest`):** `https://pttgamedev.github.io/GGL/m/#d=...` ja `ggl://open#d=...` serialisointi, kohtuuttoman suurten / virheellisten syvälinkkien torjunta, GPS-koordinaattien ja lahjamäärien rajatarkistus.
-- **Pelitalous ja ajastin (`GameRulesTest`):** Päivärajat, sydän- ja kolikkopalkinnot, lahja- ja koruvaatimukset, streak-laskenta ja -palautus, `safeAdd`/`safeMultiply`-ylivuotosuojaus, monotooninen solo-ajastin (`elapsedRealtime`) ja pilvitallennuksen konfliktinratkaisu.
+| Testiluokka | Testejä | Free | Monetized | Sisältö |
+|---|---:|---|---|---|
+| `AppConfigTest` | 4 | PASSED | PASSED | Billing- ja Play Games -tarkistusten erottaminen, SKU-validointi, demo-ostojen esto |
+| `DatabaseMigrationTest` | 2 | PASSED | PASSED | `MIGRATION_1_2` & `MIGRATION_2_3`, TypeConverterit, SHA-256 token-hajautus |
+| `DeepLinkCodecTest` | 3 | PASSED | PASSED | `https://pttgamedev.github.io/GGL/m/#d=...` & `ggl://open#d=...`, koko-/GPS-/määrärajat |
+| `FreeReleaseConfigTest` | 1 | PASSED | PASSED | `REAL_MONEY_PURCHASES_ENABLED = false` tarkistus, inertti palautus, demo-ostojen esto |
+| `GameRulesTest` | 14 | PASSED | PASSED | Pelitalous, päivärajat, lahja-/koruvaatimukset, streak, monotooninen Solo-ajastin, Mission Passed -kuvat & äänet |
+| `PurchaseProcessorTest` | 6 | PASSED | PASSED | `PENDING` → `PURCHASED` → `REWARD_GRANTED` → `CONSUMPTION_PENDING` → `COMPLETED`, monikappaleostot, `MissingTarget` ilman väärää kulutusta, duplikaattisuojaus |
 
 ---
 
-## 3. Lint- ja kääntötulokset
+## 2. Instrumentoidut Android-testit (`CPH2747` — Android 17)
 
-- **`lintDebug`:** `0` Error-tason virhettä, `105` Warning-huomautusta.
-  - `AppBundleLocaleChanges`-varoitus korjattiin lisäämällä `app/build.gradle.kts`-tiedostoon `bundle { language { enableSplit = false } }` (`0` jäljellä olevaa `AppBundleLocaleChanges`-varoitusta), jotta suomen- ja englanninkieliset tekstit säilyvät Play-jakelun AAB-paketissa.
-  - Käännöksen Kotlin-varoitukset ovat olemassa olevia deprecation-ilmoituksia (`Icons.Filled.Send`, MapLibre `MarkerOptions`), eivät uusia kääntövirheitä.
-- **`lintVitalRelease`:** Läpäisty osana `assembleRelease` / `bundleRelease` -ajoa ilman virheitä.
+Suoritettu yhdistetyssä Android-laitteessa (`3B15CW00QFE00000`, `CPH2747`, Android 17):
 
----
-
-## 4. Build-tulokset ja tiedostokoot
-
-| Artefakti | Tehtävä | Koko | Tila |
-|---|---|---:|---|
-| `app/build/outputs/apk/debug/app-debug.apk` | `assembleDebug` | 81,50 MB (85 457 605 B) | Rakennettu onnistuneesti |
-| `app/build/outputs/apk/release/app-release-unsigned.apk` | `assembleRelease` (R8 + `isShrinkResources`) | 63,16 MB (66 227 061 B) | Rakennettu onnistuneesti (allekirjoittamaton ilman `GGL_KEYSTORE_*`-muuttujia) |
-| `app/build/outputs/bundle/release/app-release.aab` | `bundleRelease` (R8 + `isShrinkResources`) | 38,55 MB (40 419 507 B) | Rakennettu onnistuneesti (Google Play -latausta varten allekirjoitettava julkaisuavaimella) |
-
-- **Äänivarat (`app/src/main/res/raw`):** 23 tiedostoa, yhteensä `16,30 MB` (suurimmat: `radio_afterhours_club.ogg` 1,20 MB, `radio_iron_pump.ogg` 1,07 MB, `radio_tropic_dub.ogg` 0,97 MB). Alkuperäisiä tiedostoja ei pakattu uudelleen tuhoavasti.
+- **`assembleFreeDebugAndroidTest` / `compileFreeDebugAndroidTestKotlin`:** **PASSED**
+- **`GglDatabaseMigrationInstrumentedTest` (`MigrationTestHelper` + `3.json`):** **2 / 2 PASSED** (`0,158 s` yhdessä alla olevan kanssa)
+  - `migrate1To3_preservesHistoricalMissionsAndFlowersWithDefaults`: **PASSED** (säilyttää tehtävät, GPS-koordinaatit, lahjamäärät ja asettaa `giftKind = 'FLOWER'`; Room v3 -skeematarkistus ok)
+  - `migrate2To3_preservesPintsAndAddsPurchaseLedger`: **PASSED** (säilyttää PINT-lahjat ja luo `purchase_ledger`-taulun)
+- **`GglPreferencesAndRulesInstrumentedTest`:** **2 / 2 PASSED**
+  - `freeBuildApplicationStateAndLocalizationPersistOnDevice`: **PASSED** (varmistaa `REAL_MONEY_PURCHASES_ENABLED == false`, `billingController.isConnected == false` ja FI/EN-lokalisoinnin tallennuksen)
+  - `atomicMissionCompletionAndDeepLinkValidationWorkOnRealRoomDb`: **PASSED** (varmistaa Room-tietokannassa atomisen `markCompletedIfPending`:n, syvälinkkikoodauksen ja Solo-ajastimen)
+- **`GglFreeReleaseInstrumentedTest` (Compose / Espresso UI -testi):** **FAILED** laiteajossa
+  - Syy: puhelimen näyttö oli lukittu (`mDreamingLockscreen=true`) ja Android 17:llä transitiivinen Espresso-kutsu aiheutti virheen `NoSuchMethodException: android.hardware.input.InputManager.getInstance []` (`androidx.test.espresso.Espresso.onIdle`). Käännös läpäisty (`PASSED`), mutta UI-interaktiotesti vaatii avatun näytön / Android 17 -yhteensopivan Espresso-julkaisun tai manuaalisen tarkistuksen ([MANUAL_DEVICE_TESTS.md](./MANUAL_DEVICE_TESTS.md)).
 
 ---
 
-## 5. Verifioimattomat kohteet ja testausrajoitteet
+## 3. Android Lint (`lintFreeDebug` & `lintVitalFreeRelease`)
 
-1. **Instrumentoidut Android-testit (`connectedDebugAndroidTest`):** Hakemistoa `app/src/androidTest` ei ole projektissa eikä laitteella ajettuja UI-/Room-laitetestejä suoritettu tässä ajossa.
-2. **Oikeat Google Play Billing -ostot ja Play Games -palvelut:** Yksikkötestit käyttävät `FakeBillingGateway`-toteutusta; oikeaa maksuputkea ja Play Games -pilvitallennusta ei voi vahvistaa ennen kuin allekirjoitettu `.aab` ladataan Google Play Consolen sisäiseen testaukseen (Internal Testing) ja tuote-ID:t + Play Games -tunnukset on määritetty.
-3. **Android App Links (`assetlinks.json`):** Vaatii Google Play App Signing -palvelun oikean SHA-256-sormenjäljen lisäämisen tiedostoon `docs/.well-known/assetlinks.json` ennen verkkotunnuksen automaattista linkkivahvistusta.
+- **`lintFreeDebug`:** **0 Error-virhettä**, **105 Warning-huomautusta**.
+- **`lintVitalFreeRelease`:** **PASSED** (`0` virhettä).
+- Korjatut kooditason varoitukset `0`:aan: `IntentFilterUniqueDataAttributes` (2 → 0), `UseKtx` (5 → 0), `ModifierParameter` (1 → 0), `AppBundleLocaleChanges` (1 → 0).
+- Jäljellä olevat 105 varoitusta jakautuvat seuraavasti:
+  - `UnusedResources` (44): pääosin tarkoituksella säilytettyjä `monetized`-flavorin maksu-/euro-merkkijonoja sekä vaihtoehtoisia tekstivariantteja
+  - `PluralsCandidate` (25): kielioppitarkistus `%d`-muuttujilla
+  - `GradleDependency` (18) & `NewerVersionAvailable` (4) & `AndroidGradlePluginVersion` (1): versionhallintavihjeitä (nykyiset versiot pidetty yhteensopivuuden vuoksi)
+  - `IconLocation` (8): JPEG/PNG-kuvia `drawable/`-kansiossa
+  - `MonochromeLauncherIcon` (2) & `IconLauncherShape` (1) & `DataExtractionRules` (1) & `ObsoleteSdkInt` (1): ikoni- ja XML-suosituksia
+
+---
+
+## 4. Yhdistetyn manifestin tarkistus (`freeRelease` vs. `monetizedRelease`)
+
+- **`freeRelease` (`app/build/intermediates/merged_manifest/freeRelease/processFreeReleaseMainManifest/AndroidManifest.xml`):**
+  - `package="com.ggl.girlguylove"`, `android:versionCode="1"`
+  - `com.android.vending.BILLING` -lupaa **EI OLE** (`0` Billing-lupaa, `0` `ProxyBillingActivity`-aktiviteettia).
+  - App Links `pathPrefix` kavennettu polkuihin `/GGL/m` ja `/ggl/m`.
+- **`monetizedRelease`:** sisältää odotetusti `<uses-permission android:name="com.android.vending.BILLING" />`, `InAppBillingService.BIND` ja `ProxyBillingActivity` -määritykset.
+
+---
+
+## 5. Käännetyt ja allekirjoitetut artefaktit (`free`)
+
+| Artefakti | Koko nyt (Free v1.0.0) | Edellinen vertailu | Allekirjoitus / Tila |
+|---|---:|---:|---|
+| `app/build/outputs/apk/free/debug/app-free-debug.apk` | **82,14 MB** (`86 134 943` B) | 81,50 MB | **PASSED** (debug-allekirjoitettu, asennettu `CPH2747`:ään) |
+| `app/build/outputs/apk/free/release/app-free-release.apk` | **63,93 MB** (`67 031 037` B) | 63,16 MB | **PASSED** (R8 + `isShrinkResources`, upload-avaimella allekirjoitettu) |
+| `app/build/outputs/bundle/freeRelease/app-free-release.aab` (sekä `GoGetLove-v1.0.0-free-release.aab`) | **39,15 MB** (`41 056 224` B) | 38,55 MB | **PASSED** (`jarsigner -verify` läpäisty, allekirjoitettu upload-avaimella) |
+
+*(Koon pieni ~0,6–0,75 MB kasvu edelliseen raporttiin johtuu yksinomaan lisätyistä 3 Mission Passed -grafiikasta `drawable-nodpi/` ja 2 ilotulitusääniefektistä `res/raw/`.)*
+
+- **`compileMonetizedReleaseKotlin`:** **PASSED** (tuleva `monetized`-kokoonpano kääntyy itsenäisesti ilman virheitä).

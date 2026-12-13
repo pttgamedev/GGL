@@ -1,38 +1,31 @@
 # GGL: Go Get Love — Korjausraportti (`BUGFIX_REPORT.md`)
 
-Tässä raportissa dokumentoidaan koodikatselmoinnissa löydetyt ja korjatut virheet ennen Google Play -julkaisua.
+Tässä raportissa dokumentoidaan vahvistetut ongelmat sekä aiemmat ja nyt 1.0.0 Free -julkaisua varten tehdyt korjaukset.
 
-## 1. Kriittiset Play Billing -bugit (Vaihe 1)
-1. **Billing-tila riippui Play Games -paikkamerkistä (`AppConfig.kt`):**
-   - *Ongelma:* `isBillingConfigured()` tarkisti `!LEADERBOARD_GUY_ID.contains("REPLACE")`, mikä esti oikean Play Billingin, jos Play Games -tunnuksia ei ollut vielä liitetty, eikä erotellut SKU-kohtaista kelpoisuutta.
-   - *Korjaus:* Eriytetty täysin itsenäisiksi tarkistuksiksi (`isBillingConfigured`, `isValidProductId`, `isPlayGamesConfigured`, `isLeaderboardConfigured`, `isAchievementConfigured`) sekä eläväksi `BillingClient`-tilaseurannaksi (`isConnected`, `availableProductIds`). Demokaupat estetty Release-versiossa (`allowDebugDemoPurchases`).
-2. **Osto kulutettiin ennen palkinnon pysyvää tallennusta & puuttuva elinkaaripuskuri (`PlayBillingManager.kt`):**
-   - *Ongelma:* `consumeAsync` kutsuttiin ennen palkinnon myöntämistä, tapahtumat välitettiin vain tilapäisellä `MutableSharedFlow`:lla (vailla takuuta katoamattomuudesta näytön kierrossa tai prosessin kaatuessa), `PENDING`-ostoja ei seurattu eikä katkenneita kulutuksia palautettu.
-   - *Korjaus:* Luotu Room v3 `purchase_ledger` ja `PurchaseProcessor`-tilakone (`PENDING → PURCHASED → REWARD_GRANTED → CONSUMPTION_PENDING → COMPLETED`). Palkinto tallennetaan pysyvästi ennen Play-kulutusta, ja keskeneräiset tapahtumat palautetaan automaattisesti käynnistyksessä sekä reconnectin jälkeen. Tokenit säilötään SHA-256-tiivisteellä eikä raakoja tokeneita lokiteta.
+---
 
-## 2. Pelitalous, syvälinkit, Solo-ajastin & Play Games (Vaiheet 2–5)
-3. **Tuplapainallusten ja ylivuotojen riski (`MissionDao.kt`, `GameRules.kt`, koordinatorit):**
-   - *Ongelma:* Keikan kuittaus, kolikko-ostot ja koruostot saattoivat rinnakkaisilla napautuksilla suorittaa päivityksen kahdesti ennen tilapäivitystä; kokonaislukuyhteenlaskuissa ei ollut ylivuotosuojaa.
-   - *Korjaus:* Lisätty atominen `MissionDao.markCompletedIfPending`, korutiinilukot (`Mutex`) kaikkiin taloustoimintoihin sekä `GameRules.safeAdd` / `safeMultiply` (estävät negatiiviset saldot ja `Int.MAX_VALUE`-ylivuodon).
-4. **Puutteellinen syvälinkkien kenttävalidointi & rikki mennyt suhteellinen linkki (`DeepLinkCodec.kt`, `docs/m/index.html`):**
-   - *Ongelma:* Vialliset GPS-koordinaatit (`lat > 90`), ylipitkät kentät tai virheellinen lahjamäärä pääsivät läpi ilman virheilmoitusta; `docs/m/index.html` ja `docs/ggl/m/index.html` osoittivat virheellisesti `./privacy.html`-polkuun (404).
-   - *Korjaus:* Lisätty merkkijono- ja koordinaattirajavalidointi `validatePayload`:ssa, yli 8 Kt tokenien hylkäys ennen purkua, lokalisoitu virhe-toast virheellisille linkeille (`msg_invalid_deep_link`), sekä korjattu suhteelliset tietosuojapolut (`../privacy.html` & `../../privacy.html`) ja lisätty `er`/`ec`-korttien esikatselu.
-5. **Solo-ajastin oli alttiina järjestelmäkellon muutoksille (`SoloMissionLockScreen.kt`, `Models.kt`, `GameRules.kt`):**
-   - *Ongelma:* Ajastin nojasi pelkästään seinäkelloon (`System.currentTimeMillis()`), joten kellon siirtäminen saattoi päättää haasteen etuajassa tai venyttää sitä.
-   - *Korjaus:* `ActiveSoloLock` tallentaa nyt `startedAtElapsedRealtimeMillis`-arvon ja `GameRules.remainingLockSeconds` käyttää monotoonista `SystemClock.elapsedRealtime()`-erotusta (turvallisella rajatulla seinäkellovarmistuksella uudelleenkäynnistyksen varalta).
-6. **Play Games -saavutusten ID-tarkistus & pilvitallennuksen kilpailutilanne (`PlayGamesManager.kt`):**
-   - *Ongelma:* Saavutukset kutsuivat `isLeaderboardConfigured`:a, ja pilvisynkkaus luki paikallisen tilan ennen `updateProgress`-lohkoa.
-   - *Korjaus:* Eriytetty `AppConfig.isAchievementConfigured` ja suoritettu `GameRules.mergeProgress` suoraan atomisen `prefsRepo.updateProgress`-muunnoksen sisällä.
+## Osa A: Aiemmin toteutetut tuotantokorjaukset
+1. **Billing-konfiguraation eriyttäminen Play Gamesista (`AppConfig.kt`):** Poistettu virheellinen riippuvuus `LEADERBOARD_GUY_ID`-paikkamerkistä.
+2. **Idempotentti ostokirjanpito (`PurchaseProcessor.kt`, `PurchaseLedgerEntity.kt`):** Palkinnot kirjataan ennen kulutusta Room v3 `purchase_ledger` -tauluun, `PENDING`-ostot eivät anna palkintoja, ja täysiä ostotokeneita ei lokiteta.
+3. **Destruktiivisen Room-migraation poisto (`GglDatabase.kt`):** Korvattu eksplisiittisillä migraatioilla `MIGRATION_1_2` ja `MIGRATION_2_3`.
+4. **Tuplakuittaukset ja ylivuoto (`MissionDao.kt`, `GameRules.kt`, koordinaattorit):** Atominen `markCompletedIfPending`, `Mutex`-lukot ja `safeAdd`/`safeMultiply`.
+5. **Syvälinkkien validointi ja HTML-linkit (`DeepLinkCodec.kt`, `docs/*.html`):** Payload-kokoraja, GPS-rajojen tarkistus ja suhteellisten tietosuojalinkkien korjaus.
+6. **Monotooninen Solo-ajastin (`Models.kt`, `GameRules.kt`, `SoloMissionLockScreen.kt`):** `SystemClock.elapsedRealtime()`-pohjainen lukko kestää kellon siirrot ja kierron.
+7. **Play Games -saavutukset & pilvisynkkaus (`PlayGamesManager.kt`):** Eriytetty `isAchievementConfigured` ja suoritettu `mergeProgress` atomisen `updateProgress`-lohkon sisällä.
+8. **Äänenhallinta & suorituskyky (`GglSoundManager.kt`, `VicePopComponents.kt`, `FlowersScreen.kt`):** `AudioFocusRequest`, kuulokkeiden irrotuksen käsittely, `WeakReference<Activity>` ja kuvien dekoodaus `Dispatchers.IO`:lla.
+9. **AAB-kielipilkkominen (`app/build.gradle.kts`):** `bundle { language { enableSplit = false } }` varmistaa FI+EN-resurssien säilymisen.
+10. **Mission Passed -juhlakokemus (`DialogsAndOverlays.kt`, `GglSoundManager.kt`):** Moodikohtaiset kuvat, molemmat ilotulitusäänet sekä animoitu Canvas-ilotulitus.
 
-## 3. Arkkitehtuuri, suorituskyky, ääni & tietokanta (Vaiheet 6–9)
-7. **Tuotannon destruktiivinen tietokantamigraatio (`GglDatabase.kt`):**
-   - *Ongelma:* `fallbackToDestructiveMigration(true)` olisi voinut tyhjentää käyttäjän tietokannan versiomuutoksissa.
-   - *Korjaus:* Poistettu ja korvattu eksplisiittisillä migraatioilla `MIGRATION_1_2` ja `MIGRATION_2_3`.
-8. **Activity-vuotoriski & pääsäikeen levy-I/O (`GglViewModel.kt`, `VicePopComponents.kt`, `FlowersScreen.kt`):**
-   - *Ongelma:* `ViewModel` piti Activity-tarjoajalambdaa suoraan ja profiilikuvien bittikartat dekoodattiin pääsäikeessä.
-   - *Korjaus:* Käytössä `WeakReference<Activity>` ja asynkroninen `produceState` + `Dispatchers.IO` kuvien lataukseen.
-9. **Puuttunut AudioFocus & kuulokkeiden irrotus (`GglSoundManager.kt`):**
-   - *Ongelma:* Radio ei pysähtynyt puhelun saapuessa eikä Bluetooth-kuulokkeiden irrotessa.
-   - *Korjaus:* Lisätty `AudioFocusRequest`, transientti pysäytys/palautus, vaimennus (*duck*) sekä `ACTION_AUDIO_BECOMING_NOISY`-vastaanotin ja `playerLock`-synkronointi.
-10. **Koodiin kovakoodatut UI-merkkijonot:**
-    - *Korjaus:* Korvattu `"OK"`, `" pv"`, ja `.replace("+1 ❤️", "+1 💰")` -viritykset lokalisoiduilla resursseilla (`btn_ok`, `unit_days_short`, `solo_lock_complete_currency_btn`, `solo_lock_abandon_currency_btn`, `msg_billing_*`).
+---
+
+## Osa B: Nyt 1.0.0 Free -julkaisua varten tehdyt korjaukset
+11. **Keskitetty julkaisukytkin ja maksuriippuvuuden eristys (`app/build.gradle.kts`, `DisabledBillingManager.kt`):**
+    - *Ongelma:* Maksukirjasto `billing-ktx:8.0.0`, `com.android.vending.BILLING`-lupa, `PlayBillingManager.startConnection()` sekä euromaksupainikkeet olivat aina aktiivisia ilman kauppiastiliä.
+    - *Korjaus:* Lisätty `distribution`-flavorit `free` (`REAL_MONEY_PURCHASES_ENABLED = false`, `billing-ktx` jätetty kokonaan pois) ja `monetized` (`REAL_MONEY_PURCHASES_ENABLED = true`). Luotu passiivinen `DisabledBillingManager` ja ehdollinen alustus `GglApplication.kt`:ssa.
+12. **Kaikkien eurohintojen ja ostokehotteiden poisto ilmaisesta UI:sta (`SettingsScreen.kt`, `DialogsAndOverlays.kt`, `ShopCoordinator.kt`, `strings.xml`):**
+    - *Korjaus:* Piilotettu 5 € *Tue kehitystä* -kortti Asetuksista ja 1 € kolikkopaketit `InsufficientCoinsDialog`:sta; päivitetty riittämättömien kolikoiden dialogi, kukkien/tuoppien pyyntöviestit (`*_free`) ja `intro_tip_1` pelin sisäiseen kolikkotalouteen sopiviksi sekä päivitetty `docs/privacy.html`.
+13. **Tulevan maksuversion luotettavuuskorjaukset (Vaihe 14, eristetty `monetized`-flavoriin):**
+    - *Streak-palautuksen kohdehäviö (`GglApplication.kt`, `PurchaseProcessor.kt`):* Poistettu vaarallinen `?: p.activeRelationship()`-varapolku `STREAK_RESTORE`-toimituksesta ja otettu käyttöön eksplisiittinen `RewardDeliveryResult` (`Granted`, `AlreadyGranted`, `MissingTarget`, `NeedsUserResolution`, `RetryableFailure`) sekä oma `redeemedBillingOrderIds`-deduplikointi (`Models.kt`).
+    - *Reaktiivinen laskutustila & kontekstin säilytys (`GglViewModel.kt`, `PlayBillingManager.kt`):* Korvattu `billing.isConnected.value` reaktiivisella `combine(...)`-virralla, tallennettu SKU-kohtaiset kohdetiedot `SharedPreferences`:iin prosessikuoleman varalle, rajoitettu uudelleenyhdistäminen (max 5) ja haettu lokalisoidut Play-hinnat (`formattedPrices`).
+14. **Syvälinkkipolun kavennus & Android Lint -siistiminen (`AndroidManifest.xml`, Kotlin-lähdekoodi):**
+    - *Korjaus:* Jaettu `<data>`-tagit yksittäisiin attribuutteihin (`IntentFilterUniqueDataAttributes` 2 → 0), kavennettu `pathPrefix` arvoihin `/GGL/m` ja `/ggl/m` (jotta `/GGL/privacy.html` aukeaa selaimessa), korjattu `UseKtx` (5 → 0), `ModifierParameter` (1 → 0) sekä `Icons.AutoMirrored.Filled.Send`, ja lisätty `ANIMATOR_DURATION_SCALE`-tuki ilotulitusanimaatiolle.

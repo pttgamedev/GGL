@@ -7,27 +7,28 @@ Sovellus noudattaa yksisuuntaista tietovirtaa (*Single Source of Truth*):
   - `GglDatabase` (Room v3, skeema viety hakemistoon `app/schemas/`) säilyttää taulut:
     - `missions` (`MissionEntity`) — keikat ja atomiset tilasiirtymät (`markCompletedIfPending`)
     - `flowers` (`FlowerRecordEntity`) — lähetettyjen ja vastaanotettujen digilahjojen historia
-    - `purchase_ledger` (`PurchaseLedgerEntity`) — idempotentti Google Play Billing -kirjanpitopöytäkirja
-- **Julkinen UI-tila:** `GglViewModel` yhdistää DataStore- ja Room-virrat yhdeksi muuttumattomaksi `StateFlow<GglUiState>`-tilaksi (`SharingStarted.WhileSubscribed(5_000)`). Compose-näkymät keräävät tilan elinkaari-tietoisesti (`collectAsStateWithLifecycle`) eivätkä sisällä liiketoimintalogiikkaa.
+    - `purchase_ledger` (`PurchaseLedgerEntity`) — idempotentti ostokirjanpitopöytäkirja (säilytetty tulevaa maksuversiota varten)
+- **Julkinen UI-tila:** `GglViewModel` yhdistää DataStore-, Room- ja reaktiivisen `AppBillingController`-tilan muuttumattomaksi `StateFlow<GglUiState>`-tilaksi (`SharingStarted.WhileSubscribed(5_000)`).
 
-## 2. Modulaariset koordinaattorit (`ui/feature/`)
-Monoliittinen `GglViewModel` on jaettu kuuteen vastuualueeltaan rajattuun koordinaattoriin, joiden edessä `GglViewModel` toimii kevyenä ViewModel-julkisivuna (`WeakReference<Activity>` ilman Activity-vuotoja):
-- `MissionCoordinator` — kumppanikeikkojen lähetys, GPS-sädetarkistus, Mutex + atomisen DB-tilasiirtymän varmistama keikan kuittaus (`+1 ❤️` / uskollisuusbonus).
+## 2. Jakeluvariantit ja maksueristys (`free` vs. `monetized`)
+`app/build.gradle.kts` määrittelee `flavorDimensions += "distribution"`:
+- **`free` (oletus julkaisuun 1.0.0):**
+  - `BuildConfig.REAL_MONEY_PURCHASES_ENABLED = false`
+  - Ei sisällä `com.android.billingclient:billing-ktx`-riippuvuutta eikä `com.android.vending.BILLING`-lupaa.
+  - `BillingControllerFactory` luo täysin passiivisen `DisabledBillingManager`-toteutuksen (`app/src/free/`).
+  - Kaikki oikean rahan ostonapit, eurohinnat, 5 € tukikortti ja Billing-virheilmoitukset on kätketty UI:sta.
+- **`monetized` (säilytetty tulevaan päivitykseen):**
+  - `BuildConfig.REAL_MONEY_PURCHASES_ENABLED = true`
+  - Sisältää `monetizedImplementation("com.android.billingclient:billing-ktx:8.0.0")` ja `PlayBillingManager`-toteutuksen (`app/src/monetized/`).
+
+## 3. Modulaariset koordinaattorit (`ui/feature/`)
+`GglViewModel` toimii kevyenä julkisivuna (`WeakReference<Activity>` ilman Activity-vuotoja) kuuden koordinaattorin edessä:
+- `MissionCoordinator` — kumppanikeikkojen lähetys, GPS-sädetarkistus, Mutex + atomisen DB-tilasiirtymän varmistama kuittaus (`+1 ❤️` / uskollisuusbonus) sekä moodikohtainen juhlagrafiikka & ääniefekti.
 - `SoloMissionCoordinator` — Solo- ja treenihaasteiden luonti, monotoonisen ajastinlukituksen aloitus (`SystemClock.elapsedRealtime()`) ja keskeytys/suoritus.
-- `RelationshipCoordinator` — suhteiden luonti ja kutsulinkit, profiilikuvien kutistus & I/O-tallennus, piilotus, uudelleennimeäminen, 48 h harkinta-ajalla suojattu poisto sekä streakin kolikkopalautus.
-- `ShopCoordinator` — kolikkopohjaiset lahja- ja koruostot (suojattu `Mutex`-lukolla), Play Billing -ostovirtojen käynnistys ja `PurchaseProcessor`-palautteiden esittäminen.
+- `RelationshipCoordinator` — suhteiden luonti ja kutsulinkit, profiilikuvien kutistus & I/O-tallennus, piilotus, uudelleennimeäminen, 48 h harkinta-ajalla suojattu poisto sekä streakin kolikkopalautus (`50 💰`).
+- `ShopCoordinator` — kolikkopohjaiset lahja- ja koruostot (`Mutex`), ja tulevan maksuversion Billing-käynnistykset (`AppConfig.isRealMoneyMonetizationEnabled()`-suojalla).
 - `RadioCoordinator` — Vice Radion kanavavaihto, äänenvoimakkuus ja *Radio DJ* -saavutuksen seuranta.
 - `ProfileCoordinator` — käyttöönotto, kieli- ja teema-asetukset, saavutusten evaluointi sekä Play Games -liigojen, saavutusten ja pilvitallennuksen synkkaus.
-
-## 3. Idempotentti Play Billing -putki (`PurchaseProcessor` & `PlayBillingManager`)
-- **Konfiguraation eriyttäminen (`AppConfig.kt`):** Google Play Billingin kelpoisuus (`isBillingConfigured`, `isValidProductId`) on täysin erillinen Google Play Games -tunnuksista. Oikea ostovalmius määräytyy `BillingClient`-yhteyden ja haettujen SKU-tietojen perusteella (`isConnected`, `availableProductIds`). Demokaupat ovat mahdollisia vain Debug-käännöksessä erikseen kytkettynä (`allowDebugDemoPurchases`), ja Release estää ne aina.
-- **Ostotapahtuman elinkaari (`PurchaseProcessor.kt` + Room `purchase_ledger`):**
-  1. `PENDING` → kirjataan `PENDING`-tilaan; palkintoa ei myönnetä ennen hyväksyntää.
-  2. `PURCHASED` → validoidaan SKU, määrä ja `orderId` + tokenin SHA-256-tiiviste (`rawToken` ei koskaan kirjaudu lokiin).
-  3. Palkinto lisätään pysyvästi `RewardGranter`:n (`GglApplication`) kautta **ennen** Play-kulutusta ja tilaksi päivitetään `REWARD_GRANTED`.
-  4. Tila siirretään `CONSUMPTION_PENDING` → kutsutaan `BillingGateway.consumePurchase()`. Onnistuessa tilaksi `COMPLETED`.
-  5. Jos sovellus sulkeutuu tai verkko katkeaa ennen kulutuksen vahvistusta, käynnistyksen ja reconnectin yhteydessä ajettava `syncAndRecoverActivePurchases()` viimeistelee kulutuksen myöntämättä palkintoa toistamiseen.
-- **Turvallisuusrajoitus:** Koska sovelluksella ei ole omaa taustapalvelinta, ostojen varmennus on asiakaspuolen (`client-side` Play Billing SDK + Room-pääkirja) tasoista eikä vastaa palvelinpohjaista Play Developer API -allekirjoitustarkistusta.
 
 ## 4. Tietokantamigraatiot (`GglDatabase`)
 - Tuotannossa ei käytetä destruktiivista migraatiota.
@@ -35,6 +36,6 @@ Monoliittinen `GglViewModel` on jaettu kuuteen vastuualueeltaan rajattuun koordi
 - `MIGRATION_2_3`: luo `purchase_ledger`-taulun olemassa olevien käyttäjien keikkoja, kukkia, suhteita tai pisteitä hävittämättä.
 
 ## 5. Ääniarkkitehtuuri (`GglSoundManager`)
-- Käyttää `AudioFocusRequest` + `OnAudioFocusChangeListener`-kuuntelijaa (tauottaa puhelun ajaksi ja jatkaa automaattisesti `AUDIOFOCUS_GAIN`:ssa, vaimentaa navigaatioilmoitusten ajaksi).
+- Käyttää `AudioFocusRequest` + `OnAudioFocusChangeListener`-kuuntelijaa (tauottaa puhelun ajaksi ja jatkaa `AUDIOFOCUS_GAIN`:ssa, vaimentaa navigaatioilmoitusten sekä juhlaääniefektien ajaksi).
 - Rekisteröi `AudioManager.ACTION_AUDIO_BECOMING_NOISY` -vastaanottimen Bluetooth- ja langallisten kuulokkeiden irrotuksen varalle.
-- Synkronoi `MediaPlayer`-siirtymät `playerLock`-lukolla estäen päällekkäiset radiotoistimet ja muistivuodot.
+- Toistaa moodikohtaiset ilotulitusäänet (`sfx_mission_passed_lyria.ogg`, `sfx_mission_passed_fanfare.ogg`) ja vaimentaa radion hetkellisesti 25 %:iin soiton ajaksi.
