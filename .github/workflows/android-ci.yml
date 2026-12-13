@@ -1,0 +1,48 @@
+name: Android CI (GGL Free Release)
+
+on:
+  push:
+    branches: [ main, "release/*", "fix/*" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    name: Build, Lint & Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Free & Monetized unit tests
+        run: ./gradlew testFreeDebugUnitTest testMonetizedDebugUnitTest --no-daemon
+
+      - name: Run Free Debug Lint
+        run: ./gradlew lintFreeDebug --no-daemon
+
+      - name: Build Free Debug, Release APK, Release AAB & Compile Verification
+        run: ./gradlew assembleFreeDebug assembleFreeRelease bundleFreeRelease compileMonetizedReleaseKotlin compileFreeDebugAndroidTestKotlin --no-daemon
+
+      - name: Upload test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ggl-verification-reports
+          path: |
+            app/build/test-results/
+            app/build/reports/lint-results-freeDebug.html
+            app/build/reports/lint-results-freeDebug.xml
+          if-no-files-found: ignore

@@ -11,6 +11,7 @@ import com.ggl.girlguylove.domain.BillingPurchaseRecord
 import com.ggl.girlguylove.domain.PlatformPurchaseState
 import com.ggl.girlguylove.domain.PurchaseProcessor
 import com.ggl.girlguylove.domain.PurchaseUiNotice
+import com.ggl.girlguylove.domain.RewardDeliveryResult
 import com.ggl.girlguylove.domain.RewardGranter
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -67,11 +68,14 @@ private class FakeBillingGateway(
     }
 }
 
-private class FakeRewardGranter : RewardGranter {
+private class FakeRewardGranter(
+    var knownRelationships: MutableSet<String> = mutableSetOf("rel_demo_1"),
+    var brokenRelationships: MutableSet<String> = mutableSetOf("rel_demo_1")
+) : RewardGranter {
     var totalCoinsGranted = 0
     var streakRestoresGranted = 0
     val callLog = mutableListOf<String>()
-    var onBeforeGrantComplete: ((PurchaseLedgerStore) -> Unit)? = null
+    private val grantedOrderIds = mutableSetOf<String>()
 
     override suspend fun grantPurchaseReward(
         orderId: String,
@@ -79,13 +83,36 @@ private class FakeRewardGranter : RewardGranter {
         quantity: Int,
         actionKind: BillingActionKind,
         metadataJson: String
-    ) {
-        callLog += "$orderId:$actionKind:$quantity"
-        when (actionKind) {
-            BillingActionKind.CURRENCY_PACK_10 -> totalCoinsGranted += quantity * 10
-            BillingActionKind.SUPPORT_DEV_5EUR -> totalCoinsGranted += quantity * 50
-            BillingActionKind.STREAK_RESTORE -> streakRestoresGranted += 1
-            BillingActionKind.FLOWER, BillingActionKind.PINT -> totalCoinsGranted += quantity * 10
+    ): RewardDeliveryResult {
+        callLog += "$orderId:$actionKind:$quantity:$metadataJson"
+        if (orderId in grantedOrderIds) return RewardDeliveryResult.AlreadyGranted
+
+        return when (actionKind) {
+            BillingActionKind.CURRENCY_PACK_10,
+            BillingActionKind.FLOWER,
+            BillingActionKind.PINT -> {
+                grantedOrderIds += orderId
+                totalCoinsGranted += quantity * 10
+                RewardDeliveryResult.Granted
+            }
+            BillingActionKind.SUPPORT_DEV_5EUR -> {
+                grantedOrderIds += orderId
+                totalCoinsGranted += quantity * 50
+                RewardDeliveryResult.Granted
+            }
+            BillingActionKind.STREAK_RESTORE -> {
+                val targetId = metadataJson.trim()
+                if (targetId.isBlank() || targetId !in knownRelationships) {
+                    return RewardDeliveryResult.MissingTarget(targetId)
+                }
+                if (targetId !in brokenRelationships) {
+                    return RewardDeliveryResult.NeedsUserResolution("already_active")
+                }
+                grantedOrderIds += orderId
+                brokenRelationships.remove(targetId)
+                streakRestoresGranted += 1
+                RewardDeliveryResult.Granted
+            }
         }
     }
 }
@@ -114,11 +141,39 @@ class PurchaseProcessorTest {
         val stored = ledger.getByOrderId("GPA.PEND.1")!!
         assertEquals(PurchaseLedgerState.PENDING, stored.state)
 
-        // Later Play approves the exact same token -> reward granted once and consumed
         processor.processPurchase(pending.copy(state = PlatformPurchaseState.PURCHASED))
         assertEquals(20, granter.totalCoinsGranted)
         assertEquals(listOf("tok_pending_123"), gateway.consumedTokens)
         assertEquals(PurchaseLedgerState.COMPLETED, ledger.getByOrderId("GPA.PEND.1")!!.state)
+    }
+
+    @Test
+    fun `multi-quantity currency packs scale rewards strictly by confirmed quantity`() = runTest {
+        val ledger = InMemoryPurchaseLedgerStore()
+        val gateway = FakeBillingGateway(consumeSucceeds = true)
+        val granter = FakeRewardGranter()
+        val processor = PurchaseProcessor(ledger, gateway, granter) { 1500L }
+
+        processor.processPurchase(
+            BillingPurchaseRecord(
+                purchaseToken = "tok_pack_1",
+                orderId = "GPA.Q1",
+                productId = AppConfig.CURRENCY_PACK_10_PRODUCT_ID,
+                quantity = 1,
+                state = PlatformPurchaseState.PURCHASED
+            )
+        )
+        processor.processPurchase(
+            BillingPurchaseRecord(
+                purchaseToken = "tok_pack_5",
+                orderId = "GPA.Q5",
+                productId = AppConfig.CURRENCY_PACK_10_PRODUCT_ID,
+                quantity = 5,
+                state = PlatformPurchaseState.PURCHASED
+            )
+        )
+
+        assertEquals(60, granter.totalCoinsGranted)
     }
 
     @Test
@@ -146,6 +201,31 @@ class PurchaseProcessorTest {
     }
 
     @Test
+    fun `missing relationship target prevents false reward grant or consumption on streak restore`() = runTest {
+        val ledger = InMemoryPurchaseLedgerStore()
+        val gateway = FakeBillingGateway(consumeSucceeds = true)
+        val granter = FakeRewardGranter()
+        val processor = PurchaseProcessor(ledger, gateway, granter) { 2500L }
+
+        processor.processPurchase(
+            record = BillingPurchaseRecord(
+                purchaseToken = "tok_missing_rel",
+                orderId = "GPA.MISS.1",
+                productId = AppConfig.STREAK_RESTORE_PRODUCT_ID,
+                quantity = 1,
+                state = PlatformPurchaseState.PURCHASED
+            ),
+            metadataJson = "rel_deleted"
+        )
+
+        assertEquals(0, granter.streakRestoresGranted)
+        assertTrue(gateway.consumedTokens.isEmpty())
+        assertEquals(PurchaseLedgerState.FAILED, ledger.getByOrderId("GPA.MISS.1")!!.state)
+        val notice = processor.uiNotice.value as PurchaseUiNotice.Failed
+        assertEquals(BillingErrorCode.TARGET_MISSING, notice.errorCode)
+    }
+
+    @Test
     fun `interrupted consumption retries without granting duplicate reward`() = runTest {
         val ledger = InMemoryPurchaseLedgerStore()
         val gateway = FakeBillingGateway(consumeSucceeds = false)
@@ -162,22 +242,22 @@ class PurchaseProcessorTest {
 
         processor.processPurchase(record, metadataJson = "rel_demo_1")
 
-        // Reward already persisted durably even though consume failed; ledger waits in CONSUMPTION_PENDING
         assertEquals(1, granter.streakRestoresGranted)
-        assertEquals(
-            PurchaseLedgerState.CONSUMPTION_PENDING,
-            ledger.getByOrderId("GPA.RET.1")!!.state
-        )
+        assertEquals(PurchaseLedgerState.CONSUMPTION_PENDING, ledger.getByOrderId("GPA.RET.1")!!.state)
 
-        // Simulate app restart & Play reconnect with consume now succeeding
         gateway.consumeSucceeds = true
         gateway.activePurchases = listOf(record)
         val processorAfterRestart = PurchaseProcessor(ledger, gateway, granter) { 4000L }
         processorAfterRestart.syncAndRecoverActivePurchases()
 
         assertEquals(1, granter.streakRestoresGranted)
-        assertEquals(PurchaseLedgerState.COMPLETED, ledger.getByOrderId("GPA.RET.1")!!.state)
-        assertEquals(2, gateway.consumedTokens.size)
+        if (BuildConfig.REAL_MONEY_PURCHASES_ENABLED) {
+            assertEquals(PurchaseLedgerState.COMPLETED, ledger.getByOrderId("GPA.RET.1")!!.state)
+            assertEquals(2, gateway.consumedTokens.size)
+        } else {
+            // In free flavor, recovery stays intentionally disabled
+            assertEquals(1, gateway.consumedTokens.size)
+        }
     }
 
     @Test

@@ -14,7 +14,8 @@ class AppConfigTest {
     fun `billing configuration is completely independent from Play Games placeholder IDs`() {
         assertFalse(AppConfig.isLeaderboardConfigured(AppConfig.LEADERBOARD_GUY_ID))
         assertFalse(AppConfig.isPlayGamesConfigured(AppConfig.PLAY_GAMES_APP_ID_PLACEHOLDER))
-        assertTrue(AppConfig.isBillingConfigured())
+        assertTrue(AppConfig.isProductCatalogConfigured())
+        assertEquals(BuildConfig.REAL_MONEY_PURCHASES_ENABLED, AppConfig.isBillingConfigured())
     }
 
     @Test
@@ -45,10 +46,13 @@ class AppConfigTest {
     }
 
     @Test
-    fun `demo purchases are never permitted in release builds`() {
+    fun `demo purchases are never permitted in release builds or free builds`() {
         assertFalse(AppConfig.allowDebugDemoPurchases(isDebugBuild = false, explicitDemoEnabled = true))
         assertFalse(AppConfig.allowDebugDemoPurchases(isDebugBuild = false, explicitDemoEnabled = false))
         assertFalse(AppConfig.allowDebugDemoPurchases(isDebugBuild = true, explicitDemoEnabled = false))
-        assertTrue(AppConfig.allowDebugDemoPurchases(isDebugBuild = true, explicitDemoEnabled = true))
+        assertEquals(
+            BuildConfig.REAL_MONEY_PURCHASES_ENABLED,
+            AppConfig.allowDebugDemoPurchases(isDebugBuild = true, explicitDemoEnabled = true)
+        )
     }
 }
