@@ -26,29 +26,30 @@ Yksikkötestit on ajettu molemmille jakeluvarianteille (`free` ja `monetized`) i
 
 ## 2. Instrumentoidut Android-testit (`CPH2747` — Android 17)
 
-Suoritettu yhdistetyssä Android-laitteessa (`3B15CW00QFE00000`, `CPH2747`, Android 17):
+Suoritettu avatulla yhdistetyllä Android-laitteella (`3B15CW00QFE00000`, `CPH2747`, Android 17, `espresso-core:3.7.0` / `runner:1.7.0` / `junit:1.3.0`):
 
 - **`assembleFreeDebugAndroidTest` / `compileFreeDebugAndroidTestKotlin`:** **PASSED**
-- **`GglDatabaseMigrationInstrumentedTest` (`MigrationTestHelper` + `3.json`):** **2 / 2 PASSED** (`0,158 s` yhdessä alla olevan kanssa)
-  - `migrate1To3_preservesHistoricalMissionsAndFlowersWithDefaults`: **PASSED** (säilyttää tehtävät, GPS-koordinaatit, lahjamäärät ja asettaa `giftKind = 'FLOWER'`; Room v3 -skeematarkistus ok)
-  - `migrate2To3_preservesPintsAndAddsPurchaseLedger`: **PASSED** (säilyttää PINT-lahjat ja luo `purchase_ledger`-taulun)
-- **`GglPreferencesAndRulesInstrumentedTest`:** **2 / 2 PASSED**
-  - `freeBuildApplicationStateAndLocalizationPersistOnDevice`: **PASSED** (varmistaa `REAL_MONEY_PURCHASES_ENABLED == false`, `billingController.isConnected == false` ja FI/EN-lokalisoinnin tallennuksen)
-  - `atomicMissionCompletionAndDeepLinkValidationWorkOnRealRoomDb`: **PASSED** (varmistaa Room-tietokannassa atomisen `markCompletedIfPending`:n, syvälinkkikoodauksen ja Solo-ajastimen)
-- **`GglFreeReleaseInstrumentedTest` (Compose / Espresso UI -testi):** **FAILED** laiteajossa
-  - Syy: puhelimen näyttö oli lukittu (`mDreamingLockscreen=true`) ja Android 17:llä transitiivinen Espresso-kutsu aiheutti virheen `NoSuchMethodException: android.hardware.input.InputManager.getInstance []` (`androidx.test.espresso.Espresso.onIdle`). Käännös läpäisty (`PASSED`), mutta UI-interaktiotesti vaatii avatun näytön / Android 17 -yhteensopivan Espresso-julkaisun tai manuaalisen tarkistuksen ([MANUAL_DEVICE_TESTS.md](./MANUAL_DEVICE_TESTS.md)).
+- **Kaikki 5 laitetestiä (`am instrument -w com.ggl.girlguylove.test/androidx.test.runner.AndroidJUnitRunner`):** **5 / 5 PASSED (`OK (5 tests)`, `0,969 s`)**
+  - `GglDatabaseMigrationInstrumentedTest` (`MigrationTestHelper` + `3.json`): **2 / 2 PASSED**
+    - `migrate1To3_preservesHistoricalMissionsAndFlowersWithDefaults`: **PASSED** (säilyttää tehtävät, GPS-koordinaatit, lahjamäärät ja asettaa `giftKind = 'FLOWER'`; Room v3 -skeematarkistus ok)
+    - `migrate2To3_preservesPintsAndAddsPurchaseLedger`: **PASSED** (säilyttää PINT-lahjat ja luo `purchase_ledger`-taulun)
+  - `GglFreeReleaseInstrumentedTest` (Compose UI): **1 / 1 PASSED**
+    - `freeBuildLaunchesAndNeverShowsRealMoneyPurchaseButtons`: **PASSED** (käynnistää `MainActivity`:n oikealla puhelimella ja varmistaa ettei `5 €` / `1 €` ostopainikkeita ole UI-puussa)
+  - `GglPreferencesAndRulesInstrumentedTest`: **2 / 2 PASSED**
+    - `freeBuildApplicationStateAndLocalizationPersistOnDevice`: **PASSED** (varmistaa `REAL_MONEY_PURCHASES_ENABLED == false`, `billingController.isConnected == false` ja FI/EN-lokalisoinnin tallennuksen)
+    - `atomicMissionCompletionAndDeepLinkValidationWorkOnRealRoomDb`: **PASSED** (varmistaa Room-tietokannassa atomisen `markCompletedIfPending`:n, syvälinkkikoodauksen ja Solo-ajastimen)
 
 ---
 
 ## 3. Android Lint (`lintFreeDebug` & `lintVitalFreeRelease`)
 
-- **`lintFreeDebug`:** **0 Error-virhettä**, **105 Warning-huomautusta**.
+- **`lintFreeDebug`:** **0 Error-virhettä**, **102 Warning-huomautusta**.
 - **`lintVitalFreeRelease`:** **PASSED** (`0` virhettä).
 - Korjatut kooditason varoitukset `0`:aan: `IntentFilterUniqueDataAttributes` (2 → 0), `UseKtx` (5 → 0), `ModifierParameter` (1 → 0), `AppBundleLocaleChanges` (1 → 0).
-- Jäljellä olevat 105 varoitusta jakautuvat seuraavasti:
+- Jäljellä olevat 102 varoitusta jakautuvat seuraavasti:
   - `UnusedResources` (44): pääosin tarkoituksella säilytettyjä `monetized`-flavorin maksu-/euro-merkkijonoja sekä vaihtoehtoisia tekstivariantteja
   - `PluralsCandidate` (25): kielioppitarkistus `%d`-muuttujilla
-  - `GradleDependency` (18) & `NewerVersionAvailable` (4) & `AndroidGradlePluginVersion` (1): versionhallintavihjeitä (nykyiset versiot pidetty yhteensopivuuden vuoksi)
+  - `GradleDependency` (15) & `NewerVersionAvailable` (4) & `AndroidGradlePluginVersion` (1): versionhallintavihjeitä (nykyiset versiot pidetty yhteensopivuuden vuoksi)
   - `IconLocation` (8): JPEG/PNG-kuvia `drawable/`-kansiossa
   - `MonochromeLauncherIcon` (2) & `IconLauncherShape` (1) & `DataExtractionRules` (1) & `ObsoleteSdkInt` (1): ikoni- ja XML-suosituksia
 
@@ -70,7 +71,7 @@ Suoritettu yhdistetyssä Android-laitteessa (`3B15CW00QFE00000`, `CPH2747`, Andr
 |---|---:|---:|---|
 | `app/build/outputs/apk/free/debug/app-free-debug.apk` | **82,14 MB** (`86 134 943` B) | 81,50 MB | **PASSED** (debug-allekirjoitettu, asennettu `CPH2747`:ään) |
 | `app/build/outputs/apk/free/release/app-free-release.apk` | **63,93 MB** (`67 031 037` B) | 63,16 MB | **PASSED** (R8 + `isShrinkResources`, upload-avaimella allekirjoitettu) |
-| `app/build/outputs/bundle/freeRelease/app-free-release.aab` (sekä `GoGetLove-v1.0.0-free-release.aab`) | **39,15 MB** (`41 056 224` B) | 38,55 MB | **PASSED** (`jarsigner -verify` läpäisty, allekirjoitettu upload-avaimella) |
+| `app/build/outputs/bundle/freeRelease/app-free-release.aab` (sekä `GoGetLove-v1.0.0-free-release.aab`) | **39,15 MB** (`41 056 226` B) | 38,55 MB | **PASSED** (`jarsigner -verify` läpäisty, allekirjoitettu upload-avaimella) |
 
 *(Koon pieni ~0,6–0,75 MB kasvu edelliseen raporttiin johtuu yksinomaan lisätyistä 3 Mission Passed -grafiikasta `drawable-nodpi/` ja 2 ilotulitusääniefektistä `res/raw/`.)*
 
