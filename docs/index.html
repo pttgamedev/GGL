@@ -232,7 +232,7 @@
         } else if (data.k === "fr") {
           var isPintReq = data.kind === "pint";
           tag.textContent = isPintReq ? "DIGITUOPPIPYYNTÖ" : "DIGIKUKKAPYYNTÖ";
-          title.textContent = (data.qty || 1) + (isPintReq ? " digituoppia (" : " digikukkaa (") + (data.qty || 1) + " €)";
+          title.textContent = (data.qty || 1) + (isPintReq ? " digituoppia (" : " digikukkaa (") + ((data.qty || 1) * 10) + " 💰)";
           desc.textContent = "Toivoja: " + (data.from || "Kaveri") + (data.note ? " — \"" + data.note + "\"" : "");
           eco.textContent = isPintReq ? "🍻 0 krapulaa aiheutettu" : "🌿 0 oikeaa kukkaa vahingoitettu";
           eco.classList.remove("hidden");
@@ -246,22 +246,32 @@
           eco.classList.remove("hidden");
           card.classList.remove("hidden");
         } else if (data.k === "pi") {
-          var kindLabel = data.relKind === "STEPPARENT" ? "🏡 Stepdad/Mom (Varaisä/Varaäiti)"
+          var kindLabel = data.relKind === "STEPPARENT" ? "🏡 Varaisä / Varaäiti"
             : (data.relKind === "PARENT_CHILD" ? "👨‍👧 Vanhempi–Nuori (13+)"
-            : (data.relKind === "BROMANCE" ? "🍻 Bromance" : "💑 Parisuhdekutsu"));
-          tag.textContent = "SUHDEKUTSU • " + kindLabel;
-          title.textContent = (data.from || "Pelaaja") + " kutsuu sinut GGL-suhteeseen!";
+            : (data.relKind === "BROMANCE" ? "🍻 Bromance" : "💑 Suhdekutsu"));
+          tag.textContent = "GGL-PELIKUTSU • " + kindLabel;
+          title.textContent = (data.from || "Pelaaja") + " kutsuu sinut pelaamaan yhdessä GGL:ää!";
           desc.textContent = "Omat ❤️ ja 48h streak tallentuvat erikseen tähän suhteeseen ilman palvelimia.";
           card.classList.remove("hidden");
         } else if (data.k === "pa") {
-          tag.textContent = "SUHDE VAHVISTETTU ✓";
-          title.textContent = (data.from || "Pelaaja") + " hyväksyi kutsusi!";
-          desc.textContent = "Avaa GGL vahvistaaksesi parituksen ja aloittaaksesi streakin.";
+          tag.textContent = "YHTEYS VAHVISTETTU ✓";
+          title.textContent = (data.from || "Pelaaja") + " liittyi mukaan!";
+          desc.textContent = "Avaa GGL vahvistaaksesi yhteyden ja aloittaaksesi streakin.";
           card.classList.remove("hidden");
         } else if (data.k === "jg") {
           tag.textContent = "💎 MERKKIPÄIVÄKORU";
           title.textContent = (data.from || "Kumppani") + " lahjoitti sinulle: " + (data.tier || "Koru");
           desc.textContent = data.note ? "\"" + data.note + "\"" : "Avaa GGL-sovelluksessa lunastaaksesi korun!";
+          card.classList.remove("hidden");
+        } else if (data.k === "er") {
+          tag.textContent = "SUHTEEN LOPETUSPYYNTÖ";
+          title.textContent = (data.from || "Partneri") + " pyytää suhteen lopetusta";
+          desc.textContent = "Vahvista GGL:ssä — poisto avautuu 48 h harkinta-ajan jälkeen.";
+          card.classList.remove("hidden");
+        } else if (data.k === "ec") {
+          tag.textContent = "LOPETUS VAHVISTETTU";
+          title.textContent = (data.from || "Partneri") + " vahvisti lopetuksen";
+          desc.textContent = "Lopullinen poisto avautuu 48 h harkinta-ajan jälkeen.";
           card.classList.remove("hidden");
         }
       } catch (_) {

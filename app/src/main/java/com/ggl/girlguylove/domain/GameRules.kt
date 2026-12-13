@@ -76,7 +76,19 @@ object GameRules {
         quantity.coerceAtLeast(1) * CURRENCY_PER_GIFT_UNIT
 
     fun canBuyWithCoins(currencyBalance: Int, quantity: Int): Boolean =
-        quantity > 0 && currencyBalance >= currencyCostForGifts(quantity)
+        quantity in 1..MAX_FLOWER_QUANTITY_PER_ORDER && currencyBalance >= currencyCostForGifts(quantity)
+
+    fun safeAdd(base: Int, delta: Int): Int {
+        val safeBase = base.coerceAtLeast(0).toLong()
+        val safeDelta = delta.coerceAtLeast(0).toLong()
+        return (safeBase + safeDelta).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    fun safeMultiply(a: Int, b: Int): Int {
+        val left = a.coerceAtLeast(0).toLong()
+        val right = b.coerceAtLeast(0).toLong()
+        return (left * right).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+    }
 
     /**
      * Loyalty bonus activates when the player maintains strictly ONE Girl/Guy partner relationship.
@@ -177,11 +189,26 @@ object GameRules {
         return "%dh %02dm".format(hours, mins)
     }
 
-    fun remainingLockSeconds(lock: ActiveSoloLock, nowMillis: Long): Int =
-        ((lock.endsAtMillis - nowMillis + 999L) / 1000L).toInt().coerceAtLeast(0)
+    fun remainingLockSeconds(
+        lock: ActiveSoloLock,
+        nowWallMillis: Long,
+        nowElapsedRealtimeMillis: Long = -1L
+    ): Int {
+        val total = lock.totalSeconds.coerceAtLeast(1)
+        val monoStart = lock.startedAtElapsedRealtimeMillis
+        if (nowElapsedRealtimeMillis >= 0L && monoStart > 0L && nowElapsedRealtimeMillis >= monoStart) {
+            val elapsedSec = ((nowElapsedRealtimeMillis - monoStart) / 1000L).toInt().coerceIn(0, total)
+            return (total - elapsedSec).coerceAtLeast(0)
+        }
+        val wallRemainingMs = (lock.endsAtMillis - nowWallMillis).coerceIn(0L, total * 1000L)
+        return ((wallRemainingMs + 999L) / 1000L).toInt().coerceIn(0, total)
+    }
 
-    fun isSoloLockFinished(lock: ActiveSoloLock, nowMillis: Long): Boolean =
-        nowMillis >= lock.endsAtMillis
+    fun isSoloLockFinished(
+        lock: ActiveSoloLock,
+        nowWallMillis: Long,
+        nowElapsedRealtimeMillis: Long = -1L
+    ): Boolean = remainingLockSeconds(lock, nowWallMillis, nowElapsedRealtimeMillis) == 0
 
     fun availableOtherModesToday(progress: PlayerProgress): List<UserRole> =
         progress.enabledModes().filter {

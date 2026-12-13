@@ -167,7 +167,10 @@ data class ActiveSoloLock(
     val description: String,
     val totalSeconds: Int,
     val endsAtMillis: Long,
-    val hasGps: Boolean = false
+    val hasGps: Boolean = false,
+    val startedAtWallMillis: Long = 0L,
+    val startedAtElapsedRealtimeMillis: Long = 0L,
+    val lastObservedElapsedRealtimeMillis: Long = 0L
 )
 
 @Serializable
@@ -350,11 +353,11 @@ data class PlayerProgress(
     }
 
     fun incrementRoleScore(targetRole: UserRole, delta: Int): PlayerProgress = when (targetRole) {
-        UserRole.GUY -> copy(guyLeaderboardScore = guyLeaderboardScore + delta)
-        UserRole.GIRL -> copy(girlLeaderboardScore = girlLeaderboardScore + delta)
-        UserRole.GAY -> copy(gayLeaderboardScore = gayLeaderboardScore + delta)
-        UserRole.SINGLE -> copy(singleLeaderboardScore = singleLeaderboardScore + delta)
-        UserRole.BROMANCE -> copy(bromanceLeaderboardScore = bromanceLeaderboardScore + delta)
-        UserRole.FAMILY -> copy(familyLeaderboardScore = familyLeaderboardScore + delta)
+        UserRole.GUY -> copy(guyLeaderboardScore = GameRules.safeAdd(guyLeaderboardScore, delta))
+        UserRole.GIRL -> copy(girlLeaderboardScore = GameRules.safeAdd(girlLeaderboardScore, delta))
+        UserRole.GAY -> copy(gayLeaderboardScore = GameRules.safeAdd(gayLeaderboardScore, delta))
+        UserRole.SINGLE -> copy(singleLeaderboardScore = GameRules.safeAdd(singleLeaderboardScore, delta))
+        UserRole.BROMANCE -> copy(bromanceLeaderboardScore = GameRules.safeAdd(bromanceLeaderboardScore, delta))
+        UserRole.FAMILY -> copy(familyLeaderboardScore = GameRules.safeAdd(familyLeaderboardScore, delta))
     }
 }

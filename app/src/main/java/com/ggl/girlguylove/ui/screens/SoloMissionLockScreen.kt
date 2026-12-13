@@ -1,5 +1,6 @@
 package com.ggl.girlguylove.ui.screens
 
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -65,20 +66,24 @@ fun SoloMissionLockScreen(
     BackHandler(enabled = true) {}
 
     val palette = LocalGglPalette.current
-    var nowMillis by remember(lock.missionId, lock.endsAtMillis) {
+    var nowWallMillis by remember(lock.missionId, lock.endsAtMillis) {
         mutableLongStateOf(System.currentTimeMillis())
+    }
+    var nowElapsedMillis by remember(lock.missionId, lock.startedAtElapsedRealtimeMillis) {
+        mutableLongStateOf(SystemClock.elapsedRealtime())
     }
     var showAbandonConfirm by remember { mutableStateOf(false) }
 
-    LaunchedEffect(lock.missionId, lock.endsAtMillis) {
+    LaunchedEffect(lock.missionId, lock.endsAtMillis, lock.startedAtElapsedRealtimeMillis) {
         while (true) {
-            nowMillis = System.currentTimeMillis()
+            nowWallMillis = System.currentTimeMillis()
+            nowElapsedMillis = SystemClock.elapsedRealtime()
             delay(250L)
         }
     }
 
-    val remainingSeconds = GameRules.remainingLockSeconds(lock, nowMillis)
-    val isFinished = GameRules.isSoloLockFinished(lock, nowMillis)
+    val remainingSeconds = GameRules.remainingLockSeconds(lock, nowWallMillis, nowElapsedMillis)
+    val isFinished = GameRules.isSoloLockFinished(lock, nowWallMillis, nowElapsedMillis)
     val totalSafe = lock.totalSeconds.coerceAtLeast(1)
     val elapsedProgress = (1f - (remainingSeconds.toFloat() / totalSafe.toFloat())).coerceIn(0f, 1f)
     val mins = remainingSeconds / 60
@@ -225,7 +230,7 @@ fun SoloMissionLockScreen(
             val gpsBlocked = lock.hasGps && gpsFeedback?.isInRange == false
             VicePopButton(
                 text = if (isFinished) {
-                    stringResource(R.string.solo_lock_complete_btn).replace("+1 ❤️", "+1 💰")
+                    stringResource(R.string.solo_lock_complete_currency_btn)
                 } else {
                     stringResource(R.string.solo_lock_locked_btn, formattedClock)
                 },
@@ -241,7 +246,7 @@ fun SoloMissionLockScreen(
             )
 
             VicePopOutlinedButton(
-                text = stringResource(R.string.solo_lock_abandon_btn).replace("❤️", "💰"),
+                text = stringResource(R.string.solo_lock_abandon_currency_btn),
                 onClick = { showAbandonConfirm = true },
                 borderColor = palette.textMuted.copy(alpha = 0.6f),
                 textColor = palette.textMuted,

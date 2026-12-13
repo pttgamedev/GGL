@@ -45,7 +45,7 @@ class PlayGamesManager(
 
     suspend fun unlockAchievement(activity: Activity?, achievementId: String) {
         if (activity == null || !isConfigured()) return
-        if (!AppConfig.isLeaderboardConfigured(achievementId)) return
+        if (!AppConfig.isAchievementConfigured(achievementId)) return
         runCatching {
             PlayGames.getAchievementsClient(activity).unlock(achievementId)
         }
@@ -53,7 +53,7 @@ class PlayGamesManager(
 
     suspend fun setAchievementSteps(activity: Activity?, achievementId: String, steps: Int) {
         if (activity == null || !isConfigured() || steps <= 0) return
-        if (!AppConfig.isLeaderboardConfigured(achievementId)) return
+        if (!AppConfig.isAchievementConfigured(achievementId)) return
         runCatching {
             PlayGames.getAchievementsClient(activity).setSteps(achievementId, steps)
         }
@@ -100,23 +100,22 @@ class PlayGamesManager(
                 .toLocalDate()
                 .toString()
 
-            val localProgress = preferencesRepository.getSnapshot()
-            val mergedBase = if (remoteProgress != null) {
-                GameRules.mergeProgress(localProgress, remoteProgress)
-            } else {
-                localProgress
+            val mergedSnapshot = preferencesRepository.updateProgress { latestLocal ->
+                val mergedBase = if (remoteProgress != null) {
+                    GameRules.mergeProgress(latestLocal, remoteProgress)
+                } else {
+                    latestLocal
+                }
+                GameRules.normalizeDailyCounters(
+                    progress = mergedBase,
+                    todayKey = GameRules.todayKey(),
+                    minAllowedDayKey = serverDayKey
+                )
             }
-            val normalized = GameRules.normalizeDailyCounters(
-                progress = mergedBase,
-                todayKey = GameRules.todayKey(),
-                minAllowedDayKey = serverDayKey
-            )
 
-            preferencesRepository.updateProgress { normalized }
-
-            snapshot.snapshotContents.writeBytes(preferencesRepository.serializeProgress(normalized))
+            snapshot.snapshotContents.writeBytes(preferencesRepository.serializeProgress(mergedSnapshot))
             val metadataChange = SnapshotMetadataChange.Builder()
-                .setDescription("GGL Hearts: ${normalized.totalHearts}")
+                .setDescription("GGL Hearts: ${mergedSnapshot.totalHearts}")
                 .build()
             snapshotsClient.commitAndClose(snapshot, metadataChange).await()
             true

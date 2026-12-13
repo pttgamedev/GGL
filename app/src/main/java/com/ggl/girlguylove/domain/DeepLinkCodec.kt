@@ -114,6 +114,13 @@ object DeepLinkCodec {
         classDiscriminator = "k"
     }
 
+    private const val MAX_TOKEN_CHARS = 8_192
+    private const val MAX_COMPRESSED_BYTES = 6_144
+    private const val MAX_ID_LEN = 64
+    private const val MAX_NAME_LEN = 80
+    private const val MAX_TITLE_LEN = 160
+    private const val MAX_BODY_LEN = 400
+
     fun encodeToken(payload: DeepLinkPayload): String {
         val rawBytes = json.encodeToString(payload).toByteArray(Charsets.UTF_8)
         val compressed = deflate(rawBytes)
@@ -129,18 +136,117 @@ object DeepLinkCodec {
     }
 
     fun decodeToken(token: String): DeepLinkPayload? = runCatching {
-        val compressed = Base64.getUrlDecoder().decode(token.trim())
+        val trimmed = token.trim()
+        if (trimmed.isEmpty() || trimmed.length > MAX_TOKEN_CHARS) return null
+        val compressed = Base64.getUrlDecoder().decode(trimmed)
+        if (compressed.isEmpty() || compressed.size > MAX_COMPRESSED_BYTES) return null
         val rawBytes = inflate(compressed)
-        json.decodeFromString<DeepLinkPayload>(String(rawBytes, Charsets.UTF_8))
+        val decoded = json.decodeFromString<DeepLinkPayload>(String(rawBytes, Charsets.UTF_8))
+        validatePayload(decoded)
     }.getOrNull()
 
     fun decodeFromUri(uriString: String): DeepLinkPayload? = runCatching {
-        val uri = URI(uriString.trim())
+        val trimmed = uriString.trim()
+        if (trimmed.isEmpty() || trimmed.length > MAX_TOKEN_CHARS + 256) return null
+        val uri = URI(trimmed)
         val fragmentToken = extractParam(uri.rawFragment, "d")
         val queryToken = extractParam(uri.rawQuery, "d")
         val token = fragmentToken ?: queryToken ?: return null
         decodeToken(token)
     }.getOrNull()
+
+    fun validatePayload(payload: DeepLinkPayload): DeepLinkPayload? {
+        return when (payload) {
+        is DeepLinkPayload.MissionOffer -> {
+            val cleanId = payload.id.trim().takeIf { it.isNotEmpty() && it.length <= MAX_ID_LEN } ?: return null
+            val cleanFrom = payload.from.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LEN } ?: return null
+            val cleanTitle = payload.title.trim().takeIf { it.isNotEmpty() && it.length <= MAX_TITLE_LEN } ?: return null
+            val lat = payload.lat
+            val lng = payload.lng
+            if ((lat == null) != (lng == null)) return null
+            if (lat != null && (!lat.isFinite() || lat !in -90.0..90.0)) return null
+            if (lng != null && (!lng.isFinite() || lng !in -180.0..180.0)) return null
+            val safeRadius = payload.rad.coerceIn(GameRules.MIN_GPS_RADIUS_METERS, 5_000)
+            payload.copy(
+                id = cleanId,
+                from = cleanFrom,
+                title = cleanTitle,
+                desc = payload.desc.trim().take(MAX_BODY_LEN),
+                loc = payload.loc?.trim()?.take(MAX_TITLE_LEN)?.takeIf { it.isNotEmpty() },
+                rad = safeRadius,
+                relId = payload.relId?.trim()?.take(MAX_ID_LEN)?.takeIf { it.isNotEmpty() }
+            )
+        }
+        is DeepLinkPayload.MissionAck -> {
+            val cleanId = payload.missionId.trim().takeIf { it.isNotEmpty() && it.length <= MAX_ID_LEN } ?: return null
+            val cleanTitle = payload.title.trim().takeIf { it.isNotEmpty() && it.length <= MAX_TITLE_LEN } ?: return null
+            val cleanBy = payload.by.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LEN } ?: return null
+            payload.copy(
+                missionId = cleanId,
+                title = cleanTitle,
+                by = cleanBy,
+                relId = payload.relId?.trim()?.take(MAX_ID_LEN)?.takeIf { it.isNotEmpty() }
+            )
+        }
+        is DeepLinkPayload.FlowerRequest -> {
+            val cleanId = payload.id.trim().takeIf { it.isNotEmpty() && it.length <= MAX_ID_LEN } ?: return null
+            val cleanFrom = payload.from.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LEN } ?: return null
+            if (payload.qty !in 1..GameRules.MAX_FLOWER_QUANTITY_PER_ORDER) return null
+            val safeKind = if (payload.kind == "pint") "pint" else "flower"
+            payload.copy(
+                id = cleanId,
+                from = cleanFrom,
+                kind = safeKind,
+                note = payload.note.trim().take(MAX_BODY_LEN),
+                relId = payload.relId?.trim()?.take(MAX_ID_LEN)?.takeIf { it.isNotEmpty() }
+            )
+        }
+        is DeepLinkPayload.FlowerGift -> {
+            val cleanOrder = payload.orderId.trim().takeIf { it.isNotEmpty() && it.length <= MAX_ID_LEN } ?: return null
+            val cleanFrom = payload.from.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LEN } ?: return null
+            if (payload.qty !in 1..GameRules.MAX_FLOWER_QUANTITY_PER_ORDER) return null
+            val safeKind = if (payload.kind == "pint") "pint" else "flower"
+            payload.copy(
+                orderId = cleanOrder,
+                from = cleanFrom,
+                kind = safeKind,
+                note = payload.note.trim().take(MAX_BODY_LEN),
+                relId = payload.relId?.trim()?.take(MAX_ID_LEN)?.takeIf { it.isNotEmpty() }
+            )
+        }
+        is DeepLinkPayload.PairInvite -> {
+            val cleanRel = payload.relId.trim().takeIf { it.isNotEmpty() && it.length <= MAX_ID_LEN } ?: return null
+            val cleanFrom = payload.from.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LEN } ?: return null
+            payload.copy(relId = cleanRel, from = cleanFrom)
+        }
+        is DeepLinkPayload.PairAccept -> {
+            val cleanRel = payload.relId.trim().takeIf { it.isNotEmpty() && it.length <= MAX_ID_LEN } ?: return null
+            val cleanFrom = payload.from.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LEN } ?: return null
+            payload.copy(relId = cleanRel, from = cleanFrom)
+        }
+        is DeepLinkPayload.JewelryGift -> {
+            val cleanOrder = payload.orderId.trim().takeIf { it.isNotEmpty() && it.length <= MAX_ID_LEN } ?: return null
+            val cleanFrom = payload.from.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LEN } ?: return null
+            runCatching { JewelryTier.valueOf(payload.tier) }.getOrNull() ?: return null
+            payload.copy(
+                orderId = cleanOrder,
+                from = cleanFrom,
+                note = payload.note.trim().take(MAX_BODY_LEN),
+                relId = payload.relId?.trim()?.take(MAX_ID_LEN)?.takeIf { it.isNotEmpty() }
+            )
+        }
+        is DeepLinkPayload.EndRelationshipRequest -> {
+            val cleanRel = payload.relId.trim().takeIf { it.isNotEmpty() && it.length <= MAX_ID_LEN } ?: return null
+            val cleanFrom = payload.from.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LEN } ?: return null
+            payload.copy(relId = cleanRel, from = cleanFrom)
+        }
+        is DeepLinkPayload.EndRelationshipConfirm -> {
+            val cleanRel = payload.relId.trim().takeIf { it.isNotEmpty() && it.length <= MAX_ID_LEN } ?: return null
+            val cleanFrom = payload.from.trim().takeIf { it.isNotEmpty() && it.length <= MAX_NAME_LEN } ?: return null
+            payload.copy(relId = cleanRel, from = cleanFrom)
+        }
+        }
+    }
 
     private fun extractParam(rawPart: String?, key: String): String? {
         if (rawPart.isNullOrBlank()) return null
