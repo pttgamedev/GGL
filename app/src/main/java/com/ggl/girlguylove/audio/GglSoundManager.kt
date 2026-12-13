@@ -11,6 +11,7 @@ import android.media.MediaPlayer
 import android.media.SoundPool
 import androidx.core.content.ContextCompat
 import com.ggl.girlguylove.R
+import com.ggl.girlguylove.domain.MissionPassedSoundVariant
 import com.ggl.girlguylove.domain.RadioStation
 
 /**
@@ -38,6 +39,7 @@ class GglSoundManager(private val context: Context) {
     private val pintClinkId: Int
 
     private var radioPlayer: MediaPlayer? = null
+    private var celebrationPlayer: MediaPlayer? = null
     private var activeStation: RadioStation = RadioStation.OFF
     private var desiredStation: RadioStation = RadioStation.VICE_SUNSET
     private var currentVolume: Float = 0.75f
@@ -178,6 +180,7 @@ class GglSoundManager(private val context: Context) {
         synchronized(playerLock) {
             isForeground = false
             resumeOnFocusGain = false
+            stopCelebrationPlayerLocked()
             runCatching {
                 if (radioPlayer?.isPlaying == true) {
                     radioPlayer?.pause()
@@ -258,11 +261,67 @@ class GglSoundManager(private val context: Context) {
         abandonAudioFocus()
     }
 
+    private fun stopCelebrationPlayerLocked() {
+        runCatching {
+            celebrationPlayer?.let { mp ->
+                if (mp.isPlaying) mp.stop()
+                mp.release()
+            }
+        }
+        celebrationPlayer = null
+        if (isForeground && isEnabled) {
+            runCatching { radioPlayer?.setVolume(currentVolume, currentVolume) }
+        }
+    }
+
     fun playTap() = playSfx(tapId, 0.5f)
 
     fun playMissionStart() = playSfx(missionStartId, 0.72f)
 
-    fun playMissionPassed() = playSfx(missionPassedId, 0.95f)
+    fun playMissionPassed(variant: MissionPassedSoundVariant = MissionPassedSoundVariant.VICE_FANFARE) {
+        if (!isEnabled) return
+        val resId = when (variant) {
+            MissionPassedSoundVariant.LYRIA_FIREWORKS -> R.raw.sfx_mission_passed_lyria
+            MissionPassedSoundVariant.VICE_FANFARE -> R.raw.sfx_mission_passed_fanfare
+        }
+        synchronized(playerLock) {
+            stopCelebrationPlayerLocked()
+            runCatching {
+                val player = MediaPlayer.create(appContext, resId)
+                if (player == null) {
+                    playSfx(missionPassedId, 0.95f)
+                    return
+                }
+                if (radioPlayer?.isPlaying == true) {
+                    radioPlayer?.setVolume(currentVolume * 0.25f, currentVolume * 0.25f)
+                }
+                player.setOnCompletionListener { mp ->
+                    synchronized(playerLock) {
+                        if (celebrationPlayer === mp) {
+                            stopCelebrationPlayerLocked()
+                        } else {
+                            runCatching { mp.release() }
+                        }
+                    }
+                }
+                player.setOnErrorListener { mp, _, _ ->
+                    synchronized(playerLock) {
+                        if (celebrationPlayer === mp) {
+                            stopCelebrationPlayerLocked()
+                        } else {
+                            runCatching { mp.release() }
+                        }
+                    }
+                    true
+                }
+                celebrationPlayer = player
+                player.start()
+            }.onFailure {
+                stopCelebrationPlayerLocked()
+                playSfx(missionPassedId, 0.95f)
+            }
+        }
+    }
 
     fun playBouquetReveal() = playSfx(bouquetRevealId, 0.9f)
 
@@ -277,6 +336,7 @@ class GglSoundManager(private val context: Context) {
 
     fun release() {
         synchronized(playerLock) {
+            stopCelebrationPlayerLocked()
             stopRadioPlayerLocked()
             if (noisyReceiverRegistered) {
                 runCatching { appContext.unregisterReceiver(becomingNoisyReceiver) }

@@ -323,8 +323,16 @@ class MissionCoordinator(
             }
         }
 
+        val effectiveMode = if (isSolo) {
+            updated.role
+        } else {
+            updated.relationships.firstOrNull { it.id == linkedRelId }?.mode
+                ?: updated.activeRelationship()?.mode
+                ?: updated.role
+        }
+
         gpsFeedback.value = null
-        soundManager.playMissionPassed()
+        soundManager.playMissionPassed(GameRules.missionPassedSoundFor(effectiveMode, isSolo))
         val rewardText = when {
             isSolo -> app.getString(R.string.mission_passed_currency_reward)
             loyaltyTriggered -> app.getString(R.string.mission_passed_loyalty_reward, earnedHeartReward)
@@ -334,7 +342,8 @@ class MissionCoordinator(
             missionTitle = mission.title,
             ackSmsText = ackSms,
             rewardText = rewardText,
-            isLoyaltyBonus = loyaltyTriggered
+            isLoyaltyBonus = loyaltyTriggered,
+            artwork = GameRules.missionPassedArtworkFor(effectiveMode, isSolo)
         )
 
         playGames.submitRoleScore(activityProvider(), updated.role, updated.scoreFor(updated.role))

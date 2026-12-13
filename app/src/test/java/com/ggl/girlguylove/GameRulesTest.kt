@@ -7,6 +7,8 @@ import com.ggl.girlguylove.domain.FamilyMemberRole
 import com.ggl.girlguylove.domain.GameRules
 import com.ggl.girlguylove.domain.GglAchievement
 import com.ggl.girlguylove.domain.JewelryTier
+import com.ggl.girlguylove.domain.MissionPassedArtwork
+import com.ggl.girlguylove.domain.MissionPassedSoundVariant
 import com.ggl.girlguylove.domain.PintTier
 import com.ggl.girlguylove.domain.PlayerProgress
 import com.ggl.girlguylove.domain.Relationship
@@ -396,5 +398,24 @@ class GameRulesTest {
         val updated = base.incrementRoleScore(UserRole.BROMANCE, 5)
         assertEquals(15, updated.bromanceLeaderboardScore)
         assertEquals(25, updated.guyLeaderboardScore)
+    }
+
+    @Test
+    fun `mission passed artwork and sound variants avoid couple art in family and bromance`() {
+        assertEquals(MissionPassedArtwork.VICE_BOULEVARD, GameRules.missionPassedArtworkFor(UserRole.GUY, isSolo = false))
+        assertEquals(MissionPassedArtwork.VICE_BOULEVARD, GameRules.missionPassedArtworkFor(UserRole.GIRL, isSolo = false))
+        assertEquals(MissionPassedArtwork.NEON_TROPHY, GameRules.missionPassedArtworkFor(UserRole.FAMILY, isSolo = false))
+        assertEquals(MissionPassedArtwork.NEON_TROPHY, GameRules.missionPassedArtworkFor(UserRole.BROMANCE, isSolo = false))
+        assertEquals(MissionPassedArtwork.COAST_CELEBRATION, GameRules.missionPassedArtworkFor(UserRole.GAY, isSolo = false))
+        assertEquals(MissionPassedArtwork.COAST_CELEBRATION, GameRules.missionPassedArtworkFor(UserRole.SINGLE, isSolo = false))
+        assertEquals(MissionPassedArtwork.NEON_TROPHY, GameRules.missionPassedArtworkFor(UserRole.GUY, isSolo = true))
+
+        assertEquals(MissionPassedSoundVariant.LYRIA_FIREWORKS, GameRules.missionPassedSoundFor(UserRole.GUY, isSolo = false))
+        assertEquals(MissionPassedSoundVariant.LYRIA_FIREWORKS, GameRules.missionPassedSoundFor(UserRole.GIRL, isSolo = false))
+        assertEquals(MissionPassedSoundVariant.LYRIA_FIREWORKS, GameRules.missionPassedSoundFor(UserRole.GAY, isSolo = false))
+        assertEquals(MissionPassedSoundVariant.VICE_FANFARE, GameRules.missionPassedSoundFor(UserRole.BROMANCE, isSolo = false))
+        assertEquals(MissionPassedSoundVariant.VICE_FANFARE, GameRules.missionPassedSoundFor(UserRole.FAMILY, isSolo = false))
+        assertEquals(MissionPassedSoundVariant.VICE_FANFARE, GameRules.missionPassedSoundFor(UserRole.SINGLE, isSolo = false))
+        assertEquals(MissionPassedSoundVariant.VICE_FANFARE, GameRules.missionPassedSoundFor(UserRole.GUY, isSolo = true))
     }
 }

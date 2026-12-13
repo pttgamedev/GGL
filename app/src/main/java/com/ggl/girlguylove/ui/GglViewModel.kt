@@ -19,6 +19,7 @@ import com.ggl.girlguylove.domain.FlowerDirection
 import com.ggl.girlguylove.domain.GameRules
 import com.ggl.girlguylove.domain.GiftKind
 import com.ggl.girlguylove.domain.JewelryTier
+import com.ggl.girlguylove.domain.MissionPassedArtwork
 import com.ggl.girlguylove.domain.MissionStatus
 import com.ggl.girlguylove.domain.MissionType
 import com.ggl.girlguylove.domain.PartnerMissionLibrary
@@ -60,7 +61,8 @@ data class MissionPassedModal(
     val missionTitle: String,
     val ackSmsText: String?,
     val rewardText: String,
-    val isLoyaltyBonus: Boolean = false
+    val isLoyaltyBonus: Boolean = false,
+    val artwork: MissionPassedArtwork = MissionPassedArtwork.NEON_TROPHY
 )
 
 data class BouquetRevealModal(
@@ -731,10 +733,13 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                     if (payload.missionId in current.redeemedCompletionIds) {
                         _toastMessages.emit(app.getString(R.string.msg_already_redeemed))
                     } else {
-                        soundManager.playMissionPassed()
-                        missionDao.updateStatus(payload.missionId, MissionStatus.CONFIRMED)
                         val relId = payload.relId ?: current.missionRelationshipMap[payload.missionId]
                             ?: current.activeRelationship()?.id
+                        val effectiveMode = current.relationships.firstOrNull { it.id == relId }?.mode ?: current.role
+                        soundManager.playMissionPassed(
+                            GameRules.missionPassedSoundFor(effectiveMode, isSolo = false)
+                        )
+                        missionDao.updateStatus(payload.missionId, MissionStatus.CONFIRMED)
 
                         var applied = false
                         val updated = prefsRepo.updateProgress { p ->

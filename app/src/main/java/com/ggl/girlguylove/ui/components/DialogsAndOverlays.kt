@@ -1,5 +1,9 @@
 package com.ggl.girlguylove.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,19 +14,32 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SelfImprovement
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -31,12 +48,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.ggl.girlguylove.R
 import com.ggl.girlguylove.domain.DeepLinkPayload
 import com.ggl.girlguylove.domain.FamilyMemberRole
 import com.ggl.girlguylove.domain.GameRules
 import com.ggl.girlguylove.domain.GiftKind
 import com.ggl.girlguylove.domain.JewelryTier
+import com.ggl.girlguylove.domain.MissionPassedArtwork
 import com.ggl.girlguylove.domain.PlayerProgress
 import com.ggl.girlguylove.domain.RelationshipKind
 import com.ggl.girlguylove.domain.ThemeChoice
@@ -47,6 +66,10 @@ import com.ggl.girlguylove.ui.JewelryRevealModal
 import com.ggl.girlguylove.ui.MissionPassedModal
 import com.ggl.girlguylove.ui.theme.GglPalettes
 import com.ggl.girlguylove.ui.theme.LocalGglPalette
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
 
 @Composable
 fun MissionPassedDialog(
@@ -55,59 +78,230 @@ fun MissionPassedDialog(
     onDismiss: () -> Unit
 ) {
     val palette = LocalGglPalette.current
-    Dialog(onDismissRequest = onDismiss) {
-        VicePopCard(
-            headerTitle = "⭐ " + stringResource(R.string.mission_passed_banner),
-            headerBadge = modal.rewardText,
-            headerBrush = palette.coinBannerBrush,
-            accentColor = palette.goldAccent,
-            cornerRadius = 22.dp
+    val scaleAnim = remember { Animatable(0.84f) }
+    LaunchedEffect(Unit) {
+        scaleAnim.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow
+            )
+        )
+    }
+
+    val artworkRes = when (modal.artwork) {
+        MissionPassedArtwork.VICE_BOULEVARD -> R.drawable.mission_passed_vice_boulevard
+        MissionPassedArtwork.NEON_TROPHY -> R.drawable.mission_passed_neon_trophy
+        MissionPassedArtwork.COAST_CELEBRATION -> R.drawable.mission_passed_coast_celebration
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color(0x990D061A))
+                .clickable(onClick = onDismiss),
+            contentAlignment = Alignment.Center
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            MissionPassedFireworksOverlay(
+                modifier = Modifier.fillMaxSize()
+            )
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 24.dp)
+                    .widthIn(max = 420.dp)
+                    .graphicsLayer(
+                        scaleX = scaleAnim.value,
+                        scaleY = scaleAnim.value
+                    )
+                    .clickable(enabled = false) {}
             ) {
-                Text(
-                    text = modal.missionTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.textPrimary,
-                    textAlign = TextAlign.Center
-                )
-                ViceStickerPill(
-                    text = modal.rewardText,
-                    borderColor = palette.primary
-                )
+                VicePopCard(
+                    headerTitle = "⭐ " + stringResource(R.string.mission_passed_banner),
+                    headerBadge = modal.rewardText,
+                    headerBrush = palette.coinBannerBrush,
+                    accentColor = palette.goldAccent,
+                    cornerRadius = 22.dp
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState()),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(artworkRes),
+                            contentDescription = modal.missionTitle,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(16f / 9f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .border(2.dp, palette.goldAccent, RoundedCornerShape(14.dp))
+                        )
 
-                if (modal.isLoyaltyBonus) {
-                    ViceStickerPill(
-                        text = "💎 " + stringResource(R.string.mission_passed_loyalty_bonus),
-                        borderColor = palette.goldAccent
-                    )
+                        Text(
+                            text = modal.missionTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = palette.textPrimary,
+                            textAlign = TextAlign.Center
+                        )
+                        ViceStickerPill(
+                            text = modal.rewardText,
+                            borderColor = palette.primary
+                        )
+
+                        if (modal.isLoyaltyBonus) {
+                            ViceStickerPill(
+                                text = "💎 " + stringResource(R.string.mission_passed_loyalty_bonus),
+                                borderColor = palette.goldAccent
+                            )
+                        }
+
+                        if (modal.ackSmsText != null) {
+                            Text(
+                                text = stringResource(R.string.mission_passed_ack_hint),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = palette.textMuted,
+                                textAlign = TextAlign.Center
+                            )
+                            VicePopButton(
+                                text = stringResource(R.string.btn_send_ack_sms),
+                                onClick = { onSendAckSms(modal.ackSmsText) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+
+                        VicePopOutlinedButton(
+                            text = stringResource(R.string.btn_close),
+                            onClick = onDismiss,
+                            borderColor = palette.textMuted,
+                            textColor = palette.textPrimary,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
+            }
+        }
+    }
+}
 
-                if (modal.ackSmsText != null) {
-                    Text(
-                        text = stringResource(R.string.mission_passed_ack_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.textMuted,
-                        textAlign = TextAlign.Center
-                    )
-                    VicePopButton(
-                        text = stringResource(R.string.btn_send_ack_sms),
-                        onClick = { onSendAckSms(modal.ackSmsText) },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+private data class FireworkParticle(
+    var xFrac: Float,
+    var yFrac: Float,
+    var vx: Float,
+    var vy: Float,
+    val color: Color,
+    var alpha: Float,
+    val radiusDp: Float,
+    val decayPerSec: Float
+)
 
-                VicePopOutlinedButton(
-                    text = stringResource(R.string.btn_close),
-                    onClick = onDismiss,
-                    borderColor = palette.textMuted,
-                    textColor = palette.textPrimary,
-                    modifier = Modifier.fillMaxWidth()
+@Composable
+private fun MissionPassedFireworksOverlay(modifier: Modifier = Modifier) {
+    var frameTick by remember { mutableLongStateOf(0L) }
+    val particles = remember { mutableListOf<FireworkParticle>() }
+
+    LaunchedEffect(Unit) {
+        val rng = Random(System.currentTimeMillis())
+        val palettes = listOf(
+            listOf(Color(0xFFFFD166), Color(0xFFFFF3B0), Color(0xFFFFB703)),
+            listOf(Color(0xFFFF3E9D), Color(0xFFFF85C1), Color(0xFFFFD166)),
+            listOf(Color(0xFF22D3EE), Color(0xFF99F6E4), Color(0xFFFF3E9D)),
+            listOf(Color(0xFFFF6B35), Color(0xFFFFD166), Color(0xFFFF3E9D))
+        )
+        val initialScheduleMs = listOf(
+            Triple(60L, 0.20f, 0.16f),
+            Triple(360L, 0.80f, 0.15f),
+            Triple(740L, 0.50f, 0.12f),
+            Triple(1220L, 0.28f, 0.24f),
+            Triple(1620L, 0.72f, 0.22f)
+        )
+
+        fun spawnBurst(cxFrac: Float, cyFrac: Float, paletteIdx: Int) {
+            val cols = palettes[paletteIdx % palettes.size]
+            val count = 36
+            for (i in 0 until count) {
+                val angle = (2.0 * PI * i) / count + (rng.nextDouble() - 0.5) * 0.18
+                val speed = 0.22f + rng.nextFloat() * 0.36f
+                particles.add(
+                    FireworkParticle(
+                        xFrac = cxFrac,
+                        yFrac = cyFrac,
+                        vx = cos(angle).toFloat() * speed,
+                        vy = sin(angle).toFloat() * speed * 0.72f - 0.06f,
+                        color = cols[i % cols.size],
+                        alpha = 1f,
+                        radiusDp = 2.0f + rng.nextFloat() * 2.6f,
+                        decayPerSec = 0.65f + rng.nextFloat() * 0.45f
+                    )
                 )
             }
+        }
+
+        val startNanos = withFrameNanos { it }
+        var lastNanos = startNanos
+        var nextScheduledIdx = 0
+        var nextAmbientMs = 2400L
+
+        while (true) {
+            val now = withFrameNanos { it }
+            val dtSec = ((now - lastNanos) / 1_000_000_000f).coerceIn(0f, 0.05f)
+            val elapsedMs = (now - startNanos) / 1_000_000L
+            lastNanos = now
+
+            while (nextScheduledIdx < initialScheduleMs.size && elapsedMs >= initialScheduleMs[nextScheduledIdx].first) {
+                val (_, xf, yf) = initialScheduleMs[nextScheduledIdx]
+                spawnBurst(xf, yf, nextScheduledIdx)
+                nextScheduledIdx++
+            }
+            if (elapsedMs >= nextAmbientMs) {
+                spawnBurst(
+                    cxFrac = 0.18f + rng.nextFloat() * 0.64f,
+                    cyFrac = 0.12f + rng.nextFloat() * 0.22f,
+                    paletteIdx = rng.nextInt(palettes.size)
+                )
+                nextAmbientMs = elapsedMs + 1150L + rng.nextLong(650L)
+            }
+
+            val it = particles.listIterator()
+            while (it.hasNext()) {
+                val p = it.next()
+                p.xFrac += p.vx * dtSec
+                p.yFrac += p.vy * dtSec
+                p.vy += 0.26f * dtSec
+                p.vx *= (1f - 1.1f * dtSec).coerceAtLeast(0.8f)
+                p.alpha -= p.decayPerSec * dtSec
+                if (p.alpha <= 0f) {
+                    it.remove()
+                }
+            }
+            frameTick = now
+        }
+    }
+
+    Canvas(modifier = modifier) {
+        // Read frameTick so Canvas redraws each animation frame
+        if (frameTick == Long.MIN_VALUE) return@Canvas
+        particles.forEach { p ->
+            val center = Offset(x = size.width * p.xFrac, y = size.height * p.yFrac)
+            val rPx = p.radiusDp.dp.toPx()
+            drawCircle(
+                color = p.color.copy(alpha = (p.alpha * 0.28f).coerceIn(0f, 1f)),
+                radius = rPx * 2.4f,
+                center = center
+            )
+            drawCircle(
+                color = p.color.copy(alpha = p.alpha.coerceIn(0f, 1f)),
+                radius = rPx,
+                center = center
+            )
         }
     }
 }

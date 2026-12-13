@@ -8,6 +8,17 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+enum class MissionPassedArtwork {
+    VICE_BOULEVARD,
+    NEON_TROPHY,
+    COAST_CELEBRATION
+}
+
+enum class MissionPassedSoundVariant {
+    LYRIA_FIREWORKS,
+    VICE_FANFARE
+}
+
 object GameRules {
     const val MISSION_HEART_REWARD = 1
     const val SOLO_CURRENCY_REWARD = 1
@@ -383,5 +394,33 @@ object GameRules {
             totalStreaksRestored = maxOf(local.totalStreaksRestored, remote.totalStreaksRestored),
             maxLoyalStreakDays = maxOf(local.maxLoyalStreakDays, remote.maxLoyalStreakDays)
         )
+    }
+
+    /**
+     * Selects a celebration artwork matching the relationship/game mode:
+     * - Guy/Girl partner missions get the couple Vice Boulevard art.
+     * - Family, Bromance, and all Solo self-improvement missions get the universal Neon Trophy crest.
+     * - Gay and Single partner/non-couple missions get the Coastal Twilight Celebration art.
+     */
+    fun missionPassedArtworkFor(role: UserRole, isSolo: Boolean): MissionPassedArtwork {
+        if (isSolo) return MissionPassedArtwork.NEON_TROPHY
+        return when (role) {
+            UserRole.GUY, UserRole.GIRL -> MissionPassedArtwork.VICE_BOULEVARD
+            UserRole.FAMILY, UserRole.BROMANCE -> MissionPassedArtwork.NEON_TROPHY
+            UserRole.GAY, UserRole.SINGLE -> MissionPassedArtwork.COAST_CELEBRATION
+        }
+    }
+
+    /**
+     * Assigns both celebration sound effects across modes so the player can compare them:
+     * - Girl, Guy, and Gay partner missions play Lyria 3.5 + Fireworks (Option A).
+     * - Bromance, Family, Single, and all Solo missions play Vice Fanfare + Fireworks (Option B).
+     */
+    fun missionPassedSoundFor(role: UserRole, isSolo: Boolean): MissionPassedSoundVariant {
+        if (isSolo) return MissionPassedSoundVariant.VICE_FANFARE
+        return when (role) {
+            UserRole.GUY, UserRole.GIRL, UserRole.GAY -> MissionPassedSoundVariant.LYRIA_FIREWORKS
+            UserRole.BROMANCE, UserRole.FAMILY, UserRole.SINGLE -> MissionPassedSoundVariant.VICE_FANFARE
+        }
     }
 }
