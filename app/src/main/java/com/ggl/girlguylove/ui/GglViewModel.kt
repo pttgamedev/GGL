@@ -923,6 +923,102 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setRelationshipHidden(relId: String, hidden: Boolean) {
+        viewModelScope.launch {
+            soundManager.playTap()
+            prefsRepo.updateProgress { p ->
+                val target = p.relationships.firstOrNull { it.id == relId } ?: return@updateProgress p
+                var next = p.withUpdatedRelationship(target.copy(hidden = hidden))
+                if (hidden) {
+                    val fallbackVisible = next.relationshipsForMode(target.mode)
+                        .firstOrNull { !it.hidden && it.id != relId }
+                    val updatedMap = if (fallbackVisible != null) {
+                        if (target.mode == UserRole.GIRL || target.mode == UserRole.GUY) {
+                            next.activeRelationshipIdByMode +
+                                (UserRole.GIRL to fallbackVisible.id) +
+                                (UserRole.GUY to fallbackVisible.id)
+                        } else {
+                            next.activeRelationshipIdByMode + (target.mode to fallbackVisible.id)
+                        }
+                    } else {
+                        next.activeRelationshipIdByMode.filterValues { it != relId }
+                    }
+                    next = next.copy(activeRelationshipIdByMode = updatedMap)
+                } else {
+                    next = next.setActiveRelationship(relId, target.mode)
+                }
+                next
+            }
+            _toastMessages.emit(
+                app.getString(if (hidden) R.string.msg_rel_hidden else R.string.msg_rel_unhidden)
+            )
+        }
+    }
+
+    fun requestRelationshipDeletion(relId: String) {
+        viewModelScope.launch {
+            val current = prefsRepo.getSnapshot()
+            val rel = current.relationships.firstOrNull { it.id == relId } ?: return@launch
+            val now = System.currentTimeMillis()
+            val requestedAt = if (rel.deletionRequestedAtMillis > 0L) rel.deletionRequestedAtMillis else now
+            prefsRepo.updateProgress { p ->
+                val target = p.relationships.firstOrNull { it.id == relId } ?: return@updateProgress p
+                p.withUpdatedRelationship(target.copy(deletionRequestedAtMillis = requestedAt))
+            }
+            val payload = DeepLinkPayload.EndRelationshipRequest(
+                relId = rel.id,
+                from = current.displayName
+            )
+            val url = DeepLinkCodec.encodeToUrl(payload)
+            shareText(app.getString(R.string.sms_end_rel_request_body, url))
+            _toastMessages.emit(app.getString(R.string.msg_rel_delete_requested))
+        }
+    }
+
+    fun cancelRelationshipDeletion(relId: String) {
+        viewModelScope.launch {
+            soundManager.playTap()
+            prefsRepo.updateProgress { p ->
+                val target = p.relationships.firstOrNull { it.id == relId } ?: return@updateProgress p
+                p.withUpdatedRelationship(
+                    target.copy(
+                        deletionRequestedAtMillis = 0L,
+                        deletionConfirmedByPartner = false
+                    )
+                )
+            }
+            _toastMessages.emit(app.getString(R.string.msg_rel_delete_cancelled))
+        }
+    }
+
+    fun finalizeRelationshipDeletion(relId: String) {
+        viewModelScope.launch {
+            val current = prefsRepo.getSnapshot()
+            val rel = current.relationships.firstOrNull { it.id == relId } ?: return@launch
+            val now = System.currentTimeMillis()
+            if (!GameRules.canFinalizeRelationshipDeletion(rel, now)) {
+                _toastMessages.emit(app.getString(R.string.msg_rel_delete_not_ready))
+                return@launch
+            }
+            rel.avatarPath?.takeIf { it.isNotBlank() }?.let { path ->
+                runCatching { File(path).delete() }
+            }
+            val updated = prefsRepo.updateProgress { p ->
+                val remaining = p.relationships.filterNot { it.id == relId }
+                val cleanedActiveMap = p.activeRelationshipIdByMode.filterValues { it != relId }
+                val cleanedMissionMap = p.missionRelationshipMap.filterValues { it != relId }
+                p.copy(
+                    relationships = remaining,
+                    activeRelationshipIdByMode = cleanedActiveMap,
+                    missionRelationshipMap = cleanedMissionMap
+                )
+            }
+            soundManager.playTap()
+            _toastMessages.emit(app.getString(R.string.msg_rel_deleted))
+            evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
+        }
+    }
+
     fun restoreStreakWithEuro(relId: String) {
         pendingStreakRestoreRelId = relId
         billing.launchStreakRestorePurchase(currentActivityProvider())
@@ -1537,6 +1633,47 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
                         )
                         evaluateAndRecordAchievements(current.unlockedAchievementIds, updated)
                     }
+                }
+                is DeepLinkPayload.EndRelationshipRequest -> {
+                    prefsRepo.updateProgress { p ->
+                        val targetRel = p.relationships.firstOrNull { it.id == payload.relId } ?: return@updateProgress p
+                        val requestedAt = if (targetRel.deletionRequestedAtMillis > 0L) {
+                            targetRel.deletionRequestedAtMillis
+                        } else {
+                            now
+                        }
+                        p.withUpdatedRelationship(
+                            targetRel.copy(
+                                deletionRequestedAtMillis = requestedAt,
+                                deletionConfirmedByPartner = true
+                            )
+                        )
+                    }
+                    val confirmUrl = DeepLinkCodec.encodeToUrl(
+                        DeepLinkPayload.EndRelationshipConfirm(
+                            relId = payload.relId,
+                            from = current.displayName
+                        )
+                    )
+                    shareText(app.getString(R.string.sms_end_rel_confirm_body, payload.from, confirmUrl))
+                    _toastMessages.emit(app.getString(R.string.msg_rel_delete_confirmed_sent))
+                }
+                is DeepLinkPayload.EndRelationshipConfirm -> {
+                    prefsRepo.updateProgress { p ->
+                        val targetRel = p.relationships.firstOrNull { it.id == payload.relId } ?: return@updateProgress p
+                        val requestedAt = if (targetRel.deletionRequestedAtMillis > 0L) {
+                            targetRel.deletionRequestedAtMillis
+                        } else {
+                            now
+                        }
+                        p.withUpdatedRelationship(
+                            targetRel.copy(
+                                deletionRequestedAtMillis = requestedAt,
+                                deletionConfirmedByPartner = true
+                            )
+                        )
+                    }
+                    _toastMessages.emit(app.getString(R.string.msg_rel_delete_partner_confirmed))
                 }
             }
             incomingPayload.value = null

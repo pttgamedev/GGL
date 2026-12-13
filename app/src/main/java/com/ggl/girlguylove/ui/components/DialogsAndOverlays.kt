@@ -309,6 +309,8 @@ fun IncomingDeepLinkDialog(
         is DeepLinkPayload.PairInvite -> stringResource(R.string.incoming_pair_invite_title)
         is DeepLinkPayload.PairAccept -> stringResource(R.string.incoming_pair_accept_title)
         is DeepLinkPayload.JewelryGift -> stringResource(R.string.incoming_jewelry_gift_title)
+        is DeepLinkPayload.EndRelationshipRequest -> stringResource(R.string.incoming_end_rel_request_title)
+        is DeepLinkPayload.EndRelationshipConfirm -> stringResource(R.string.incoming_end_rel_confirm_title)
     }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -448,6 +450,22 @@ fun IncomingDeepLinkDialog(
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
+                }
+
+                is DeepLinkPayload.EndRelationshipRequest -> {
+                    Text(
+                        text = stringResource(R.string.incoming_end_rel_request_body, payload.from),
+                        color = palette.textPrimary,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                }
+
+                is DeepLinkPayload.EndRelationshipConfirm -> {
+                    Text(
+                        text = stringResource(R.string.incoming_end_rel_confirm_body, payload.from),
+                        color = palette.textPrimary,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
                 }
             }
 

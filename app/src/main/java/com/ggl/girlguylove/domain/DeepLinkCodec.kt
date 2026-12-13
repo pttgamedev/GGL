@@ -87,6 +87,20 @@ sealed class DeepLinkPayload {
         val tier: String,
         val note: String = ""
     ) : DeepLinkPayload()
+
+    @Serializable
+    @SerialName("er")
+    data class EndRelationshipRequest(
+        val relId: String,
+        val from: String
+    ) : DeepLinkPayload()
+
+    @Serializable
+    @SerialName("ec")
+    data class EndRelationshipConfirm(
+        val relId: String,
+        val from: String
+    ) : DeepLinkPayload()
 }
 
 /**

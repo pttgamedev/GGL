@@ -362,6 +362,18 @@ private fun GglRootApp(
                                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                                 )
                             },
+                            onSetRelationshipHidden = { relId, hidden ->
+                                viewModel.setRelationshipHidden(relId, hidden)
+                            },
+                            onRequestDeleteRelationship = { relId ->
+                                viewModel.requestRelationshipDeletion(relId)
+                            },
+                            onCancelDeleteRelationship = { relId ->
+                                viewModel.cancelRelationshipDeletion(relId)
+                            },
+                            onFinalizeDeleteRelationship = { relId ->
+                                viewModel.finalizeRelationshipDeletion(relId)
+                            },
                             onRestoreStreakCoins = { viewModel.restoreStreakWithCurrency(it) },
                             onBuyJewelry = { tier, note -> viewModel.buyJewelry(tier, note) },
                             onBuyGiftWithCoins = { qty, note, kind, isSelf ->

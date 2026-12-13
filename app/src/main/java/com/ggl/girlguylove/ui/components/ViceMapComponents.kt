@@ -1,6 +1,8 @@
 package com.ggl.girlguylove.ui.components
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.location.Geocoder
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -36,6 +38,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -69,6 +73,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import org.json.JSONObject
 import org.maplibre.android.annotations.MarkerOptions
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -90,53 +95,187 @@ data class PlaceSearchResult(
     val lng: Double
 )
 
-@Suppress("DEPRECATION")
-suspend fun searchPlaces(context: Context, query: String): List<PlaceSearchResult> = withContext(Dispatchers.IO) {
-    val clean = query.trim()
-    if (clean.length < 2) return@withContext emptyList()
+data class LocalAreaContext(
+    val city: String? = null,
+    val country: String? = null,
+    val countryCode: String? = null
+) {
+    fun displayLabel(): String = listOfNotNull(
+        city?.takeIf { it.isNotBlank() },
+        country?.takeIf { it.isNotBlank() }
+    ).joinToString(", ")
+}
 
-    // 1. OpenStreetMap Nominatim free search
-    val nominatimResults = runCatching {
-        val encoded = URLEncoder.encode(clean, "UTF-8")
-        val url = URL("https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1&q=$encoded")
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            setRequestProperty("User-Agent", "GoGetLove-Android/1.0 (pttgamedev@gmail.com)")
-            connectTimeout = 5000
-            readTimeout = 5000
+@Suppress("DEPRECATION")
+suspend fun resolveLocalArea(
+    context: Context,
+    lat: Double,
+    lng: Double
+): LocalAreaContext = withContext(Dispatchers.IO) {
+    var city: String? = null
+    var country: String? = null
+    var countryCode: String? = null
+
+    runCatching {
+        val geocoder = Geocoder(context, Locale.getDefault())
+        val addr = geocoder.getFromLocation(lat, lng, 1)?.firstOrNull()
+        if (addr != null) {
+            city = addr.locality ?: addr.subAdminArea ?: addr.adminArea
+            country = addr.countryName
+            countryCode = addr.countryCode?.lowercase(Locale.ROOT)?.takeIf { it.length == 2 }
         }
-        conn.inputStream.bufferedReader().use { reader ->
-            val arr = JSONArray(reader.readText())
-            buildList {
-                for (i in 0 until arr.length()) {
-                    val item = arr.getJSONObject(i)
-                    val display = item.optString("display_name")
-                    val lat = item.optString("lat").toDoubleOrNull()
-                    val lng = item.optString("lon").toDoubleOrNull()
-                    if (display.isNotBlank() && lat != null && lng != null) {
-                        val short = display.split(",").take(2).joinToString(", ").trim()
-                        add(PlaceSearchResult(display, short.ifBlank { display }, lat, lng))
+    }
+
+    if (city.isNullOrBlank() || countryCode.isNullOrBlank()) {
+        runCatching {
+            val latStr = String.format(Locale.US, "%.6f", lat)
+            val lngStr = String.format(Locale.US, "%.6f", lng)
+            val langTag = Locale.getDefault().language.ifBlank { "fi" }
+            val url = URL("https://nominatim.openstreetmap.org/reverse?format=json&lat=$latStr&lon=$lngStr&zoom=10&addressdetails=1&accept-language=$langTag")
+            val conn = (url.openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                setRequestProperty("User-Agent", "GoGetLove-Android/1.0 (pttgamedev@gmail.com)")
+                connectTimeout = 4000
+                readTimeout = 4000
+            }
+            conn.inputStream.bufferedReader().use { reader ->
+                val obj = JSONObject(reader.readText())
+                val address = obj.optJSONObject("address")
+                if (address != null) {
+                    if (city.isNullOrBlank()) {
+                        city = listOf("city", "town", "municipality", "village", "county")
+                            .firstNotNullOfOrNull { key -> address.optString(key).takeIf { it.isNotBlank() } }
+                    }
+                    if (country.isNullOrBlank()) {
+                        country = address.optString("country").takeIf { it.isNotBlank() }
+                    }
+                    if (countryCode.isNullOrBlank()) {
+                        countryCode = address.optString("country_code").lowercase(Locale.ROOT).takeIf { it.length == 2 }
                     }
                 }
             }
         }
-    }.getOrDefault(emptyList())
+    }
 
-    if (nominatimResults.isNotEmpty()) return@withContext nominatimResults
+    if (countryCode.isNullOrBlank()) {
+        countryCode = Locale.getDefault().country.lowercase(Locale.ROOT).takeIf { it.length == 2 }
+    }
 
-    // 2. Fallback to Android platform Geocoder
-    runCatching {
-        val geocoder = Geocoder(context, Locale.getDefault())
-        val addresses = geocoder.getFromLocationName(clean, 5).orEmpty()
-        addresses.mapNotNull { addr ->
-            val line = (0..addr.maxAddressLineIndex)
-                .mapNotNull { idx -> addr.getAddressLine(idx) }
-                .joinToString(", ")
-                .ifBlank { addr.featureName ?: clean }
-            val short = addr.featureName ?: line.substringBefore(",")
-            PlaceSearchResult(line, short, addr.latitude, addr.longitude)
+    LocalAreaContext(city = city, country = country, countryCode = countryCode)
+}
+
+private fun queryNominatim(
+    query: String,
+    countryCode: String?,
+    viewbox: String,
+    bounded: Boolean
+): List<PlaceSearchResult> = runCatching {
+    val encoded = URLEncoder.encode(query, "UTF-8")
+    val langTag = Locale.getDefault().language.ifBlank { "fi" }
+    val countryParam = countryCode?.takeIf { it.length == 2 }?.let { "&countrycodes=$it" }.orEmpty()
+    val boundedParam = if (bounded) "&bounded=1" else ""
+    val url = URL(
+        "https://nominatim.openstreetmap.org/search?format=json&limit=5&addressdetails=1" +
+            "&accept-language=$langTag&viewbox=$viewbox$boundedParam$countryParam&q=$encoded"
+    )
+    val conn = (url.openConnection() as HttpURLConnection).apply {
+        requestMethod = "GET"
+        setRequestProperty("User-Agent", "GoGetLove-Android/1.0 (pttgamedev@gmail.com)")
+        connectTimeout = 5000
+        readTimeout = 5000
+    }
+    conn.inputStream.bufferedReader().use { reader ->
+        val arr = JSONArray(reader.readText())
+        buildList {
+            for (i in 0 until arr.length()) {
+                val item = arr.getJSONObject(i)
+                val display = item.optString("display_name")
+                val lat = item.optString("lat").toDoubleOrNull()
+                val lng = item.optString("lon").toDoubleOrNull()
+                if (display.isNotBlank() && lat != null && lng != null) {
+                    val short = display.split(",").take(2).joinToString(", ").trim()
+                    add(PlaceSearchResult(display, short.ifBlank { display }, lat, lng))
+                }
+            }
         }
-    }.getOrDefault(emptyList())
+    }
+}.getOrDefault(emptyList())
+
+@Suppress("DEPRECATION")
+suspend fun searchPlaces(
+    context: Context,
+    query: String,
+    biasLat: Double = 60.1699,
+    biasLng: Double = 24.9384,
+    area: LocalAreaContext? = null
+): List<PlaceSearchResult> = withContext(Dispatchers.IO) {
+    val clean = query.trim()
+    if (clean.length < 2) return@withContext emptyList()
+
+    val effectiveArea = area ?: resolveLocalArea(context, biasLat, biasLng)
+    val minLon = String.format(Locale.US, "%.5f", biasLng - 0.25)
+    val maxLat = String.format(Locale.US, "%.5f", biasLat + 0.25)
+    val maxLon = String.format(Locale.US, "%.5f", biasLng + 0.25)
+    val minLat = String.format(Locale.US, "%.5f", biasLat - 0.25)
+    val viewbox = "$minLon,$maxLat,$maxLon,$minLat"
+
+    val areaSuffix = listOfNotNull(
+        effectiveArea.city?.takeIf { it.isNotBlank() },
+        effectiveArea.country?.takeIf { it.isNotBlank() }
+    ).joinToString(", ")
+
+    val enrichedQuery = if (!clean.contains(",") && areaSuffix.isNotBlank()) {
+        "$clean, $areaSuffix"
+    } else {
+        clean
+    }
+
+    // Pass 1: Local city + country enriched query biased to viewbox & countrycodes
+    var results = if (enrichedQuery != clean) {
+        queryNominatim(
+            query = enrichedQuery,
+            countryCode = effectiveArea.countryCode,
+            viewbox = viewbox,
+            bounded = false
+        )
+    } else {
+        emptyList()
+    }
+
+    // Pass 2: Raw query still constrained to local countrycodes & viewbox
+    if (results.isEmpty()) {
+        results = queryNominatim(
+            query = clean,
+            countryCode = effectiveArea.countryCode,
+            viewbox = viewbox,
+            bounded = false
+        )
+    }
+
+    // Pass 3: Android bounded Geocoder fallback around current area
+    if (results.isEmpty()) {
+        results = runCatching {
+            val geocoder = Geocoder(context, Locale.getDefault())
+            val addresses = geocoder.getFromLocationName(
+                enrichedQuery,
+                5,
+                (biasLat - 0.5).coerceAtLeast(-90.0),
+                (biasLng - 0.5).coerceAtLeast(-180.0),
+                (biasLat + 0.5).coerceAtMost(90.0),
+                (biasLng + 0.5).coerceAtMost(180.0)
+            ).orEmpty()
+            addresses.mapNotNull { addr ->
+                val line = (0..addr.maxAddressLineIndex)
+                    .mapNotNull { idx -> addr.getAddressLine(idx) }
+                    .joinToString(", ")
+                    .ifBlank { addr.featureName ?: clean }
+                val short = addr.featureName ?: line.substringBefore(",")
+                PlaceSearchResult(line, short, addr.latitude, addr.longitude)
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    results.sortedBy { GameRules.distanceMeters(biasLat, biasLng, it.lat, it.lng) }
 }
 
 @Suppress("DEPRECATION")
@@ -283,13 +422,45 @@ fun ViceFullScreenMapPickerDialog(
     var searchResults by remember { mutableStateOf<List<PlaceSearchResult>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var mapRef by remember { mutableStateOf<MapLibreMap?>(null) }
+    var localArea by remember { mutableStateOf<LocalAreaContext?>(null) }
+
+    LaunchedEffect(Unit) {
+        val hasFine = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val hasCoarse = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        if (hasFine || hasCoarse) {
+            onRequestMyLocation { curLat, curLng ->
+                lat = curLat
+                lng = curLng
+                mapRef?.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(LatLng(curLat, curLng), 15.0),
+                    350
+                )
+            }
+        }
+    }
+
+    LaunchedEffect(lat, lng) {
+        localArea = resolveLocalArea(context, lat, lng)
+    }
 
     fun runSearch() {
         val q = searchQuery.trim()
         if (q.length < 2) return
         searching = true
         scope.launch {
-            searchResults = searchPlaces(context, q)
+            searchResults = searchPlaces(
+                context = context,
+                query = q,
+                biasLat = lat,
+                biasLng = lng,
+                area = localArea
+            )
             searching = false
         }
     }
@@ -328,6 +499,18 @@ fun ViceFullScreenMapPickerDialog(
                             }
                         },
                         modifier = Modifier.weight(1f)
+                    )
+                }
+
+                val areaText = localArea?.displayLabel().orEmpty()
+                if (areaText.isNotBlank()) {
+                    Text(
+                        text = stringResource(R.string.map_search_area_chip, areaText),
+                        color = palette.textMuted,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 

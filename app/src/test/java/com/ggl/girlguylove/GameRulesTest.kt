@@ -309,4 +309,43 @@ class GameRulesTest {
         assertTrue(achById.getValue(GglAchievement.LOYAL_HEART).unlocked)
         assertTrue(achById.getValue(GglAchievement.STREAK_30).unlocked)
     }
+
+    @Test
+    fun `relationship deletion requires both partner confirmation and 48h cooling-off period`() {
+        val baseTime = 1_765_500_000_000L
+        val requested = Relationship(
+            id = "rel_del_1",
+            partnerName = "Noora",
+            mode = UserRole.GUY,
+            deletionRequestedAtMillis = baseTime,
+            deletionConfirmedByPartner = false
+        )
+        assertFalse(GameRules.canFinalizeRelationshipDeletion(requested, baseTime + 1_000L))
+        assertFalse(
+            GameRules.canFinalizeRelationshipDeletion(
+                requested,
+                baseTime + GameRules.DELETE_COOLING_OFF_MILLIS
+            )
+        )
+
+        val partnerConfirmedEarly = requested.copy(deletionConfirmedByPartner = true)
+        assertFalse(
+            GameRules.canFinalizeRelationshipDeletion(
+                partnerConfirmedEarly,
+                baseTime + GameRules.DELETE_COOLING_OFF_MILLIS - 1L
+            )
+        )
+        assertTrue(
+            GameRules.deletionCooldownRemainingMillis(
+                partnerConfirmedEarly,
+                baseTime + GameRules.DELETE_COOLING_OFF_MILLIS - 60_000L
+            ) > 0L
+        )
+        assertTrue(
+            GameRules.canFinalizeRelationshipDeletion(
+                partnerConfirmedEarly,
+                baseTime + GameRules.DELETE_COOLING_OFF_MILLIS
+            )
+        )
+    }
 }

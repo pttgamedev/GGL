@@ -29,15 +29,20 @@ import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Diamond
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.LocalFlorist
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.SportsBar
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -108,6 +113,10 @@ fun FlowersScreen(
     onCreateRelationship: (partnerName: String, kind: RelationshipKind, myFamilyRole: FamilyMemberRole, targetMode: UserRole) -> Unit,
     onSelectRelationship: (relId: String) -> Unit,
     onPickRelationshipAvatar: (relId: String) -> Unit,
+    onSetRelationshipHidden: (relId: String, hidden: Boolean) -> Unit,
+    onRequestDeleteRelationship: (relId: String) -> Unit,
+    onCancelDeleteRelationship: (relId: String) -> Unit,
+    onFinalizeDeleteRelationship: (relId: String) -> Unit,
     onRestoreStreakCoins: (relId: String) -> Unit,
     onBuyJewelry: (tier: JewelryTier, note: String) -> Unit,
     onBuyGiftWithCoins: (quantity: Int, note: String, giftKind: GiftKind, isSelfGift: Boolean) -> Unit,
@@ -137,7 +146,10 @@ fun FlowersScreen(
     val giftKind = if (isBromance) GiftKind.PINT else GiftKind.FLOWER
 
     val modeRelationships = progress.relationships
-    val activeRel = progress.activeRelationship() ?: modeRelationships.firstOrNull()
+    val visibleRelationships = modeRelationships.filterNot { it.hidden }
+    val hiddenRelationships = modeRelationships.filter { it.hidden }
+    val activeRel = visibleRelationships.firstOrNull { it.id == progress.activeRelationship()?.id }
+        ?: visibleRelationships.firstOrNull()
     val loyaltyBonusActive = GameRules.hasLoyaltyBonus(progress)
     val isFamilyChild = isFamily && activeRel?.myFamilyRole == FamilyMemberRole.CHILD
     val canGivePartnerMissions = progress.role == UserRole.GIRL ||
@@ -172,6 +184,8 @@ fun FlowersScreen(
     var quantity by remember { mutableIntStateOf(uiState.prefillFlowerQty ?: if (isBromance) 2 else 3) }
     var note by remember { mutableStateOf("") }
     var showCreateRelDialog by remember { mutableStateOf(false) }
+    var actionDialogRel by remember { mutableStateOf<Relationship?>(null) }
+    var showHiddenDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(autoOpenCreateDialog) {
         if (autoOpenCreateDialog) {
@@ -228,7 +242,7 @@ fun FlowersScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (modeRelationships.isNotEmpty()) {
+                            if (visibleRelationships.isNotEmpty()) {
                                 Row(
                                     modifier = Modifier
                                         .clip(CircleShape)
@@ -265,7 +279,7 @@ fun FlowersScreen(
 
             // Relationship Hero Showcase & Carousel
             if (!isSingle) {
-                if (modeRelationships.isEmpty()) {
+                if (visibleRelationships.isEmpty()) {
                     item {
                         VicePopCard(
                             headerTitle = stringResource(R.string.rel_create_title),
@@ -290,13 +304,50 @@ fun FlowersScreen(
                 } else {
                     item {
                         RelationshipHeroCarousel(
-                            relationships = modeRelationships,
+                            relationships = visibleRelationships,
                             activeRelationshipId = activeRel?.id,
                             loyaltyBonusActive = loyaltyBonusActive,
                             onSelectRelationship = onSelectRelationship,
                             onPickAvatar = onPickRelationshipAvatar,
-                            onRestoreCoins = onRestoreStreakCoins
+                            onOpenActions = { rel -> actionDialogRel = rel },
+                            onRestoreCoins = onRestoreStreakCoins,
+                            onRequestDelete = onRequestDeleteRelationship,
+                            onCancelDelete = onCancelDeleteRelationship,
+                            onFinalizeDelete = onFinalizeDeleteRelationship
                         )
+                    }
+                }
+
+                if (hiddenRelationships.isNotEmpty()) {
+                    item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(palette.surfaceElevated)
+                                    .border(1.5.dp, palette.secondary.copy(alpha = 0.7f), CircleShape)
+                                    .clickable { showHiddenDialog = true }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Visibility,
+                                    contentDescription = null,
+                                    tint = palette.secondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.btn_hidden_relationships, hiddenRelationships.size),
+                                    color = palette.textPrimary,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -747,6 +798,32 @@ fun FlowersScreen(
             onDismiss = { showCreateRelDialog = false }
         )
     }
+
+    actionDialogRel?.let { targetRel ->
+        RelationshipActionsDialog(
+            rel = targetRel,
+            onHide = {
+                actionDialogRel = null
+                onSetRelationshipHidden(targetRel.id, true)
+            },
+            onRequestDelete = {
+                actionDialogRel = null
+                onRequestDeleteRelationship(targetRel.id)
+            },
+            onDismiss = { actionDialogRel = null }
+        )
+    }
+
+    if (showHiddenDialog && hiddenRelationships.isNotEmpty()) {
+        HiddenRelationshipsDialog(
+            hiddenRelationships = hiddenRelationships,
+            onUnhide = { relId -> onSetRelationshipHidden(relId, false) },
+            onRequestDelete = onRequestDeleteRelationship,
+            onCancelDelete = onCancelDeleteRelationship,
+            onFinalizeDelete = onFinalizeDeleteRelationship,
+            onDismiss = { showHiddenDialog = false }
+        )
+    }
 }
 
 private fun relationshipIcon(kind: RelationshipKind): String = when (kind) {
@@ -772,7 +849,11 @@ private fun RelationshipHeroCarousel(
     loyaltyBonusActive: Boolean,
     onSelectRelationship: (String) -> Unit,
     onPickAvatar: (String) -> Unit,
-    onRestoreCoins: (String) -> Unit
+    onOpenActions: (Relationship) -> Unit,
+    onRestoreCoins: (String) -> Unit,
+    onRequestDelete: (String) -> Unit,
+    onCancelDelete: (String) -> Unit,
+    onFinalizeDelete: (String) -> Unit
 ) {
     val palette = LocalGglPalette.current
     val scope = rememberCoroutineScope()
@@ -811,7 +892,11 @@ private fun RelationshipHeroCarousel(
                 rel = rel,
                 loyaltyBonusActive = loyaltyBonusActive && (rel.mode == UserRole.GIRL || rel.mode == UserRole.GUY),
                 onPickAvatar = { onPickAvatar(rel.id) },
-                onRestoreCoins = { onRestoreCoins(rel.id) }
+                onOpenActions = { onOpenActions(rel) },
+                onRestoreCoins = { onRestoreCoins(rel.id) },
+                onRequestDelete = { onRequestDelete(rel.id) },
+                onCancelDelete = { onCancelDelete(rel.id) },
+                onFinalizeDelete = { onFinalizeDelete(rel.id) }
             )
         }
 
@@ -882,7 +967,11 @@ private fun RelationshipHeroCard(
     rel: Relationship,
     loyaltyBonusActive: Boolean,
     onPickAvatar: () -> Unit,
-    onRestoreCoins: () -> Unit
+    onOpenActions: () -> Unit,
+    onRestoreCoins: () -> Unit,
+    onRequestDelete: () -> Unit,
+    onCancelDelete: () -> Unit,
+    onFinalizeDelete: () -> Unit
 ) {
     val palette = LocalGglPalette.current
     val now = System.currentTimeMillis()
@@ -985,23 +1074,45 @@ private fun RelationshipHeroCard(
                 )
             }
 
-            Box(
+            Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(10.dp)
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(palette.inkOutline.copy(alpha = 0.82f))
-                    .border(1.5.dp, palette.goldAccent, CircleShape)
-                    .clickable(onClick = onPickAvatar),
-                contentAlignment = Alignment.Center
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.AddAPhoto,
-                    contentDescription = stringResource(R.string.rel_change_avatar_btn),
-                    tint = palette.goldAccent,
-                    modifier = Modifier.size(20.dp)
-                )
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(palette.inkOutline.copy(alpha = 0.82f))
+                        .border(1.5.dp, palette.secondary, CircleShape)
+                        .clickable(onClick = onOpenActions),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(R.string.rel_actions_title),
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .background(palette.inkOutline.copy(alpha = 0.82f))
+                        .border(1.5.dp, palette.goldAccent, CircleShape)
+                        .clickable(onClick = onPickAvatar),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AddAPhoto,
+                        contentDescription = stringResource(R.string.rel_change_avatar_btn),
+                        tint = palette.goldAccent,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             }
 
             Row(
@@ -1082,6 +1193,197 @@ private fun RelationshipHeroCard(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+        }
+
+        if (rel.deletionRequestedAtMillis > 0L) {
+            PendingDeletionStatusCard(
+                rel = rel,
+                now = now,
+                onRequestDelete = onRequestDelete,
+                onCancelDelete = onCancelDelete,
+                onFinalizeDelete = onFinalizeDelete
+            )
+        }
+    }
+}
+
+@Composable
+private fun PendingDeletionStatusCard(
+    rel: Relationship,
+    now: Long,
+    onRequestDelete: () -> Unit,
+    onCancelDelete: () -> Unit,
+    onFinalizeDelete: () -> Unit
+) {
+    val palette = LocalGglPalette.current
+    val cooldownRemaining = GameRules.deletionCooldownRemainingMillis(rel, now)
+    val canFinalize = GameRules.canFinalizeRelationshipDeletion(rel, now)
+
+    VicePopCard(
+        headerTitle = stringResource(R.string.btn_request_delete_relationship),
+        headerBrush = palette.progressBannerBrush,
+        contentPadding = PaddingValues(12.dp)
+    ) {
+        Text(
+            text = stringResource(
+                if (rel.deletionConfirmedByPartner) R.string.rel_delete_confirmed_badge
+                else R.string.rel_delete_waiting_partner
+            ),
+            color = if (rel.deletionConfirmedByPartner) palette.ecoGreen else palette.goldAccent,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp
+        )
+        if (cooldownRemaining > 0L) {
+            Text(
+                text = stringResource(
+                    R.string.rel_delete_cooldown_left,
+                    GameRules.formatCountdownHoursMinutes(cooldownRemaining)
+                ),
+                color = palette.textPrimary,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+        if (!rel.deletionConfirmedByPartner) {
+            VicePopButton(
+                text = stringResource(R.string.btn_resend_delete_link),
+                leadingIcon = Icons.Default.Send,
+                onClick = onRequestDelete,
+                brush = palette.progressBannerBrush,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (canFinalize) {
+            VicePopButton(
+                text = stringResource(R.string.btn_finalize_delete_relationship),
+                leadingIcon = Icons.Default.DeleteOutline,
+                onClick = onFinalizeDelete,
+                brush = palette.bannerBrush,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        VicePopOutlinedButton(
+            text = stringResource(R.string.btn_cancel_delete_relationship),
+            leadingIcon = Icons.Default.Close,
+            onClick = onCancelDelete,
+            borderColor = palette.textMuted,
+            textColor = palette.textPrimary,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun RelationshipActionsDialog(
+    rel: Relationship,
+    onHide: () -> Unit,
+    onRequestDelete: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalGglPalette.current
+    Dialog(onDismissRequest = onDismiss) {
+        VicePopCard(
+            headerTitle = stringResource(R.string.rel_actions_title),
+            headerBadge = rel.partnerName,
+            headerBrush = palette.progressBannerBrush,
+            cornerRadius = 22.dp
+        ) {
+            VicePopButton(
+                text = stringResource(R.string.btn_hide_relationship),
+                leadingIcon = Icons.Default.VisibilityOff,
+                onClick = onHide,
+                brush = palette.progressBannerBrush,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Text(
+                text = stringResource(R.string.rel_delete_policy_note),
+                color = palette.textMuted,
+                fontSize = 12.sp
+            )
+            VicePopOutlinedButton(
+                text = stringResource(R.string.btn_request_delete_relationship),
+                leadingIcon = Icons.Default.DeleteOutline,
+                onClick = onRequestDelete,
+                borderColor = palette.goldAccent,
+                textColor = palette.goldAccent,
+                modifier = Modifier.fillMaxWidth()
+            )
+            VicePopOutlinedButton(
+                text = stringResource(R.string.btn_close),
+                onClick = onDismiss,
+                borderColor = palette.textMuted,
+                textColor = palette.textPrimary,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+private fun HiddenRelationshipsDialog(
+    hiddenRelationships: List<Relationship>,
+    onUnhide: (String) -> Unit,
+    onRequestDelete: (String) -> Unit,
+    onCancelDelete: (String) -> Unit,
+    onFinalizeDelete: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalGglPalette.current
+    val now = System.currentTimeMillis()
+    Dialog(onDismissRequest = onDismiss) {
+        VicePopCard(
+            headerTitle = stringResource(R.string.hidden_relationships_title),
+            headerBadge = "${hiddenRelationships.size}",
+            headerBrush = palette.progressBannerBrush,
+            cornerRadius = 22.dp
+        ) {
+            hiddenRelationships.forEach { rel ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(palette.surfaceElevated.copy(alpha = 0.7f))
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "${relationshipIcon(rel.kind)} ${rel.partnerName}",
+                            color = palette.textPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                        Text(
+                            text = "${rel.hearts} ❤️ • 🔥 ${rel.currentStreakDays} pv",
+                            color = palette.textMuted,
+                            fontSize = 12.sp
+                        )
+                    }
+                    VicePopButton(
+                        text = stringResource(R.string.btn_unhide_relationship),
+                        leadingIcon = Icons.Default.Visibility,
+                        onClick = { onUnhide(rel.id) },
+                        brush = palette.bannerBrush
+                    )
+                }
+                if (rel.deletionRequestedAtMillis > 0L) {
+                    PendingDeletionStatusCard(
+                        rel = rel,
+                        now = now,
+                        onRequestDelete = { onRequestDelete(rel.id) },
+                        onCancelDelete = { onCancelDelete(rel.id) },
+                        onFinalizeDelete = { onFinalizeDelete(rel.id) }
+                    )
+                }
+            }
+            VicePopOutlinedButton(
+                text = stringResource(R.string.btn_close),
+                onClick = onDismiss,
+                borderColor = palette.textMuted,
+                textColor = palette.textPrimary,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

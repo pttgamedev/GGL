@@ -216,7 +216,10 @@ data class Relationship(
     val ownedJewelry: Set<JewelryTier> = emptySet(),
     val paired: Boolean = false,
     val createdAtMillis: Long = 0L,
-    val avatarPath: String? = null
+    val avatarPath: String? = null,
+    val hidden: Boolean = false,
+    val deletionRequestedAtMillis: Long = 0L,
+    val deletionConfirmedByPartner: Boolean = false
 )
 
 /**
@@ -284,8 +287,10 @@ data class PlayerProgress(
 
     fun activeRelationship(targetRole: UserRole = role): Relationship? {
         val list = relationshipsForMode(targetRole)
+        val visible = list.filterNot { it.hidden }
+        val pool = visible.ifEmpty { list }
         val chosenId = activeRelationshipIdByMode[targetRole]
-        return list.firstOrNull { it.id == chosenId } ?: list.firstOrNull()
+        return pool.firstOrNull { it.id == chosenId } ?: pool.firstOrNull()
     }
 
     fun displayHeartsForCurrentMode(): Int = when (role) {

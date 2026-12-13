@@ -40,7 +40,9 @@ class DeepLinkCodecTest {
             DeepLinkPayload.PairInvite(relId = "rel_partner1", from = "Aino", fromRole = "GIRL", relKind = "PARTNER", fromFamilyRole = "NONE"),
             DeepLinkPayload.PairInvite(relId = "rel_step1", from = "Matti", fromRole = "FAMILY", relKind = "STEPPARENT", fromFamilyRole = "STEPDAD"),
             DeepLinkPayload.PairAccept(relId = "rel_step1", from = "Onni", fromRole = "FAMILY", relKind = "STEPPARENT", fromFamilyRole = "CHILD"),
-            DeepLinkPayload.JewelryGift(orderId = "jew_001", relId = "rel_partner1", from = "Mikko", tier = "GOLD_RING", note = "60 pv!")
+            DeepLinkPayload.JewelryGift(orderId = "jew_001", relId = "rel_partner1", from = "Mikko", tier = "GOLD_RING", note = "60 pv!"),
+            DeepLinkPayload.EndRelationshipRequest(relId = "rel_partner1", from = "Mikko"),
+            DeepLinkPayload.EndRelationshipConfirm(relId = "rel_partner1", from = "Noora")
         )
 
         payloads.forEach { original ->

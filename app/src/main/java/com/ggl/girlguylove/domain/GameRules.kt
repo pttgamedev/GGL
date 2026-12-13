@@ -14,6 +14,7 @@ object GameRules {
     const val CURRENCY_PER_GIFT_UNIT = 10
     const val CURRENCY_PACK_SIZE = 10
     const val STREAK_EXPIRY_MILLIS = 48L * 60L * 60L * 1000L
+    const val DELETE_COOLING_OFF_MILLIS = 48L * 60L * 60L * 1000L
     const val STREAK_RESTORE_CURRENCY_COST = 50
     const val LOYALTY_BONUS_MISSION_INTERVAL = 3
 
@@ -139,6 +140,16 @@ object GameRules {
         if (rel.currentStreakDays <= 0 || rel.lastActivityAtMillis <= 0L) return 0L
         return ((rel.lastActivityAtMillis + STREAK_EXPIRY_MILLIS) - nowMillis).coerceAtLeast(0L)
     }
+
+    fun deletionCooldownRemainingMillis(rel: Relationship, nowMillis: Long): Long {
+        if (rel.deletionRequestedAtMillis <= 0L) return 0L
+        return ((rel.deletionRequestedAtMillis + DELETE_COOLING_OFF_MILLIS) - nowMillis).coerceAtLeast(0L)
+    }
+
+    fun canFinalizeRelationshipDeletion(rel: Relationship, nowMillis: Long): Boolean =
+        rel.deletionRequestedAtMillis > 0L &&
+            rel.deletionConfirmedByPartner &&
+            deletionCooldownRemainingMillis(rel, nowMillis) == 0L
 
     fun canBuyJewelry(
         rel: Relationship,
@@ -270,7 +281,10 @@ object GameRules {
                     streakRestoredCount = maxOf(existing.streakRestoredCount, rem.streakRestoredCount),
                     ownedJewelry = existing.ownedJewelry + rem.ownedJewelry,
                     paired = existing.paired || rem.paired,
-                    avatarPath = existing.avatarPath ?: rem.avatarPath
+                    avatarPath = existing.avatarPath ?: rem.avatarPath,
+                    hidden = existing.hidden,
+                    deletionRequestedAtMillis = maxOf(existing.deletionRequestedAtMillis, rem.deletionRequestedAtMillis),
+                    deletionConfirmedByPartner = existing.deletionConfirmedByPartner || rem.deletionConfirmedByPartner
                 )
             }
         }

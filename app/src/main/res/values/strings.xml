@@ -617,4 +617,34 @@
     <string name="stat_achievements_label">Badges</string>
     <string name="family_step_toggle_label">Step-parent (Stepdad / Stepmom)</string>
     <string name="rel_loyalty_loss_warning">⚠️ You already have a Girl/Guy relationship. Starting another one removes your Loyalty Bonus (+1 ❤️ / 3 missions).</string>
+
+    <!-- Relationship Hide & 48h Partner-Confirmed Deletion + Local Map Search -->
+    <string name="rel_actions_title">MANAGE RELATIONSHIP</string>
+    <string name="btn_hide_relationship">Hide Relationship</string>
+    <string name="btn_unhide_relationship">Show</string>
+    <string name="btn_hidden_relationships">Hidden (%1$d)</string>
+    <string name="hidden_relationships_title">HIDDEN RELATIONSHIPS</string>
+    <string name="btn_request_delete_relationship">End &amp; Delete Relationship</string>
+    <string name="rel_delete_policy_note">Deleting requires partner confirmation via link plus a 48h cooling-off period.</string>
+    <string name="rel_delete_waiting_partner">⏳ Waiting for partner confirmation</string>
+    <string name="rel_delete_confirmed_badge">✓ Partner confirmed</string>
+    <string name="rel_delete_cooldown_left">⏳ 48h cooling-off left: %1$s</string>
+    <string name="btn_resend_delete_link">Send Confirmation Link</string>
+    <string name="btn_cancel_delete_relationship">Cancel Deletion</string>
+    <string name="btn_finalize_delete_relationship">Permanently Delete</string>
+    <string name="sms_end_rel_request_body">GGL: I requested to end our relationship (48h cooling-off). Confirm in GGL: %1$s</string>
+    <string name="sms_end_rel_confirm_body">GGL: I confirmed ending our relationship, %1$s (48h cooling-off). Open in GGL: %2$s</string>
+    <string name="incoming_end_rel_request_title">END RELATIONSHIP REQUEST</string>
+    <string name="incoming_end_rel_request_body">%1$s requested to end this relationship. Confirming enables permanent deletion after the 48h cooling-off period.</string>
+    <string name="incoming_end_rel_confirm_title">DELETION CONFIRMED</string>
+    <string name="incoming_end_rel_confirm_body">%1$s confirmed ending the relationship. Permanent deletion unlocks once 48h have passed.</string>
+    <string name="msg_rel_hidden">Relationship hidden.</string>
+    <string name="msg_rel_unhidden">Relationship restored to view.</string>
+    <string name="msg_rel_delete_requested">Confirmation link prepared — 48h cooling-off started.</string>
+    <string name="msg_rel_delete_cancelled">Relationship deletion cancelled.</string>
+    <string name="msg_rel_delete_confirmed_sent">Confirmation link prepared for your partner.</string>
+    <string name="msg_rel_delete_partner_confirmed">Partner confirmed! Deletion unlocks after 48h.</string>
+    <string name="msg_rel_deleted">Relationship permanently deleted.</string>
+    <string name="msg_rel_delete_not_ready">Deletion requires partner confirmation and 48h cooling-off.</string>
+    <string name="map_search_area_chip">📍 Search area: %1$s</string>
 </resources>

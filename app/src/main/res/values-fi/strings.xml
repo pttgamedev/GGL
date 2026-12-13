@@ -528,21 +528,21 @@
     <string name="ach_currency_tycoon_title">Valuuttamestari</string>
     <string name="ach_currency_tycoon_desc">Ansaitse yhteensä 100 💰 Solo-keikoista.</string>
 
-    <!-- Family Mode: Vanhempi-Nuori (13+) & Varaisä/Varaäiti (Stepdad/Mom) -->
+    <!-- Family Mode: Vanhempi-Nuori (13+) & Varaisä/Varaäiti -->
     <string name="mission_passed_loyalty_bonus">Uskollisuusbonus! (+1 lisä-❤️)</string>
-    <string name="role_family">Perhe (Vanhempi–Nuori 13+ &amp; Stepdad/Mom)</string>
-    <string name="role_family_desc">Kotitöitä, asiointikeikkoja &amp; kiitoksia vanhempi–nuori (13+) tai stepdad/mom -suhteessa.</string>
+    <string name="role_family">Perhe (Vanhempi–Nuori 13+ &amp; Varavanhempi)</string>
+    <string name="role_family_desc">Kotitöitä, asiointikeikkoja &amp; kiitoksia vanhempi–nuori (13+) tai varavanhempisuhteessa.</string>
     <string name="family_hub_title">PERHESUHTEET &amp; LAHJAT</string>
     <string name="family_streak_note">🏡 Perheside aktiivinen — jaa kotitöitä, kannustusta &amp; streakeja.</string>
     <string name="flowers_locked_desc_family">Suorita tai kuittaa vielä %1$d perhetehtävää (%2$d/5) avataksesi digitaaliset kiitoskukat.</string>
     <string name="rel_kind_section_label">Suhteen tyyppi</string>
     <string name="rel_kind_parent_child">👨‍👧 Vanhempi–Nuori (13+)</string>
-    <string name="rel_kind_stepparent">🏡 Stepdad/Mom (Varaisä/Varaäiti)</string>
+    <string name="rel_kind_stepparent">🏡 Varaisä / Varaäiti</string>
     <string name="family_role_section_label">Oma roolisi</string>
     <string name="family_role_parent">Vanhempi</string>
     <string name="family_role_child">Nuori (13+)</string>
-    <string name="family_role_stepdad">Stepdad (Varaisä)</string>
-    <string name="family_role_stepmom">Stepmom (Varaäiti)</string>
+    <string name="family_role_stepdad">Varaisä</string>
+    <string name="family_role_stepmom">Varaäiti</string>
     <string name="family_role_you_tag">Sinä: %1$s</string>
     <string name="section_family_ideas">🏡 PERHETEHTÄVÄIDEAT (LÄHETÄ 1 KLIKKAUKSELLA)</string>
     <string name="family_idea_1_title">Siivoa oma huone</string>
@@ -562,7 +562,7 @@
     <string name="family_idea_8_title">Lue kirjaa 20 minuuttia</string>
     <string name="family_idea_8_desc">Rauhallinen 20 minuutin lukuhetki valitsemasi kirjan parissa.</string>
     <string name="ach_family_bond_title">Perhetiimi</string>
-    <string name="ach_family_bond_desc">Parita ensimmäinen Vanhempi–Nuori (13+) tai Stepdad/Mom -suhteesi.</string>
+    <string name="ach_family_bond_desc">Parita ensimmäinen Vanhempi–Nuori (13+) tai Varavanhempi-suhteesi.</string>
     <string name="ach_bonus_hero_title">Bonussankari</string>
     <string name="ach_bonus_hero_desc">Suorita tai kuittaa 5 tehtävää Perhe-tilassa.</string>
     <string name="onboarding_choose_role_prompt">Valitse ensin Nainen (♀) tai Mies (♂)</string>
@@ -614,6 +614,36 @@
     <string name="stat_solo_done_label">Solo tehty</string>
     <string name="stat_total_hearts_label">Yhteensä ❤️</string>
     <string name="stat_achievements_label">Saavutukset</string>
-    <string name="family_step_toggle_label">Varavanhempi (Stepdad / Stepmom)</string>
+    <string name="family_step_toggle_label">Varavanhempi (Varaisä / Varaäiti)</string>
     <string name="rel_loyalty_loss_warning">⚠️ Sinulla on jo Girl/Guy-suhde. Useamman Girl/Guy-suhteen aloittaminen poistaa uskollisuusbonuksen (+1 ❤️ / 3 keikkaa).</string>
+
+    <!-- Suhteen piilotus & 48h vahvistettu poisto + Paikallinen karttahaku -->
+    <string name="rel_actions_title">HALLITSE SUHDETTA</string>
+    <string name="btn_hide_relationship">Piilota suhde</string>
+    <string name="btn_unhide_relationship">Näytä</string>
+    <string name="btn_hidden_relationships">Piilotetut (%1$d)</string>
+    <string name="hidden_relationships_title">PIILOTETUT SUHTEET</string>
+    <string name="btn_request_delete_relationship">Lopeta &amp; poista suhde</string>
+    <string name="rel_delete_policy_note">Poistaminen vaatii partnerin vahvistuksen linkillä sekä 48 h harkinta-ajan.</string>
+    <string name="rel_delete_waiting_partner">⏳ Odotetaan partnerin vahvistusta</string>
+    <string name="rel_delete_confirmed_badge">✓ Partneri vahvisti</string>
+    <string name="rel_delete_cooldown_left">⏳ Harkinta-aikaa jäljellä: %1$s</string>
+    <string name="btn_resend_delete_link">Lähetä vahvistuslinkki</string>
+    <string name="btn_cancel_delete_relationship">Peruuta lopetus</string>
+    <string name="btn_finalize_delete_relationship">Poista lopullisesti</string>
+    <string name="sms_end_rel_request_body">GGL: Pyysin suhteemme lopettamista (48 h harkinta-aika). Vahvista GGL:ssä: %1$s</string>
+    <string name="sms_end_rel_confirm_body">GGL: Vahvistin suhteen lopetuksen, %1$s (48 h harkinta-aika). Avaa GGL:ssä: %2$s</string>
+    <string name="incoming_end_rel_request_title">SUHTEEN LOPETUSPYYNTÖ</string>
+    <string name="incoming_end_rel_request_body">%1$s pyytää lopettamaan tämän suhteen. Vahvistaminen sallii lopullisen poiston 48 h harkinta-ajan jälkeen.</string>
+    <string name="incoming_end_rel_confirm_title">LOPETUS VAHVISTETTU</string>
+    <string name="incoming_end_rel_confirm_body">%1$s vahvisti suhteen lopettamisen. Lopullinen poisto avautuu 48 h harkinta-ajan jälkeen.</string>
+    <string name="msg_rel_hidden">Suhde piilotettu.</string>
+    <string name="msg_rel_unhidden">Suhde palautettu näkyviin.</string>
+    <string name="msg_rel_delete_requested">Vahvistuslinkki luotu — 48 h harkinta-aika alkoi.</string>
+    <string name="msg_rel_delete_cancelled">Suhteen lopetus peruutettu.</string>
+    <string name="msg_rel_delete_confirmed_sent">Vahvistuslinkki valmis lähetettäväksi.</string>
+    <string name="msg_rel_delete_partner_confirmed">Partneri vahvisti! Poisto avautuu 48 h täyttyessä.</string>
+    <string name="msg_rel_deleted">Suhde poistettu lopullisesti.</string>
+    <string name="msg_rel_delete_not_ready">Poistaminen vaatii partnerin vahvistuksen ja 48 h harkinta-ajan.</string>
+    <string name="map_search_area_chip">📍 Hakualue: %1$s</string>
 </resources>
