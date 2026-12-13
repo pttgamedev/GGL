@@ -1,5 +1,6 @@
 package com.ggl.girlguylove.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,10 +8,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Groups
@@ -41,6 +45,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ggl.girlguylove.R
@@ -66,6 +71,7 @@ import com.ggl.girlguylove.ui.components.VicePopCard
 import com.ggl.girlguylove.ui.components.VicePopOutlinedButton
 import com.ggl.girlguylove.ui.components.VicePopProgressBanner
 import com.ggl.girlguylove.ui.components.ViceSectionHeader
+import com.ggl.girlguylove.ui.components.ViceShareIconButton
 import com.ggl.girlguylove.ui.components.ViceStickerPill
 import com.ggl.girlguylove.ui.theme.LocalGglPalette
 import kotlinx.coroutines.delay
@@ -774,7 +780,8 @@ internal fun ActiveMissionCard(
     onVerifyGps: () -> Unit,
     onNavigate: () -> Unit,
     onComplete: () -> Unit,
-    onResendSms: () -> Unit
+    onResendSms: () -> Unit,
+    collapsible: Boolean = false
 ) {
     val palette = LocalGglPalette.current
     val hasGps = mission.targetLat != null && mission.targetLng != null
@@ -783,6 +790,145 @@ internal fun ActiveMissionCard(
         "SOLO"
     } else {
         stringResource(R.string.mission_from, mission.fromName)
+    }
+
+    if (collapsible) {
+        var expanded by remember(mission.id) { mutableStateOf(false) }
+        val statusSummary = if (isSentByMe) {
+            stringResource(R.string.status_sent)
+        } else {
+            "+1 ❤️"
+        }
+        val compactMeta = buildString {
+            if (hasGps) {
+                append("📍 ")
+                append(mission.locationLabel ?: "GPS")
+                append(" • ")
+            }
+            append(statusSummary)
+        }
+
+        VicePopCard(
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+            accentColor = palette.primary
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded },
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = mission.title,
+                        color = palette.textPrimary,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        maxLines = if (expanded) 3 else 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = compactMeta,
+                        color = if (isSentByMe) palette.goldAccent else palette.secondary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (isSentByMe) {
+                    ViceShareIconButton(
+                        onClick = onResendSms,
+                        contentDescription = stringResource(R.string.btn_resend_sms)
+                    )
+                }
+                Icon(
+                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = palette.secondary
+                )
+            }
+
+            AnimatedVisibility(visible = expanded) {
+                Column(
+                    modifier = Modifier.padding(top = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = headerLabel,
+                        color = palette.secondary,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
+                    )
+                    if (mission.description.isNotBlank()) {
+                        Text(
+                            text = mission.description,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.textMuted
+                        )
+                    }
+                    if (hasGps) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(Icons.Default.LocationOn, contentDescription = null, tint = palette.primary)
+                            Text(
+                                text = "${mission.locationLabel ?: "GPS"} • ${stringResource(R.string.gps_required_radius, mission.radiusMeters)}",
+                                color = palette.primary,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp
+                            )
+                        }
+                    }
+                    if (gpsFeedback != null) {
+                        Text(
+                            text = gpsFeedback.message,
+                            color = if (gpsFeedback.isInRange) palette.ecoGreen else palette.goldAccent,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                    if (!isSentByMe) {
+                        if (hasGps) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                VicePopOutlinedButton(
+                                    text = stringResource(R.string.btn_navigate),
+                                    leadingIcon = Icons.Default.Navigation,
+                                    onClick = onNavigate,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                VicePopOutlinedButton(
+                                    text = stringResource(R.string.btn_check_gps),
+                                    leadingIcon = Icons.Default.MyLocation,
+                                    onClick = onVerifyGps,
+                                    borderColor = palette.primary,
+                                    textColor = palette.primary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                        VicePopButton(
+                            text = if (canCompleteToday) {
+                                stringResource(R.string.btn_complete_mission)
+                            } else {
+                                "⛔ " + stringResource(R.string.daily_limit_dialog_title)
+                            },
+                            leadingIcon = Icons.Default.CheckCircle,
+                            onClick = onComplete,
+                            enabled = !hasGps || gpsFeedback?.isInRange != false || !canCompleteToday,
+                            brush = if (canCompleteToday) palette.ctaBrush else palette.coinBannerBrush,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        }
+        return
     }
 
     VicePopCard(
@@ -840,12 +986,9 @@ internal fun ActiveMissionCard(
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
-                VicePopOutlinedButton(
-                    text = stringResource(R.string.btn_resend_sms),
-                    leadingIcon = Icons.Default.Share,
+                ViceShareIconButton(
                     onClick = onResendSms,
-                    borderColor = palette.primary,
-                    textColor = palette.primary
+                    contentDescription = stringResource(R.string.btn_resend_sms)
                 )
             }
         } else {
@@ -954,9 +1097,10 @@ internal fun HistoryMissionCard(
                 )
             }
             if (mission.ackUrl != null) {
-                TextButton(onClick = onResendAckSms) {
-                    Text(stringResource(R.string.btn_send_ack_sms), color = palette.primary, fontSize = 12.sp)
-                }
+                ViceShareIconButton(
+                    onClick = onResendAckSms,
+                    contentDescription = stringResource(R.string.btn_send_ack_sms)
+                )
             }
         }
     }

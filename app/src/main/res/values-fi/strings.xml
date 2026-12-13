@@ -646,4 +646,9 @@
     <string name="msg_rel_deleted">Suhde poistettu lopullisesti.</string>
     <string name="msg_rel_delete_not_ready">Poistaminen vaatii partnerin vahvistuksen ja 48 h harkinta-ajan.</string>
     <string name="map_search_area_chip">📍 Hakualue: %1$s</string>
+    <string name="btn_rename_relationship">Nimeä uudelleen</string>
+    <string name="rel_rename_title">NIMEÄ SUHDE UUDELLEEN</string>
+    <string name="btn_save">Tallenna</string>
+    <string name="msg_rel_renamed">Suhteen nimi päivitetty.</string>
+    <string name="role_family_short">Perhe</string>
 </resources>

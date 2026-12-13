@@ -124,7 +124,7 @@ class GglSoundManager(private val context: Context) {
 
     fun playTap() = playSfx(tapId, 0.5f)
 
-    fun playMissionStart() = playSfx(missionStartId, 0.85f)
+    fun playMissionStart() = playSfx(missionStartId, 0.72f)
 
     fun playMissionPassed() = playSfx(missionPassedId, 0.95f)
 

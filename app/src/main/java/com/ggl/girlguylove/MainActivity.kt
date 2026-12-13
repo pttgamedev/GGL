@@ -365,6 +365,9 @@ private fun GglRootApp(
                             onSetRelationshipHidden = { relId, hidden ->
                                 viewModel.setRelationshipHidden(relId, hidden)
                             },
+                            onRenameRelationship = { relId, newName ->
+                                viewModel.renameRelationship(relId, newName)
+                            },
                             onRequestDeleteRelationship = { relId ->
                                 viewModel.requestRelationshipDeletion(relId)
                             },

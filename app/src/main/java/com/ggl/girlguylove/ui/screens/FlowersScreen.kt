@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.LocalFlorist
@@ -114,6 +115,7 @@ fun FlowersScreen(
     onSelectRelationship: (relId: String) -> Unit,
     onPickRelationshipAvatar: (relId: String) -> Unit,
     onSetRelationshipHidden: (relId: String, hidden: Boolean) -> Unit,
+    onRenameRelationship: (relId: String, newName: String) -> Unit,
     onRequestDeleteRelationship: (relId: String) -> Unit,
     onCancelDeleteRelationship: (relId: String) -> Unit,
     onFinalizeDeleteRelationship: (relId: String) -> Unit,
@@ -160,11 +162,29 @@ fun FlowersScreen(
     val completedTodayInMode = progress.completedTodayFor(progress.role)
     val canCompleteToday = GameRules.canCompleteMissionToday(completedTodayInMode)
 
-    val activePartnerMissions = uiState.missions.filter {
-        it.type == MissionType.PARTNER && (it.status == MissionStatus.PENDING || it.status == MissionStatus.SENT)
+    val activePartnerMissions = uiState.missions.filter { m ->
+        if (m.type != MissionType.PARTNER || (m.status != MissionStatus.PENDING && m.status != MissionStatus.SENT)) {
+            return@filter false
+        }
+        val rel = activeRel ?: return@filter false
+        val mappedId = progress.missionRelationshipMap[m.id]
+        if (mappedId != null) {
+            mappedId == rel.id
+        } else {
+            m.fromName.equals(rel.partnerName, ignoreCase = true) || progress.relationships.size == 1
+        }
     }
-    val historyPartnerMissions = uiState.missions.filter {
-        it.type == MissionType.PARTNER && (it.status == MissionStatus.COMPLETED || it.status == MissionStatus.CONFIRMED)
+    val historyPartnerMissions = uiState.missions.filter { m ->
+        if (m.type != MissionType.PARTNER || (m.status != MissionStatus.COMPLETED && m.status != MissionStatus.CONFIRMED)) {
+            return@filter false
+        }
+        val rel = activeRel ?: return@filter false
+        val mappedId = progress.missionRelationshipMap[m.id]
+        if (mappedId != null) {
+            mappedId == rel.id
+        } else {
+            m.fromName.equals(rel.partnerName, ignoreCase = true) || progress.relationships.size == 1
+        }
     }
 
     val isUnlocked = GameRules.isFlowersUnlocked(
@@ -185,6 +205,7 @@ fun FlowersScreen(
     var note by remember { mutableStateOf("") }
     var showCreateRelDialog by remember { mutableStateOf(false) }
     var actionDialogRel by remember { mutableStateOf<Relationship?>(null) }
+    var renameDialogRel by remember { mutableStateOf<Relationship?>(null) }
     var showHiddenDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(autoOpenCreateDialog) {
@@ -461,7 +482,8 @@ fun FlowersScreen(
                             onVerifyGps = { onVerifyGps(mission) },
                             onNavigate = { onNavigate(mission) },
                             onComplete = { onCompleteMission(mission) },
-                            onResendSms = { onResendSms(mission) }
+                            onResendSms = { onResendSms(mission) },
+                            collapsible = true
                         )
                     }
                 }
@@ -802,6 +824,10 @@ fun FlowersScreen(
     actionDialogRel?.let { targetRel ->
         RelationshipActionsDialog(
             rel = targetRel,
+            onRename = {
+                actionDialogRel = null
+                renameDialogRel = targetRel
+            },
             onHide = {
                 actionDialogRel = null
                 onSetRelationshipHidden(targetRel.id, true)
@@ -811,6 +837,17 @@ fun FlowersScreen(
                 onRequestDeleteRelationship(targetRel.id)
             },
             onDismiss = { actionDialogRel = null }
+        )
+    }
+
+    renameDialogRel?.let { targetRel ->
+        RenameRelationshipDialog(
+            rel = targetRel,
+            onConfirm = { newName ->
+                renameDialogRel = null
+                onRenameRelationship(targetRel.id, newName)
+            },
+            onDismiss = { renameDialogRel = null }
         )
     }
 
@@ -987,12 +1024,8 @@ private fun RelationshipHeroCard(
         }
     }
     val topBadgeText = if (rel.kind.isFamily) {
-        val kindText = stringResource(
-            if (rel.kind == RelationshipKind.STEPPARENT) R.string.rel_kind_stepparent
-            else R.string.rel_kind_parent_child
-        )
-        val roleText = familyRoleLabel(rel.myFamilyRole)
-        if (roleText.isNotBlank()) "$kindText • $roleText" else kindText
+        val familyShort = stringResource(R.string.role_family_short)
+        if (rel.paired) "🏡 $familyShort ✓" else "🏡 $familyShort"
     } else {
         "$icon $statusBadge"
     }
@@ -1276,6 +1309,7 @@ private fun PendingDeletionStatusCard(
 @Composable
 private fun RelationshipActionsDialog(
     rel: Relationship,
+    onRename: () -> Unit,
     onHide: () -> Unit,
     onRequestDelete: () -> Unit,
     onDismiss: () -> Unit
@@ -1288,6 +1322,13 @@ private fun RelationshipActionsDialog(
             headerBrush = palette.progressBannerBrush,
             cornerRadius = 22.dp
         ) {
+            VicePopButton(
+                text = stringResource(R.string.btn_rename_relationship),
+                leadingIcon = Icons.Default.Edit,
+                onClick = onRename,
+                brush = palette.bannerBrush,
+                modifier = Modifier.fillMaxWidth()
+            )
             VicePopButton(
                 text = stringResource(R.string.btn_hide_relationship),
                 leadingIcon = Icons.Default.VisibilityOff,
@@ -1315,6 +1356,50 @@ private fun RelationshipActionsDialog(
                 textColor = palette.textPrimary,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+    }
+}
+
+@Composable
+private fun RenameRelationshipDialog(
+    rel: Relationship,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val palette = LocalGglPalette.current
+    var name by remember(rel.id) { mutableStateOf(rel.partnerName) }
+    Dialog(onDismissRequest = onDismiss) {
+        VicePopCard(
+            headerTitle = stringResource(R.string.rel_rename_title),
+            headerBrush = palette.bannerBrush,
+            cornerRadius = 22.dp
+        ) {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.rel_partner_name_label)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                VicePopOutlinedButton(
+                    text = stringResource(R.string.btn_decline),
+                    onClick = onDismiss,
+                    borderColor = palette.textMuted,
+                    textColor = palette.textPrimary,
+                    modifier = Modifier.weight(1f)
+                )
+                VicePopButton(
+                    text = stringResource(R.string.btn_save),
+                    leadingIcon = Icons.Default.Edit,
+                    onClick = { onConfirm(name) },
+                    enabled = name.trim().isNotEmpty(),
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }

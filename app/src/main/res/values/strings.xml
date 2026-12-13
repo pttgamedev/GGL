@@ -647,4 +647,9 @@
     <string name="msg_rel_deleted">Relationship permanently deleted.</string>
     <string name="msg_rel_delete_not_ready">Deletion requires partner confirmation and 48h cooling-off.</string>
     <string name="map_search_area_chip">📍 Search area: %1$s</string>
+    <string name="btn_rename_relationship">Rename Relationship</string>
+    <string name="rel_rename_title">RENAME RELATIONSHIP</string>
+    <string name="btn_save">Save</string>
+    <string name="msg_rel_renamed">Relationship renamed.</string>
+    <string name="role_family_short">Family</string>
 </resources>

@@ -955,6 +955,19 @@ class GglViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun renameRelationship(relId: String, newName: String) {
+        val clean = newName.trim()
+        if (clean.isEmpty()) return
+        viewModelScope.launch {
+            soundManager.playTap()
+            prefsRepo.updateProgress { p ->
+                val target = p.relationships.firstOrNull { it.id == relId } ?: return@updateProgress p
+                p.withUpdatedRelationship(target.copy(partnerName = clean))
+            }
+            _toastMessages.emit(app.getString(R.string.msg_rel_renamed))
+        }
+    }
+
     fun requestRelationshipDeletion(relId: String) {
         viewModelScope.launch {
             val current = prefsRepo.getSnapshot()

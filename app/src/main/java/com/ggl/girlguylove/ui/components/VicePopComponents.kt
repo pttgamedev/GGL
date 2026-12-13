@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -658,5 +659,31 @@ fun ViceInfoIconButton(
                 )
             }
         }
+    }
+}
+
+@Composable
+fun ViceShareIconButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalGglPalette.current
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        modifier = modifier
+            .size(44.dp)
+            .clip(shape)
+            .background(palette.bannerBrush)
+            .border(2.dp, palette.inkOutline, shape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Share,
+            contentDescription = contentDescription,
+            tint = palette.inkOutline,
+            modifier = Modifier.size(22.dp)
+        )
     }
 }
