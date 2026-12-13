@@ -29,6 +29,16 @@ interface MissionDao {
         ackUrl: String?
     )
 
+    @Query(
+        "UPDATE missions SET status = :status, completedAtMillis = :completedAt, ackUrl = :ackUrl WHERE id = :id AND status != 'COMPLETED' AND status != 'CONFIRMED'"
+    )
+    suspend fun markCompletedIfPending(
+        id: String,
+        status: MissionStatus,
+        completedAt: Long,
+        ackUrl: String?
+    ): Int
+
     @Query("UPDATE missions SET status = :status WHERE id = :id")
     suspend fun updateStatus(id: String, status: MissionStatus)
 

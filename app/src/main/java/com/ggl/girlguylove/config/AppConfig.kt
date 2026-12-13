@@ -55,12 +55,22 @@ object AppConfig {
     const val ACHIEVEMENT_RADIO_DJ_ID = "CgkI_REPLACE_RADIO_DJ"
     const val ACHIEVEMENT_DOUBLE_LIFE_ID = "CgkI_REPLACE_DOUBLE_LIFE"
 
-    // Google Play Billing consumable SKUs (1.00 EUR each)
+    // Google Play Billing consumable SKUs (1.00 EUR / 5.00 EUR)
     const val FLOWER_PRODUCT_ID = "digital_flower_1eur"
     const val PINT_PRODUCT_ID = "digital_pint_1eur"
     const val CURRENCY_PACK_10_PRODUCT_ID = "currency_pack_10_1eur"
     const val STREAK_RESTORE_PRODUCT_ID = "streak_restore_1eur"
     const val SUPPORT_DEV_5EUR_PRODUCT_ID = "support_dev_ios_5eur"
+
+    val ALL_BILLING_PRODUCT_IDS: List<String> = listOf(
+        FLOWER_PRODUCT_ID,
+        PINT_PRODUCT_ID,
+        CURRENCY_PACK_10_PRODUCT_ID,
+        STREAK_RESTORE_PRODUCT_ID,
+        SUPPORT_DEV_5EUR_PRODUCT_ID
+    )
+
+    private val validSkuRegex = Regex("^[a-z0-9._]{3,64}$")
 
     fun leaderboardIdFor(role: UserRole): String = when (role) {
         UserRole.GUY -> LEADERBOARD_GUY_ID
@@ -105,12 +115,37 @@ object AppConfig {
         GglAchievement.DOUBLE_LIFE -> ACHIEVEMENT_DOUBLE_LIFE_ID
     }
 
-    fun isPlayGamesConfigured(appId: String): Boolean =
-        appId.isNotBlank() && appId != PLAY_GAMES_APP_ID_PLACEHOLDER
+    fun isPlayGamesConfigured(appId: String): Boolean {
+        val clean = appId.trim()
+        return clean.isNotBlank() && clean != PLAY_GAMES_APP_ID_PLACEHOLDER && clean.all(Char::isDigit)
+    }
 
-    fun isLeaderboardConfigured(leaderboardId: String): Boolean =
-        !leaderboardId.contains("REPLACE")
+    fun isLeaderboardConfigured(leaderboardId: String): Boolean {
+        val clean = leaderboardId.trim()
+        return clean.isNotBlank() && !clean.contains("REPLACE")
+    }
 
+    fun isAchievementConfigured(achievementId: String): Boolean {
+        val clean = achievementId.trim()
+        return clean.isNotBlank() && !clean.contains("REPLACE")
+    }
+
+    fun isValidProductId(productId: String): Boolean {
+        val clean = productId.trim()
+        return clean in ALL_BILLING_PRODUCT_IDS && validSkuRegex.matches(clean)
+    }
+
+    /**
+     * Billing SKU configuration check is strictly independent of Google Play Games IDs.
+     * Actual runtime store availability requires checking live BillingClient state & queried SKUs.
+     */
     fun isBillingConfigured(): Boolean =
-        !LEADERBOARD_GUY_ID.contains("REPLACE")
+        ALL_BILLING_PRODUCT_IDS.all(::isValidProductId)
+
+    /**
+     * Release builds never permit simulated demo purchases.
+     * Debug builds may opt in explicitly when BillingClient cannot connect.
+     */
+    fun allowDebugDemoPurchases(isDebugBuild: Boolean, explicitDemoEnabled: Boolean): Boolean =
+        isDebugBuild && explicitDemoEnabled
 }

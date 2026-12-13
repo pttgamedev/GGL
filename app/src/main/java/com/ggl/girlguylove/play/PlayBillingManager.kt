@@ -15,45 +15,58 @@ import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.ggl.girlguylove.BuildConfig
 import com.ggl.girlguylove.config.AppConfig
-import com.ggl.girlguylove.domain.GiftKind
+import com.ggl.girlguylove.domain.BillingActionKind
+import com.ggl.girlguylove.domain.BillingErrorCode
+import com.ggl.girlguylove.domain.BillingGateway
+import com.ggl.girlguylove.domain.BillingPurchaseRecord
+import com.ggl.girlguylove.domain.PlatformPurchaseState
+import com.ggl.girlguylove.domain.PurchaseProcessor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.resume
 
-enum class BillingActionKind {
-    FLOWER,
-    PINT,
-    CURRENCY_PACK_10,
-    STREAK_RESTORE,
-    SUPPORT_DEV_5EUR
-}
-
-sealed class FlowerPurchaseOutcome {
-    data class Success(
-        val orderId: String,
-        val quantity: Int,
-        val giftKind: GiftKind,
-        val isDemo: Boolean,
-        val actionKind: BillingActionKind = BillingActionKind.FLOWER
-    ) : FlowerPurchaseOutcome()
-
-    data object Cancelled : FlowerPurchaseOutcome()
-    data class Failed(val message: String) : FlowerPurchaseOutcome()
-}
-
-class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
+/**
+ * Google Play Billing 8.0 wrapper implementing [BillingGateway].
+ *
+ * Responsibilities:
+ * - Connects with exponential backoff and handles Play service disconnections safely.
+ * - Exposes live connection state and queried SKU availability independently of Play Games.
+ * - Routes every PURCHASED and PENDING transaction through durable [PurchaseProcessor].
+ * - Never grants rewards directly and never logs complete purchase tokens.
+ */
+class PlayBillingManager(context: Context) : PurchasesUpdatedListener, BillingGateway {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
-    private val _events = MutableSharedFlow<FlowerPurchaseOutcome>(extraBufferCapacity = 6)
-    val events: SharedFlow<FlowerPurchaseOutcome> = _events.asSharedFlow()
+    private val _isConnected = MutableStateFlow(false)
+    override val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
 
-    private val productDetailsMap = mutableMapOf<String, ProductDetails>()
-    private var activeActionKind: BillingActionKind = BillingActionKind.FLOWER
+    private val _availableProductIds = MutableStateFlow<Set<String>>(emptySet())
+    override val availableProductIds: StateFlow<Set<String>> = _availableProductIds.asStateFlow()
+
+    private val productDetailsMap = ConcurrentHashMap<String, ProductDetails>()
+    private var pendingLaunchAction: BillingActionKind = BillingActionKind.FLOWER
+    private var pendingLaunchMetadata: String = ""
+    private var reconnectJob: Job? = null
+    private var reconnectAttempt = 0
+
+    @Volatile
+    private var purchaseProcessor: PurchaseProcessor? = null
+
+    /**
+     * Explicit debug-only opt-in flag. Always ignored when BuildConfig.DEBUG is false.
+     */
+    @Volatile
+    var explicitDebugDemoPurchasesEnabled: Boolean = false
 
     private val billingClient: BillingClient = BillingClient.newBuilder(context.applicationContext)
         .setListener(this)
@@ -64,52 +77,69 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
         )
         .build()
 
+    fun attachProcessor(processor: PurchaseProcessor) {
+        this.purchaseProcessor = processor
+    }
+
     fun startConnection() {
         if (!AppConfig.isBillingConfigured()) return
         if (billingClient.isReady) {
-            queryGiftProducts()
-            queryPendingPurchases()
+            _isConnected.value = true
+            scope.launch {
+                queryGiftProducts()
+                purchaseProcessor?.syncAndRecoverActivePurchases()
+            }
             return
         }
-        billingClient.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(result: BillingResult) {
-                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    queryGiftProducts()
-                    queryPendingPurchases()
+        runCatching {
+            billingClient.startConnection(object : BillingClientStateListener {
+                override fun onBillingSetupFinished(result: BillingResult) {
+                    if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                        reconnectAttempt = 0
+                        _isConnected.value = true
+                        scope.launch {
+                            queryGiftProducts()
+                            purchaseProcessor?.syncAndRecoverActivePurchases()
+                        }
+                    } else {
+                        _isConnected.value = false
+                        scheduleReconnect()
+                    }
                 }
-            }
 
-            override fun onBillingServiceDisconnected() = Unit
-        })
+                override fun onBillingServiceDisconnected() {
+                    _isConnected.value = false
+                    scheduleReconnect()
+                }
+            })
+        }.onFailure {
+            _isConnected.value = false
+        }
+    }
+
+    private fun scheduleReconnect() {
+        if (reconnectJob?.isActive == true) return
+        val delayMs = (2_000L shl reconnectAttempt.coerceAtMost(4)).coerceAtMost(30_000L)
+        reconnectAttempt += 1
+        reconnectJob = scope.launch {
+            delay(delayMs)
+            if (!billingClient.isReady) {
+                startConnection()
+            }
+        }
     }
 
     fun endConnection() {
+        reconnectJob?.cancel()
+        _isConnected.value = false
         runCatching { billingClient.endConnection() }
     }
 
-    private fun queryPendingPurchases() {
-        val params = QueryPurchasesParams.newBuilder()
-            .setProductType(BillingClient.ProductType.INAPP)
-            .build()
-        billingClient.queryPurchasesAsync(params) { result, purchases ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                purchases.forEach { purchase ->
-                    if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-                        consumeAndGrant(purchase)
-                    }
-                }
-            }
-        }
-    }
+    fun isProductReadyForPurchase(productId: String): Boolean =
+        _isConnected.value && productDetailsMap.containsKey(productId)
 
     private fun queryGiftProducts() {
-        val products = listOf(
-            AppConfig.FLOWER_PRODUCT_ID,
-            AppConfig.PINT_PRODUCT_ID,
-            AppConfig.CURRENCY_PACK_10_PRODUCT_ID,
-            AppConfig.STREAK_RESTORE_PRODUCT_ID,
-            AppConfig.SUPPORT_DEV_5EUR_PRODUCT_ID
-        ).map { sku ->
+        val products = AppConfig.ALL_BILLING_PRODUCT_IDS.map { sku ->
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(sku)
                 .setProductType(BillingClient.ProductType.INAPP)
@@ -124,18 +154,9 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
                 queryResult.productDetailsList.forEach { details ->
                     productDetailsMap[details.productId] = details
                 }
+                _availableProductIds.value = productDetailsMap.keys.toSet()
             }
         }
-    }
-
-    fun launchGiftPurchase(
-        activity: Activity?,
-        desiredQuantity: Int,
-        giftKind: GiftKind = GiftKind.FLOWER
-    ) {
-        val action = if (giftKind == GiftKind.PINT) BillingActionKind.PINT else BillingActionKind.FLOWER
-        val sku = if (giftKind == GiftKind.PINT) AppConfig.PINT_PRODUCT_ID else AppConfig.FLOWER_PRODUCT_ID
-        launchSkuPurchase(activity, sku, action, desiredQuantity.coerceAtLeast(1), giftKind)
     }
 
     fun launchCurrencyPackPurchase(activity: Activity?, packs: Int = 1) {
@@ -144,17 +165,17 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
             targetSku = AppConfig.CURRENCY_PACK_10_PRODUCT_ID,
             action = BillingActionKind.CURRENCY_PACK_10,
             desiredQuantity = packs.coerceAtLeast(1),
-            giftKind = GiftKind.FLOWER
+            metadataJson = ""
         )
     }
 
-    fun launchStreakRestorePurchase(activity: Activity?) {
+    fun launchStreakRestorePurchase(activity: Activity?, relId: String) {
         launchSkuPurchase(
             activity = activity,
             targetSku = AppConfig.STREAK_RESTORE_PRODUCT_ID,
             action = BillingActionKind.STREAK_RESTORE,
             desiredQuantity = 1,
-            giftKind = GiftKind.FLOWER
+            metadataJson = relId
         )
     }
 
@@ -164,7 +185,7 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
             targetSku = AppConfig.SUPPORT_DEV_5EUR_PRODUCT_ID,
             action = BillingActionKind.SUPPORT_DEV_5EUR,
             desiredQuantity = 1,
-            giftKind = GiftKind.FLOWER
+            metadataJson = ""
         )
     }
 
@@ -173,34 +194,34 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
         targetSku: String,
         action: BillingActionKind,
         desiredQuantity: Int,
-        giftKind: GiftKind
+        metadataJson: String
     ) {
-        activeActionKind = action
-
-        if (!AppConfig.isBillingConfigured()) {
-            if (BuildConfig.DEBUG) {
-                scope.launch {
-                    _events.emit(
-                        FlowerPurchaseOutcome.Success(
-                            orderId = "demo_${UUID.randomUUID().toString().take(8)}",
-                            quantity = desiredQuantity,
-                            giftKind = giftKind,
-                            isDemo = true,
-                            actionKind = action
-                        )
-                    )
-                }
-            } else {
-                scope.launch {
-                    _events.emit(FlowerPurchaseOutcome.Failed("Google Play Billing SKU not configured."))
-                }
-            }
+        val processor = purchaseProcessor
+        if (!AppConfig.isValidProductId(targetSku)) {
+            processor?.emitFailure(BillingErrorCode.INVALID_PRODUCT, targetSku)
             return
         }
 
         if (activity == null || !billingClient.isReady) {
-            scope.launch {
-                _events.emit(FlowerPurchaseOutcome.Failed("Google Play Store not ready."))
+            if (AppConfig.allowDebugDemoPurchases(BuildConfig.DEBUG, explicitDebugDemoPurchasesEnabled) && processor != null) {
+                scope.launch {
+                    val demoToken = "demo_${UUID.randomUUID()}"
+                    processor.processPurchase(
+                        record = BillingPurchaseRecord(
+                            purchaseToken = demoToken,
+                            orderId = "demo_${UUID.randomUUID().toString().take(8)}",
+                            productId = targetSku,
+                            quantity = desiredQuantity.coerceAtLeast(1),
+                            state = PlatformPurchaseState.PURCHASED,
+                            isDemo = true
+                        ),
+                        fallbackAction = action,
+                        metadataJson = metadataJson
+                    )
+                }
+            } else {
+                startConnection()
+                processor?.emitFailure(BillingErrorCode.UNAVAILABLE)
             }
             return
         }
@@ -208,11 +229,12 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
         val details = productDetailsMap[targetSku]
         if (details == null) {
             queryGiftProducts()
-            scope.launch {
-                _events.emit(FlowerPurchaseOutcome.Failed("Loading product from Google Play..."))
-            }
+            processor?.emitFailure(BillingErrorCode.PRODUCT_NOT_FOUND, targetSku)
             return
         }
+
+        pendingLaunchAction = action
+        pendingLaunchMetadata = metadataJson
 
         val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
             .setProductDetails(details)
@@ -225,58 +247,77 @@ class PlayBillingManager(context: Context) : PurchasesUpdatedListener {
     }
 
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: MutableList<Purchase>?) {
+        val processor = purchaseProcessor ?: return
         when (billingResult.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 purchases.orEmpty().forEach { purchase ->
-                    if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-                        consumeAndGrant(purchase)
+                    val record = purchase.toRecord() ?: return@forEach
+                    val fallback = pendingLaunchAction
+                    val meta = pendingLaunchMetadata
+                    scope.launch {
+                        processor.processPurchase(
+                            record = record,
+                            fallbackAction = fallback,
+                            metadataJson = meta
+                        )
                     }
                 }
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
-                scope.launch { _events.emit(FlowerPurchaseOutcome.Cancelled) }
+                processor.emitCancelled()
             }
             else -> {
-                scope.launch {
-                    _events.emit(FlowerPurchaseOutcome.Failed(billingResult.debugMessage))
+                processor.emitFailure(BillingErrorCode.PLAY_ERROR, billingResult.debugMessage)
+            }
+        }
+    }
+
+    override suspend fun queryActivePurchases(): List<BillingPurchaseRecord> {
+        if (!billingClient.isReady) return emptyList()
+        return suspendCancellableCoroutine { cont ->
+            val params = QueryPurchasesParams.newBuilder()
+                .setProductType(BillingClient.ProductType.INAPP)
+                .build()
+            billingClient.queryPurchasesAsync(params) { result, purchases ->
+                if (cont.isActive) {
+                    if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                        cont.resume(purchases.mapNotNull { it.toRecord() })
+                    } else {
+                        cont.resume(emptyList())
+                    }
                 }
             }
         }
     }
 
-    private fun consumeAndGrant(purchase: Purchase) {
-        val qty = purchase.quantity.coerceAtLeast(1)
-        val orderId = purchase.orderId ?: purchase.purchaseToken.take(16)
-        val action = when {
-            purchase.products.contains(AppConfig.CURRENCY_PACK_10_PRODUCT_ID) -> BillingActionKind.CURRENCY_PACK_10
-            purchase.products.contains(AppConfig.STREAK_RESTORE_PRODUCT_ID) -> BillingActionKind.STREAK_RESTORE
-            purchase.products.contains(AppConfig.SUPPORT_DEV_5EUR_PRODUCT_ID) -> BillingActionKind.SUPPORT_DEV_5EUR
-            purchase.products.contains(AppConfig.PINT_PRODUCT_ID) -> BillingActionKind.PINT
-            purchase.products.contains(AppConfig.FLOWER_PRODUCT_ID) -> BillingActionKind.FLOWER
-            else -> activeActionKind
-        }
-        val giftKind = if (action == BillingActionKind.PINT) GiftKind.PINT else GiftKind.FLOWER
-
-        val consumeParams = ConsumeParams.newBuilder()
-            .setPurchaseToken(purchase.purchaseToken)
-            .build()
-
-        billingClient.consumeAsync(consumeParams) { result, _ ->
-            scope.launch {
-                if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    _events.emit(
-                        FlowerPurchaseOutcome.Success(
-                            orderId = orderId,
-                            quantity = qty,
-                            giftKind = giftKind,
-                            isDemo = false,
-                            actionKind = action
-                        )
-                    )
-                } else {
-                    _events.emit(FlowerPurchaseOutcome.Failed(result.debugMessage))
+    override suspend fun consumePurchase(purchaseToken: String): Boolean {
+        if (!billingClient.isReady || purchaseToken.isBlank()) return false
+        return suspendCancellableCoroutine { cont ->
+            val consumeParams = ConsumeParams.newBuilder()
+                .setPurchaseToken(purchaseToken)
+                .build()
+            billingClient.consumeAsync(consumeParams) { result, _ ->
+                if (cont.isActive) {
+                    cont.resume(result.responseCode == BillingClient.BillingResponseCode.OK)
                 }
             }
         }
+    }
+
+    private fun Purchase.toRecord(): BillingPurchaseRecord? {
+        val sku = products.firstOrNull { AppConfig.isValidProductId(it) } ?: return null
+        val mappedState = when (purchaseState) {
+            Purchase.PurchaseState.PURCHASED -> PlatformPurchaseState.PURCHASED
+            Purchase.PurchaseState.PENDING -> PlatformPurchaseState.PENDING
+            else -> PlatformPurchaseState.UNSPECIFIED
+        }
+        return BillingPurchaseRecord(
+            purchaseToken = purchaseToken,
+            orderId = orderId ?: "",
+            productId = sku,
+            quantity = quantity.coerceAtLeast(1),
+            state = mappedState,
+            isDemo = false
+        )
     }
 }
