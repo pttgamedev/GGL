@@ -348,4 +348,53 @@ class GameRulesTest {
             )
         )
     }
+
+    @Test
+    fun `monotonic solo mission timer ignores system clock jumps and handles reboot safely`() {
+        val lock = ActiveSoloLock(
+            missionId = "solo_t1",
+            title = "Juoksulenkki",
+            description = "",
+            totalSeconds = 300,
+            endsAtMillis = 1_765_500_300_000L,
+            startedAtWallMillis = 1_765_500_000_000L,
+            startedAtElapsedRealtimeMillis = 10_000_000L,
+            lastObservedElapsedRealtimeMillis = 10_000_000L
+        )
+
+        // User jumps wall clock forward 2 hours -> monotonic timer still sees only 30s elapsed (270s remaining)
+        val cheatedWall = 1_765_507_200_000L
+        val realElapsedAfter30s = 10_030_000L
+        assertEquals(270, GameRules.remainingLockSeconds(lock, cheatedWall, realElapsedAfter30s))
+        assertFalse(GameRules.isSoloLockFinished(lock, cheatedWall, realElapsedAfter30s))
+
+        // Once 300s have truly elapsed monotonically, lock finishes cleanly
+        assertEquals(0, GameRules.remainingLockSeconds(lock, 1_765_500_300_000L, 10_300_000L))
+        assertTrue(GameRules.isSoloLockFinished(lock, 1_765_500_300_000L, 10_300_000L))
+
+        // After device reboot (nowElapsedRealtime < startedAtElapsedRealtimeMillis), wall fallback stays clamped <= totalSeconds
+        val rolledBackWall = 1_765_400_000_000L
+        val afterRebootElapsed = 50_000L
+        assertEquals(300, GameRules.remainingLockSeconds(lock, rolledBackWall, afterRebootElapsed))
+    }
+
+    @Test
+    fun `safeAdd prevents integer overflow and negative balances while mode switching preserves scores`() {
+        assertEquals(Int.MAX_VALUE, GameRules.safeAdd(Int.MAX_VALUE - 5, 100))
+        assertEquals(0, GameRules.safeAdd(-50, -10))
+        assertEquals(Int.MAX_VALUE, GameRules.safeMultiply(Int.MAX_VALUE, 10))
+
+        val base = PlayerProgress(
+            role = UserRole.GUY,
+            primaryGenderRole = UserRole.GUY,
+            enabledExtraModes = setOf(UserRole.BROMANCE),
+            guyLeaderboardScore = 25,
+            bromanceLeaderboardScore = 10,
+            completedMissionsTodayByRole = mapOf(UserRole.GUY to 3)
+        )
+        assertEquals(listOf(UserRole.BROMANCE), GameRules.availableOtherModesToday(base))
+        val updated = base.incrementRoleScore(UserRole.BROMANCE, 5)
+        assertEquals(15, updated.bromanceLeaderboardScore)
+        assertEquals(25, updated.guyLeaderboardScore)
+    }
 }

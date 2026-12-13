@@ -700,7 +700,8 @@ fun TopHudHeader(
                         RelationshipKind.BROMANCE -> "🍻"
                         RelationshipKind.PARTNER -> "💑"
                     }
-                    val base = "$icon ${activeRelationship.partnerName} • 🔥 ${activeRelationship.currentStreakDays} pv"
+                    val daysUnit = stringResource(R.string.unit_days_short)
+                    val base = "$icon ${activeRelationship.partnerName} • 🔥 ${activeRelationship.currentStreakDays} $daysUnit"
                     if (loyaltyActive && (role == UserRole.GIRL || role == UserRole.GUY)) "$base • 💎" else base
                 } else {
                     (if (role == UserRole.FAMILY) "🏡 " else "💑 ") + stringResource(R.string.rel_new_btn)

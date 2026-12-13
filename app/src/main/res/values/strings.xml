@@ -656,4 +656,12 @@
     <string name="support_dev_desc">Optional contribution toward Go Get Love development and building the iOS version. Includes +50 💰 coins as a thank-you!</string>
     <string name="btn_support_dev_5eur">Support Development &amp; iOS (5 €)</string>
     <string name="msg_support_dev_thanks">💖 Thank you for supporting GGL &amp; iOS development! (+50 💰 added)</string>
+    <string name="unit_days_short">d</string>
+    <string name="msg_invalid_deep_link">Could not read GGL link — invalid or damaged payload.</string>
+    <string name="msg_billing_pending">⏳ Purchase pending in Google Play. Reward will be granted automatically once approved.</string>
+    <string name="msg_billing_unavailable">Google Play Billing is currently unavailable.</string>
+    <string name="msg_billing_product_missing">Loading product details from Google Play…</string>
+    <string name="msg_billing_invalid_product">Invalid product configuration.</string>
+    <string name="solo_lock_complete_currency_btn">MISSION PASSED (+1 💰)</string>
+    <string name="solo_lock_abandon_currency_btn">Abandon mission (no +1 💰)</string>
 </resources>

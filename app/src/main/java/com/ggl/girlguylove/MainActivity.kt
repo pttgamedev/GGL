@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
         // Keep the screen awake so the screensaver never activates while GGL is open
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableEdgeToEdge()
-        viewModel.attachActivityProvider { this }
+        viewModel.attachActivity(this)
         handleIntentDeepLink(intent)
 
         setContent {

@@ -29,7 +29,7 @@ class DeepLinkCodecTest {
     }
 
     @Test
-    fun `mission ack, flower request, and flower gift round-trip cleanly`() {
+    fun `all supported link schemes and payload types round-trip cleanly`() {
         val payloads = listOf(
             DeepLinkPayload.MissionOffer(id = "m_102", from = "Aino", title = "Tuo suklaata", relId = "rel_abc1"),
             DeepLinkPayload.MissionAck(missionId = "m_101", title = "Hae paketti", by = "Mikko", relId = "rel_abc1"),
@@ -46,15 +46,49 @@ class DeepLinkCodecTest {
         )
 
         payloads.forEach { original ->
-            val url = DeepLinkCodec.encodeToUrl(original)
-            assertEquals(original, DeepLinkCodec.decodeFromUri(url))
+            val token = DeepLinkCodec.encodeToken(original)
+            assertEquals(original, DeepLinkCodec.decodeFromUri("https://pttgamedev.github.io/GGL/m/#d=$token"))
+            assertEquals(original, DeepLinkCodec.decodeFromUri("https://pttgamedev.github.io/GGL/m#d=$token"))
+            assertEquals(original, DeepLinkCodec.decodeFromUri("ggl://open#d=$token"))
+            assertEquals(original, DeepLinkCodec.decodeFromUri("ggl://open?d=$token"))
         }
     }
 
     @Test
-    fun `malformed links return null safely`() {
-        assertNull(DeepLinkCodec.decodeFromUri("https://ggl-app.github.io/ggl/m"))
-        assertNull(DeepLinkCodec.decodeFromUri("https://ggl-app.github.io/ggl/m#d=not_valid_base64!!!"))
+    fun `malformed, out-of-range GPS, invalid quantities, and blank payloads are rejected`() {
+        assertNull(DeepLinkCodec.decodeFromUri("https://pttgamedev.github.io/GGL/m"))
+        assertNull(DeepLinkCodec.decodeFromUri("https://pttgamedev.github.io/GGL/m#d=not_valid_base64!!!"))
         assertNull(DeepLinkCodec.decodeFromUri("not a valid uri :::"))
+
+        // Invalid GPS coordinates
+        val badLat = DeepLinkCodec.encodeToUrl(
+            DeepLinkPayload.MissionOffer(id = "m1", from = "A", title = "T", lat = 120.0, lng = 24.0)
+        )
+        assertNull(DeepLinkCodec.decodeFromUri(badLat))
+
+        // Partial GPS (lat without lng)
+        val halfGps = DeepLinkCodec.encodeToUrl(
+            DeepLinkPayload.MissionOffer(id = "m2", from = "A", title = "T", lat = 60.1, lng = null)
+        )
+        assertNull(DeepLinkCodec.decodeFromUri(halfGps))
+
+        // Blank title
+        val blankTitle = DeepLinkCodec.encodeToUrl(
+            DeepLinkPayload.MissionOffer(id = "m3", from = "A", title = "   ")
+        )
+        assertNull(DeepLinkCodec.decodeFromUri(blankTitle))
+
+        // Excessive or zero gift quantity
+        val badGift = DeepLinkCodec.encodeToUrl(
+            DeepLinkPayload.FlowerGift(orderId = "o1", from = "A", qty = 500)
+        )
+        assertNull(DeepLinkCodec.decodeFromUri(badGift))
+        val zeroGift = DeepLinkCodec.encodeToUrl(
+            DeepLinkPayload.FlowerGift(orderId = "o2", from = "A", qty = 0)
+        )
+        assertNull(DeepLinkCodec.decodeFromUri(zeroGift))
+
+        // Oversized token rejected before decode
+        assertNull(DeepLinkCodec.decodeToken("A".repeat(9000)))
     }
 }

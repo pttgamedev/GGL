@@ -31,10 +31,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.ggl.girlguylove.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -549,9 +555,17 @@ fun RelationshipAvatar(
     onClick: (() -> Unit)? = null
 ) {
     val palette = LocalGglPalette.current
-    val imageBitmap = remember(avatarPath) {
-        if (avatarPath.isNullOrBlank()) null
-        else runCatching { BitmapFactory.decodeFile(avatarPath)?.asImageBitmap() }.getOrNull()
+    val imageBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+        initialValue = null,
+        key1 = avatarPath
+    ) {
+        value = if (avatarPath.isNullOrBlank()) {
+            null
+        } else {
+            withContext(Dispatchers.IO) {
+                runCatching { BitmapFactory.decodeFile(avatarPath)?.asImageBitmap() }.getOrNull()
+            }
+        }
     }
     val fallbackEmoji = when (kind) {
         RelationshipKind.PARENT_CHILD -> "👨‍👧"
@@ -574,9 +588,10 @@ fun RelationshipAvatar(
                 .border(2.dp, palette.primary, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            if (imageBitmap != null) {
+            val decodedBitmap = imageBitmap
+            if (decodedBitmap != null) {
                 Image(
-                    bitmap = imageBitmap,
+                    bitmap = decodedBitmap,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -653,7 +668,7 @@ fun ViceInfoIconButton(
                     color = palette.textPrimary
                 )
                 VicePopButton(
-                    text = "OK",
+                    text = stringResource(R.string.btn_ok),
                     onClick = { showPopup = false },
                     modifier = Modifier.fillMaxWidth()
                 )

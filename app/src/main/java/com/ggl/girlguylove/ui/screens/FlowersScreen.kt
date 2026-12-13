@@ -56,9 +56,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -1018,9 +1021,17 @@ private fun RelationshipHeroCard(
         if (rel.paired) R.string.rel_paired_badge else R.string.rel_pending_badge
     )
     val icon = relationshipIcon(rel.kind)
-    val imageBitmap = remember(rel.avatarPath) {
-        rel.avatarPath?.takeIf { it.isNotBlank() }?.let { path ->
-            runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
+    val imageBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+        initialValue = null,
+        key1 = rel.avatarPath
+    ) {
+        val path = rel.avatarPath?.takeIf { it.isNotBlank() }
+        value = if (path == null) {
+            null
+        } else {
+            withContext(Dispatchers.IO) {
+                runCatching { BitmapFactory.decodeFile(path)?.asImageBitmap() }.getOrNull()
+            }
         }
     }
     val topBadgeText = if (rel.kind.isFamily) {
@@ -1043,9 +1054,10 @@ private fun RelationshipHeroCard(
                 .border(2.dp, palette.primary, RoundedCornerShape(16.dp))
                 .clickable(onClick = onPickAvatar)
         ) {
-            if (imageBitmap != null) {
+            val decodedBitmap = imageBitmap
+            if (decodedBitmap != null) {
                 Image(
-                    bitmap = imageBitmap,
+                    bitmap = decodedBitmap,
                     contentDescription = rel.partnerName,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -1439,8 +1451,9 @@ private fun HiddenRelationshipsDialog(
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
+                        val daysUnit = stringResource(R.string.unit_days_short)
                         Text(
-                            text = "${rel.hearts} ❤️ • 🔥 ${rel.currentStreakDays} pv",
+                            text = "${rel.hearts} ❤️ • 🔥 ${rel.currentStreakDays} $daysUnit",
                             color = palette.textMuted,
                             fontSize = 12.sp
                         )
@@ -1484,14 +1497,14 @@ private fun JewelryBoutiqueCard(
     val owned = tier in rel.ownedJewelry
     val streakProgress = maxOf(rel.currentStreakDays, rel.bestStreakDays)
     val streakMet = streakProgress >= tier.streakDaysRequired
-    val canBuy = GameRules.canBuyJewelry(rel, tier, currencyBalance)
+    val daysUnit = stringResource(R.string.unit_days_short)
 
     VicePopCard(
         headerTitle = "${tier.emoji} ${stringResource(tier.titleRes)}",
         headerBadge = if (owned) {
             stringResource(R.string.jewelry_owned_badge)
         } else {
-            "${tier.streakDaysRequired} pv • ${tier.currencyCost} 💰"
+            "${tier.streakDaysRequired} $daysUnit • ${tier.currencyCost} 💰"
         },
         headerBrush = if (owned) palette.coinBannerBrush else palette.progressBannerBrush,
         accentColor = if (owned) palette.goldAccent else palette.secondary,
@@ -1531,7 +1544,7 @@ private fun JewelryBoutiqueCard(
                     )
                 } else if (!streakMet) {
                     Text(
-                        text = "🔥 $streakProgress / ${tier.streakDaysRequired} pv",
+                        text = "🔥 $streakProgress / ${tier.streakDaysRequired} $daysUnit",
                         color = palette.goldAccent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp

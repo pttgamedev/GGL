@@ -1,13 +1,32 @@
 package com.ggl.girlguylove.audio
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.SoundPool
+import androidx.core.content.ContextCompat
 import com.ggl.girlguylove.R
 import com.ggl.girlguylove.domain.RadioStation
 
+/**
+ * Manages SoundPool UI/mission effects and the 18-station Vice Radio player.
+ *
+ * Thread-safe and lifecycle-safe:
+ * - Requests system AudioFocus before playing radio and honors transient/permanent focus loss
+ *   (phone calls, navigation prompts, ducking).
+ * - Pauses cleanly on ACTION_AUDIO_BECOMING_NOISY (Bluetooth/wired headphone disconnect).
+ * - Synchronizes MediaPlayer transitions so multiple simultaneous players never leak or overlap.
+ */
 class GglSoundManager(private val context: Context) {
+    private val appContext = context.applicationContext
+    private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val playerLock = Any()
+
     @Volatile
     var isEnabled: Boolean = true
 
@@ -23,6 +42,74 @@ class GglSoundManager(private val context: Context) {
     private var desiredStation: RadioStation = RadioStation.VICE_SUNSET
     private var currentVolume: Float = 0.75f
     private var isForeground: Boolean = true
+    private var resumeOnFocusGain: Boolean = false
+    private var hasAudioFocus: Boolean = false
+    private var noisyReceiverRegistered: Boolean = false
+
+    private val becomingNoisyReceiver = object : BroadcastReceiver() {
+        override fun onReceive(ctx: Context?, intent: Intent?) {
+            if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
+                synchronized(playerLock) {
+                    resumeOnFocusGain = false
+                    runCatching {
+                        if (radioPlayer?.isPlaying == true) {
+                            radioPlayer?.pause()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private val focusChangeListener = AudioManager.OnAudioFocusChangeListener { change ->
+        synchronized(playerLock) {
+            when (change) {
+                AudioManager.AUDIOFOCUS_GAIN -> {
+                    hasAudioFocus = true
+                    radioPlayer?.let { mp ->
+                        runCatching {
+                            mp.setVolume(currentVolume, currentVolume)
+                            if (resumeOnFocusGain && isEnabled && isForeground && desiredStation != RadioStation.OFF && !mp.isPlaying) {
+                                mp.start()
+                            }
+                        }
+                    }
+                    resumeOnFocusGain = false
+                }
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                    val wasPlaying = radioPlayer?.isPlaying == true
+                    resumeOnFocusGain = wasPlaying
+                    runCatching {
+                        if (wasPlaying) radioPlayer?.pause()
+                    }
+                }
+                AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                    runCatching {
+                        radioPlayer?.setVolume(currentVolume * 0.25f, currentVolume * 0.25f)
+                    }
+                }
+                AudioManager.AUDIOFOCUS_LOSS -> {
+                    hasAudioFocus = false
+                    resumeOnFocusGain = false
+                    runCatching {
+                        if (radioPlayer?.isPlaying == true) radioPlayer?.pause()
+                    }
+                    abandonAudioFocus()
+                }
+            }
+        }
+    }
+
+    private val focusRequest: AudioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build()
+        )
+        .setWillPauseWhenDucked(false)
+        .setOnAudioFocusChangeListener(focusChangeListener)
+        .build()
 
     init {
         val attrs = AudioAttributes.Builder()
@@ -34,84 +121,131 @@ class GglSoundManager(private val context: Context) {
             .setAudioAttributes(attrs)
             .build()
 
-        tapId = soundPool.load(context, R.raw.sfx_ui_tap, 1)
-        missionStartId = soundPool.load(context, R.raw.sfx_mission_start, 1)
-        missionPassedId = soundPool.load(context, R.raw.sfx_mission_passed, 1)
-        bouquetRevealId = soundPool.load(context, R.raw.sfx_bouquet_reveal, 1)
-        pintClinkId = soundPool.load(context, R.raw.sfx_pint_clink, 1)
+        tapId = soundPool.load(appContext, R.raw.sfx_ui_tap, 1)
+        missionStartId = soundPool.load(appContext, R.raw.sfx_mission_start, 1)
+        missionPassedId = soundPool.load(appContext, R.raw.sfx_mission_passed, 1)
+        bouquetRevealId = soundPool.load(appContext, R.raw.sfx_bouquet_reveal, 1)
+        pintClinkId = soundPool.load(appContext, R.raw.sfx_pint_clink, 1)
+
+        runCatching {
+            ContextCompat.registerReceiver(
+                appContext,
+                becomingNoisyReceiver,
+                IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            noisyReceiverRegistered = true
+        }
     }
 
     fun updateRadioState(enabled: Boolean, station: RadioStation, volume: Float) {
-        isEnabled = enabled
-        desiredStation = station
-        currentVolume = volume.coerceIn(0f, 1f)
+        synchronized(playerLock) {
+            isEnabled = enabled
+            desiredStation = station
+            currentVolume = volume.coerceIn(0f, 1f)
 
-        if (!enabled || station == RadioStation.OFF) {
-            stopRadioPlayer()
-            return
-        }
-
-        if (!isForeground) return
-
-        if (activeStation == station && radioPlayer != null) {
-            runCatching {
-                radioPlayer?.setVolume(currentVolume, currentVolume)
-                if (radioPlayer?.isPlaying == false) {
-                    radioPlayer?.start()
-                }
+            if (!enabled || station == RadioStation.OFF) {
+                stopRadioPlayerLocked()
+                return
             }
-            return
-        }
 
-        startStation(station, currentVolume)
+            if (!isForeground) return
+
+            if (activeStation == station && radioPlayer != null) {
+                if (ensureAudioFocusLocked()) {
+                    runCatching {
+                        radioPlayer?.setVolume(currentVolume, currentVolume)
+                        if (radioPlayer?.isPlaying == false) {
+                            radioPlayer?.start()
+                        }
+                    }
+                }
+                return
+            }
+
+            startStationLocked(station, currentVolume)
+        }
     }
 
     fun setRadioVolume(volume: Float) {
-        currentVolume = volume.coerceIn(0f, 1f)
-        runCatching { radioPlayer?.setVolume(currentVolume, currentVolume) }
+        synchronized(playerLock) {
+            currentVolume = volume.coerceIn(0f, 1f)
+            runCatching { radioPlayer?.setVolume(currentVolume, currentVolume) }
+        }
     }
 
     fun pauseRadio() {
-        isForeground = false
-        runCatching {
-            if (radioPlayer?.isPlaying == true) {
-                radioPlayer?.pause()
+        synchronized(playerLock) {
+            isForeground = false
+            resumeOnFocusGain = false
+            runCatching {
+                if (radioPlayer?.isPlaying == true) {
+                    radioPlayer?.pause()
+                }
             }
+            abandonAudioFocus()
         }
     }
 
     fun resumeRadio() {
-        isForeground = true
-        if (!isEnabled || desiredStation == RadioStation.OFF) {
-            stopRadioPlayer()
-            return
-        }
-        if (activeStation == desiredStation && radioPlayer != null) {
-            runCatching {
-                radioPlayer?.setVolume(currentVolume, currentVolume)
-                if (radioPlayer?.isPlaying == false) {
-                    radioPlayer?.start()
-                }
+        synchronized(playerLock) {
+            isForeground = true
+            if (!isEnabled || desiredStation == RadioStation.OFF) {
+                stopRadioPlayerLocked()
+                return
             }
-        } else {
-            startStation(desiredStation, currentVolume)
+            if (activeStation == desiredStation && radioPlayer != null) {
+                if (ensureAudioFocusLocked()) {
+                    runCatching {
+                        radioPlayer?.setVolume(currentVolume, currentVolume)
+                        if (radioPlayer?.isPlaying == false) {
+                            radioPlayer?.start()
+                        }
+                    }
+                }
+            } else {
+                startStationLocked(desiredStation, currentVolume)
+            }
         }
     }
 
-    private fun startStation(station: RadioStation, volume: Float) {
-        stopRadioPlayer()
+    private fun ensureAudioFocusLocked(): Boolean {
+        if (hasAudioFocus) return true
+        val res = runCatching { audioManager.requestAudioFocus(focusRequest) }
+            .getOrDefault(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+        hasAudioFocus = (res == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+        return hasAudioFocus
+    }
+
+    private fun abandonAudioFocus() {
+        if (!hasAudioFocus) return
+        runCatching { audioManager.abandonAudioFocusRequest(focusRequest) }
+        hasAudioFocus = false
+    }
+
+    private fun startStationLocked(station: RadioStation, volume: Float) {
+        stopRadioPlayerLocked()
         val resId = station.rawRes ?: return
+        if (!ensureAudioFocusLocked()) return
         runCatching {
-            val player = MediaPlayer.create(context, resId) ?: return
+            val player = MediaPlayer.create(appContext, resId) ?: return
             player.isLooping = true
             player.setVolume(volume, volume)
+            player.setOnErrorListener { mp, _, _ ->
+                synchronized(playerLock) {
+                    if (radioPlayer === mp) stopRadioPlayerLocked()
+                }
+                true
+            }
             radioPlayer = player
             activeStation = station
             player.start()
+        }.onFailure {
+            stopRadioPlayerLocked()
         }
     }
 
-    private fun stopRadioPlayer() {
+    private fun stopRadioPlayerLocked() {
         runCatching {
             radioPlayer?.let { mp ->
                 if (mp.isPlaying) mp.stop()
@@ -120,6 +254,8 @@ class GglSoundManager(private val context: Context) {
         }
         radioPlayer = null
         activeStation = RadioStation.OFF
+        resumeOnFocusGain = false
+        abandonAudioFocus()
     }
 
     fun playTap() = playSfx(tapId, 0.5f)
@@ -140,7 +276,13 @@ class GglSoundManager(private val context: Context) {
     }
 
     fun release() {
-        stopRadioPlayer()
+        synchronized(playerLock) {
+            stopRadioPlayerLocked()
+            if (noisyReceiverRegistered) {
+                runCatching { appContext.unregisterReceiver(becomingNoisyReceiver) }
+                noisyReceiverRegistered = false
+            }
+        }
         runCatching { soundPool.release() }
     }
 }

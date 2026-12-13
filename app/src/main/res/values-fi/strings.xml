@@ -655,4 +655,12 @@
     <string name="support_dev_desc">Vapaaehtoinen tuki Go Get Loven kehitykselle ja iOS-version rakentamiseen. Sisältää +50 💰 kolikkoa kiitoksena!</string>
     <string name="btn_support_dev_5eur">Tue kehitystä &amp; iOS-versiota (5 €)</string>
     <string name="msg_support_dev_thanks">💖 Kiitos tuestasi GGL:lle &amp; iOS-kehitykselle! (+50 💰 lisätty)</string>
+    <string name="unit_days_short">pv</string>
+    <string name="msg_invalid_deep_link">GGL-linkkiä ei voitu avata — viallinen tai vanhentunut linkki.</string>
+    <string name="msg_billing_pending">⏳ Osto odottaa vahvistusta Google Playssa. Palkinto lisätään automaattisesti heti hyväksynnän jälkeen.</string>
+    <string name="msg_billing_unavailable">Google Play -maksujärjestelmä ei ole juuri nyt saatavilla.</string>
+    <string name="msg_billing_product_missing">Haetaan tuotetietoja Google Playsta…</string>
+    <string name="msg_billing_invalid_product">Virheellinen tuotetunnus.</string>
+    <string name="solo_lock_complete_currency_btn">MISSION PASSED (+1 💰)</string>
+    <string name="solo_lock_abandon_currency_btn">Keskeytä keikka (ei +1 💰)</string>
 </resources>
