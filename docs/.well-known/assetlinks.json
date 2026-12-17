@@ -1,12 +1,17 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.ggl.girlguylove",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FINGERPRINT"
+        "0A:A8:95:1C:50:BC:93:2C:67:87:5D:3B:30:D3:25:07:EF:56:A6:F8:BF:5F:33:41:3A:88:AF:DB:2C:90:52:42",
+        "55:5A:DC:27:99:58:6E:41:1D:41:12:F4:79:A2:0E:5C:57:0F:24:B8:39:0F:E2:84:06:F0:9A:40:7F:C6:F6:C7",
+        "87:FC:A2:9F:2D:88:D5:B4:AC:05:06:95:80:61:2F:FC:C6:0A:15:82:04:34:52:98:8F:80:CB:D9:0D:99:C5:A3"
       ]
     }
   }
 ]
+
